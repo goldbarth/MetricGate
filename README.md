@@ -1,0 +1,205 @@
+# MetricGate
+
+<p>
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=fff"/>
+  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=fff"/>
+  <img src="https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=fff"/>
+  <img src="https://img.shields.io/badge/Redpanda-E94E32?logo=redpanda&logoColor=fff"/>
+  <img src="https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=fff"/>
+</p>
+
+A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
+
+> **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
+> **V2 (planned):** React + TypeScript admin frontend, separate effort.
+
+---
+
+## Core capabilities
+
+- **Real-time enforcement** — sub-10 ms decision API answering *is this API key allowed to make this call?*
+- **Multi-strategy counters** — fixed window for monthly quotas, token bucket (Redis Lua) for short-term rate limits
+- **Tenant hierarchy** — resellers manage sub-tenants; plan inheritance and constraint validation across the tree
+- **Resource-based authorization** — every operation scoped to the caller's tenant subtree
+- **Cache invalidation under cascade** — hierarchy changes invalidate plan resolutions, hierarchy caches, and authorization decisions across an entire sub-tree (tag-based via Redis sets)
+- **Event-driven persistence** — usage events flow through Kafka for at-least-once delivery to the Usage service
+- **Plan lifecycle operations** — mid-period plan migration, API key rotation with grace period, immediate revocation with cache eviction
+- **Idempotent usage ingest** — event-ID dedup window in the Usage service tolerates Kafka redelivery
+- **Hot-path latency benchmarks** — BenchmarkDotNet measures p50/p95/p99 for cache hit and miss
+
+---
+
+## System architecture
+
+Three services, three PostgreSQL databases, one Redis, one Redpanda cluster (Kafka API), one Keycloak realm. Orchestrated locally via Docker Compose.
+
+```
+                    ┌──────────────────────────┐
+                    │    API Consumer (ext.)   │
+                    └────────────┬─────────────┘
+                                 │ API Key
+                                 ▼
+                    ┌──────────────────────────┐
+                    │   Enforcement Service    │  ◄── Redis (counters, plan cache, sessions)
+                    │   - Hot-path check API   │
+                    │   - Token bucket / win.  │
+                    └─────┬──────────────┬─────┘
+                          │              │
+                  HTTP    │              │  Kafka: usage.events
+              (cache miss)│              │
+                          ▼              ▼
+                    ┌──────────────┐   ┌──────────────────────────┐
+                    │    Plans     │   │     Usage Service        │
+                    │   Service    │   │   - Event persistence    │
+                    │              │   │   - Aggregation worker   │
+                    └─────┬────────┘   │   - Reports API (admin)  │
+                          │            └──────────────────────────┘
+                          │
+            Kafka: plans.changes (broadcast)
+                          │
+                          └─► Enforcement (cache invalidation)
+                          └─► Usage       (denormalized lookups)
+```
+
+---
+
+## Services
+
+| Service | Responsibility | Profile |
+|---|---|---|
+| **Plans** | Tenant hierarchy, plans, plan assignments, API keys, lifecycle operations | Low traffic, write-rare, configuration-heavy |
+| **Enforcement** | Hot-path check API, counter and rate-limit state in Redis | Latency-critical, read-heavy, horizontally scalable |
+| **Usage** | Event persistence, aggregation, reports API | Write-heavy on ingest, query-heavy on reports, append-only |
+
+Each service owns its database. Synchronous communication only on the cache-miss path (Enforcement → Plans). Everything else flows asynchronously via Kafka. Each service follows Clean Architecture internally (Domain, Application, Infrastructure, API) — the domain logic in each service (hierarchy invariants, counter semantics, aggregation rules) justifies layered architecture over a slice-based approach.
+
+---
+
+## Authentication
+
+| Caller | Mechanism | Surface |
+|---|---|---|
+| External API consumer | API key in header | Enforcement check API |
+| Tenant admin | OIDC (Keycloak) → JWT with refresh | Plans admin API, Usage reports API |
+| Service-to-service | Internal JWT (or mTLS — see [ADR-009](docs/adrs/009-service-to-service-auth.md)) | Enforcement → Plans on cache miss |
+
+**Policy-based:** role gates (key rotation, reseller creation, plan assignment).
+**Resource-based:** custom `IAuthorizationHandler` resolves the caller's tenant subtree at request time and validates resource ownership.
+**Rate limiting per tenant:** the same machinery that enforces customer-facing limits also protects the admin APIs.
+
+---
+
+## Caching strategy
+
+| Cache | Purpose | Invalidation |
+|---|---|---|
+| Plan resolution (Enforcement) | API key → tenant + effective plan + limits | TTL + Pub/Sub on `plans.changes` |
+| Quota counters | Fixed-window `INCR` per tenant per period | TTL aligned to window expiry |
+| Rate-limit buckets | Token bucket state per tenant | Atomic mutation via Lua script |
+| Tenant hierarchy | Resolved parent chains | Tag-based cascade on `TenantHierarchyChanged` |
+| Session store | Admin authentication | Standard session TTL |
+
+The non-trivial case is hierarchy cascade: a single `TenantHierarchyChanged` event invalidates plan resolutions, hierarchy caches, and authorization decisions across an entire sub-tree. See [ADR-003](docs/adrs/003-cache-invalidation.md) for the tag-based eviction design.
+
+---
+
+## Tech stack
+
+| Concern | Technology |
+|---|---|
+| Runtime | .NET 10 |
+| API | ASP.NET Core Minimal API |
+| ORM | EF Core 10, Npgsql |
+| Background jobs | .NET Worker Host (`BackgroundService`) |
+| Message broker | Redpanda (Kafka API) |
+| Cache / counters / sessions | Redis 7 |
+| Auth provider | Keycloak (OIDC) |
+| Mediator | In-house minimal abstraction (~30 LOC, no library) |
+| Logging | Serilog |
+| Tracing | OpenTelemetry → Jaeger |
+| Testing | xUnit, FluentAssertions, Testcontainers, BenchmarkDotNet |
+| API docs | OpenAPI 3.1 (`/scalar`) |
+| Containers | Docker, Docker Compose |
+
+---
+
+## Architecture decisions
+
+| # | Topic |
+|---|---|
+| ADR-001 | Tenant hierarchy: adjacency list with bounded depth |
+| ADR-002 | Plan inheritance and constraint validation |
+| ADR-003 | Cache invalidation: TTL vs. Pub/Sub eviction vs. tag-based cascades |
+| ADR-004 | Counter strategy: fixed window plus token bucket |
+| ADR-005 | In-house mediator abstraction over MediatR |
+| ADR-006 | Service communication: sync HTTP+cache vs. event-driven vs. shared database |
+| ADR-007 | Kafka topic design and partitioning |
+| ADR-008 | Idempotency for usage events (at-least-once delivery) |
+| ADR-009 | Service-to-service authentication: mTLS vs. internal JWT |
+
+All ADRs are in [`docs/adrs/`](docs/adrs/).
+
+---
+
+## Out of scope (deliberately)
+
+- API gateway / reverse proxy behavior — Enforcement is a *check service*, not a proxy
+- Real billing integration — overage events are produced and persisted; no payment provider wired up
+- Multi-region Redis or Kafka replication
+- Schema registry for Kafka events — JSON, versioning by convention
+- Webhook notifications — reports are pulled
+- Full observability stack — OpenTelemetry to Jaeger only (Prometheus/Grafana already demonstrated in [Ingestor](https://github.com/goldbarth/Ingestor))
+- Admin frontend — planned as V2 in React + TypeScript
+
+---
+
+## Quick start
+
+**Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and [Docker](https://docs.docker.com/get-docker/)
+
+```bash
+docker compose up -d
+dotnet run --project src/Plans
+dotnet run --project src/Enforcement
+dotnet run --project src/Usage
+```
+
+| Surface | URL |
+|---|---|
+| Plans API docs | http://localhost:5001/scalar |
+| Enforcement API docs | http://localhost:5002/scalar |
+| Usage API docs | http://localhost:5003/scalar |
+| Keycloak admin | http://localhost:8080 |
+| Jaeger UI | http://localhost:16686 |
+
+A seeded demo realm provides one root admin, one reseller, and two customer tenants for end-to-end manual testing.
+
+---
+
+## Testing
+
+| Project | Scope | Approach |
+|---|---|---|
+| `Tests.Unit` | Counter logic, token bucket, hierarchy resolution, authorization handlers | Pure unit tests, no I/O |
+| `Tests.Integration` | Full enforcement path with cache hit/miss, plan change propagation, hierarchy cascade invalidation | Testcontainers (PostgreSQL, Redis, Redpanda) |
+| `Tests.Architecture` | Service boundary rules, no cross-service code dependencies, Clean Architecture layer rules | NetArchTest |
+| `Tests.Benchmarks` | Hot-path latency (cache hit / cache miss) | BenchmarkDotNet |
+
+```bash
+dotnet test MetricGate.slnx -c Release
+```
+
+---
+
+## Documentation
+
+- [Scope V1 (English)](docs/scope-v1-en.md)
+- [Scope V1 (Deutsch)](docs/scope-v1.md)
+- [Architecture Decision Records](docs/adrs/)
+- [Operational runbook](docs/runbook.md)
+
+---
+
+## License
+
+[MIT](LICENSE)

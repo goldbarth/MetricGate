@@ -1,0 +1,952 @@
+# MetricGate — GitHub Issues & Milestones
+
+## Milestones
+
+| Milestone                         | Target     | Description                                                       |
+| --------------------------------- | ---------- | ----------------------------------------------------------------- |
+| **M1: Plans Foundation**          | Week 1–3   | Solution structure, Plans schema, hierarchy, plans, API keys, OIDC |
+| **M2: Plans Lifecycle & Events**  | Week 4–5   | Key rotation, tenant move, outbox, Kafka publishing               |
+| **M3: Enforcement & Caching**     | Week 6–7   | Check API, Redis cache, Pub/Sub invalidation, tag-based eviction  |
+| **M4: Counters & Rate Limits**    | Week 8–9   | Fixed-window counters, token bucket Lua, usage event publishing   |
+| **M5: Usage Service**             | Week 10–11 | Kafka consumer, persistence, aggregation, reports API             |
+| **M6: Hardening & Documentation** | Week 12    | Trace propagation, failure tests, edge cases, runbook, README     |
+
+---
+
+## Labels
+
+| Label             | Color   | Description                              |
+|-------------------|---------|------------------------------------------|
+| `setup`           | #0E8A16 | Project setup & infrastructure           |
+| `plans`           | #1D76DB | Plans Service work                       |
+| `enforcement`     | #D93F0B | Enforcement Service work                 |
+| `usage`           | #5319E7 | Usage Service work                       |
+| `api`             | #0366D6 | API endpoints                            |
+| `domain`          | #A371F7 | Domain model & entities                  |
+| `caching`         | #FBCA04 | Redis caching, invalidation              |
+| `messaging`       | #006B75 | Kafka topics, producers, consumers       |
+| `auth`            | #B60205 | Authentication & authorization           |
+| `observability`   | #FEF2C0 | Logging, tracing, health checks          |
+| `testing`         | #0075CA | Unit & integration tests                 |
+| `documentation`   | #C5DEF5 | ADRs, README, runbook                    |
+| `database`        | #F9D0C4 | Schema, migrations, queries              |
+| `reliability`     | #B60205 | Resilience, idempotency, fallback        |
+
+---
+
+## M1: Plans Foundation (Week 1–3)
+
+### #1 — Initialize solution structure for Plans Service
+**Labels:** `setup`, `plans`
+
+- Create `MetricGate.sln`
+- Create `src/Plans` projects: `Plans.Api`, `Plans.Application`, `Plans.Domain`, `Plans.Infrastructure`, `Plans.Contracts`
+- Create test projects: `Tests.Plans.Unit`, `Tests.Plans.Integration`, `Tests.Architecture`
+- Set up project references following vertical slice convention
+- Verify solution builds
+
+**Acceptance criteria:**
+- [ ] `dotnet build` succeeds
+- [ ] Plans.Domain has no outbound dependencies
+- [ ] Plans.Contracts has no dependency on Application or Infrastructure
+
+---
+
+### #2 — Set up Docker Compose with PostgreSQL, Keycloak, Redpanda, Redis, Jaeger
+**Labels:** `setup`
+
+- `docker-compose.yml` with all infrastructure services
+- One PostgreSQL instance per service (3 logical databases)
+- Keycloak with seed realm for development (root admin, sample reseller, sample customers)
+- Redpanda single-node setup for Kafka API
+- Redis 7 with no auth in dev mode
+- Jaeger all-in-one for trace visualization
+- `.env.example` for all required environment variables
+
+**Acceptance criteria:**
+- [ ] `docker compose up` starts all services
+- [ ] Keycloak admin UI accessible at configured port
+- [ ] Redpanda console accessible
+- [ ] PostgreSQL databases exist for `plans`, `enforcement`, `usage`
+
+---
+
+### #3 — Configure EF Core with PostgreSQL for Plans Service
+**Labels:** `setup`, `plans`, `database`
+
+- Add `PlansDbContext` in `Plans.Infrastructure`
+- Configure connection string via environment variable
+- Create initial migration (empty)
+- Verify migration applies in Docker environment
+
+**Acceptance criteria:**
+- [ ] `dotnet ef migrations add Initial --project Plans.Infrastructure` succeeds
+- [ ] Migration applies against Dockerized PostgreSQL
+
+---
+
+### #4 — Define Tenant entity with hierarchy schema
+**Labels:** `plans`, `domain`, `database`
+
+- Create `Tenant` entity (`Id`, `ParentId`, `Type`, `Name`, `CreatedAt`)
+- `TenantType` enum: `Root`, `Reseller`, `SubReseller`, `Customer`
+- EF Core configuration with `chk_root_has_no_parent` constraint
+- Index on `ParentId` for subtree queries
+- Migration
+
+**Acceptance criteria:**
+- [ ] Tenant entity matches scope data model
+- [ ] Database constraint enforces root/parent consistency
+- [ ] Index supports efficient hierarchy queries
+
+---
+
+### #5 — Implement TenantHierarchyService with depth and cycle validation
+**Labels:** `plans`, `domain`
+
+- Resolve parent chain via recursive CTE
+- Validate `MaxHierarchyDepth = 3` on parent assignment
+- Detect cycles before persisting
+- Validate type consistency (Root has no parent, Customer cannot have Customer parent)
+- Throw `DomainException("tenant.depth_exceeded")` and `DomainException("tenant.cycle")` on violations
+
+**Acceptance criteria:**
+- [ ] Insert at depth 3 succeeds
+- [ ] Insert at depth 4 throws depth-exceeded exception
+- [ ] Direct cycle (parent = self) throws cycle exception
+- [ ] Indirect cycle (parent = grandchild) throws cycle exception
+- [ ] Unit tests cover each invariant
+
+---
+
+### #6 — Implement Tenant CRUD endpoints
+**Labels:** `plans`, `api`
+
+- `POST /api/tenants` — create tenant with hierarchy validation
+- `GET /api/tenants/{id}` — single tenant detail
+- `GET /api/tenants` — list with optional parent filter
+- `DELETE /api/tenants/{id}` — restricted (only if no descendants)
+- ProblemDetails on validation errors
+
+**Acceptance criteria:**
+- [ ] Create endpoint validates hierarchy via TenantHierarchyService
+- [ ] Delete endpoint returns 409 if tenant has descendants
+- [ ] List endpoint supports `?parentId=X` filter
+- [ ] All errors return ProblemDetails
+
+---
+
+### #7 — Implement Tenant Move operation
+**Labels:** `plans`, `domain`, `api`
+
+- `PATCH /api/tenants/{id}/parent` — assign new parent
+- Re-validate depth, cycle, type consistency
+- Use `SELECT ... FOR UPDATE` on affected subtree to prevent race conditions
+- Emit `TenantHierarchyChanged` audit event
+
+**Acceptance criteria:**
+- [ ] Move respects all hierarchy invariants
+- [ ] Concurrent move attempts on same subtree are serialized
+- [ ] Audit event includes old and new parent
+
+---
+
+### #8 — Define Plan and TenantPlanAssignment entities
+**Labels:** `plans`, `domain`, `database`
+
+- `Plan` entity (`Id`, `OwnerTenantId`, `Name`, `MonthlyQuota`, `RateLimitCapacity`, `RefillRatePerSecond`)
+- `TenantPlanAssignment` entity (`Id`, `TenantId`, `PlanId`, `ValidFrom`, `ValidUntil`)
+- EF Core configuration with FK constraints
+- Index on `TenantId, ValidFrom` for current-plan queries
+- Migration
+
+**Acceptance criteria:**
+- [ ] Plan and Assignment entities match scope data model
+- [ ] FK constraints in place
+- [ ] Migration applies cleanly
+
+---
+
+### #9 — Implement Plan management endpoints
+**Labels:** `plans`, `api`
+
+- `POST /api/plans` — create plan owned by a tenant
+- `GET /api/plans/{id}` — plan detail
+- `GET /api/plans` — list plans (filterable by owner)
+- `PATCH /api/plans/{id}` — update plan limits
+
+**Acceptance criteria:**
+- [ ] Plan create endpoint validates owner exists
+- [ ] Plan update changes are validated against ceiling rules (per-tenant)
+- [ ] List supports `?ownerId=X` filter
+
+---
+
+### #10 — Implement Plan Assignment with per-tenant ceiling check
+**Labels:** `plans`, `domain`, `api`
+
+- `POST /api/tenants/{id}/plan` — assign plan to tenant
+- Validate sub-tenant's plan limits ≤ parent's plan limits
+- Reject with `DomainException("plan.exceeds_parent_limit")` on violation
+- Detect aggregate overbooking (sum of sibling limits > parent limit)
+- On overbooking: succeed, emit `AggregateLimitExceeded` audit event, include warning in response
+
+**Acceptance criteria:**
+- [ ] Per-tenant ceiling violation rejected
+- [ ] Aggregate overbooking succeeds with warning
+- [ ] Warning is visible in response payload
+- [ ] Audit event recorded for overbooking case
+- [ ] Unit tests cover both scenarios
+
+---
+
+### #11 — Define ApiKey entity with hash-only persistence
+**Labels:** `plans`, `domain`, `database`
+
+- `ApiKey` entity (`Id`, `TenantId`, `KeyHash`, `Scopes`, `CreatedAt`, `ExpiresAt`, `RevokedAt`, `SupersededBy`)
+- `KeyHash` is SHA-256 of plaintext key (plaintext never persisted)
+- Index on `KeyHash` for lookup
+- Migration
+
+**Acceptance criteria:**
+- [ ] Plaintext key returned only once at creation
+- [ ] Database stores only hash
+- [ ] Index supports O(1) lookup by hash
+
+---
+
+### #12 — Implement API Key creation endpoint
+**Labels:** `plans`, `api`, `auth`
+
+- `POST /api/tenants/{id}/api-keys` — create new API key
+- Generate cryptographically secure random key
+- Persist hash, return plaintext to caller (only once)
+- Set scopes from request body
+
+**Acceptance criteria:**
+- [ ] Plaintext key only in HTTP response, never logged or persisted
+- [ ] Hash uses SHA-256
+- [ ] Scopes default to `["check"]` if not provided
+
+---
+
+### #13 — Set up OIDC integration with Keycloak
+**Labels:** `plans`, `auth`, `setup`
+
+- Configure Plans.Api to validate JWTs from Keycloak realm
+- Realm setup script in `infra/keycloak/realm-export.json` (root admin, sample reseller, sample customers)
+- JWT validation middleware on admin endpoints
+- Refresh token flow documented in README
+
+**Acceptance criteria:**
+- [ ] Admin endpoints reject unauthenticated requests with 401
+- [ ] Valid JWT from Keycloak grants access
+- [ ] Realm export auto-imports on Compose startup
+
+---
+
+### #14 — Implement policy-based authorization for admin endpoints
+**Labels:** `plans`, `auth`
+
+- Define policies: `RootAdminOnly`, `TenantAdmin`, `ResellerOrAbove`
+- Apply policies via `[Authorize(Policy = "...")]` on endpoints
+- Map JWT claims to policy decisions
+
+**Acceptance criteria:**
+- [ ] Root-only operations (e.g., create reseller) reject non-root
+- [ ] Tenant-admin operations accept tenant-scoped admin tokens
+- [ ] Unit tests verify policy decisions
+
+---
+
+### #15 — Implement resource-based authorization handler for tenant subtree
+**Labels:** `plans`, `auth`
+
+- Custom `IAuthorizationHandler` resolving caller's tenant subtree at request time
+- Validate target resource (plan, sub-tenant) belongs to caller's subtree
+- Use cached hierarchy resolution (Redis-backed in later issue)
+
+**Acceptance criteria:**
+- [ ] Reseller can modify own sub-tenant's plan
+- [ ] Reseller cannot modify unrelated tenant's plan (403)
+- [ ] Customer cannot modify any plan (403)
+
+---
+
+### #16 — Set up GitHub Actions CI pipeline for Plans Service
+**Labels:** `setup`
+
+- Build, lint, unit tests on push and PR
+- Integration tests with Testcontainers (PostgreSQL)
+- Format check via `dotnet format`
+
+**Acceptance criteria:**
+- [ ] Pipeline triggers on push to `main` and on PRs
+- [ ] All steps pass on clean repo
+- [ ] Test results visible in PR view
+
+---
+
+### #17 — Write ADR-001: Tenant Hierarchy
+**Labels:** `documentation`
+
+- Already drafted in initial planning phase
+- Move to `docs/adrs/001-tenant-hierarchy.md`
+- Verify all referenced ADRs exist or are placeholder-linked
+
+**Acceptance criteria:**
+- [ ] ADR follows Ingestor format
+- [ ] Stored in `docs/adrs/001-tenant-hierarchy.md`
+
+---
+
+### #18 — Write ADR-002: Plan Inheritance and Constraint Validation
+**Labels:** `documentation`
+
+- Document soft-limit decision with audit warning
+- Include enforcement-counter independence rationale
+- Stored in `docs/adrs/002-plan-inheritance.md`
+
+**Acceptance criteria:**
+- [ ] ADR documents banking-model semantics
+- [ ] Trade-offs explicit (no system-enforced safety net)
+
+---
+
+## M2: Plans Lifecycle & Events (Week 4–5)
+
+### #19 — Implement API Key rotation with grace period
+**Labels:** `plans`, `auth`, `api`
+
+- `POST /api/api-keys/{id}/rotate` — generate new key, link old via `SupersededBy`
+- Configurable grace period (default 24h) during which both keys are valid
+- Old key's `RevokedAt` set after grace expiry (background job)
+
+**Acceptance criteria:**
+- [ ] Old key remains valid during grace period
+- [ ] New key is plaintext-returned only at rotation time
+- [ ] Background job revokes old key after grace
+- [ ] Unit tests cover both keys-active and grace-expired states
+
+---
+
+### #20 — Implement API Key revoke with immediate effect
+**Labels:** `plans`, `auth`, `api`
+
+- `DELETE /api/api-keys/{id}` — set `RevokedAt = NOW()`
+- Emit `ApiKeyRevoked` outbox event for cache invalidation
+- Already-rotated keys can also be force-revoked
+
+**Acceptance criteria:**
+- [ ] Revoke is idempotent (second call has no effect)
+- [ ] Outbox event created in same transaction
+- [ ] Revoke during active grace period revokes both keys
+
+---
+
+### #21 — Define OutboxEntry entity for Plans Service
+**Labels:** `plans`, `domain`, `database`, `messaging`
+
+- `OutboxEntry` (`Id`, `EventType`, `Payload`, `Status`, `CreatedAt`, `LockedAt`, `ProcessedAt`)
+- `OutboxStatus` enum: `Pending`, `Processing`, `Done`
+- Index on `Status, CreatedAt` for polling
+- Migration
+
+**Acceptance criteria:**
+- [ ] Outbox entry created in same transaction as domain event source
+- [ ] Index supports efficient polling
+
+---
+
+### #22 — Implement Outbox publisher with Kafka delivery
+**Labels:** `plans`, `messaging`
+
+- BackgroundService polls `OutboxEntry` table
+- `SELECT ... FOR UPDATE SKIP LOCKED` for concurrency safety
+- Publish to `plans.changes` topic with `tenantId` as partition key
+- Mark entry `Done` only after successful Kafka acknowledgment
+- Retry on transient Kafka failures
+
+**Acceptance criteria:**
+- [ ] Outbox entries are published in creation order per tenant
+- [ ] Two publisher instances don't double-send
+- [ ] Kafka outage delays processing but doesn't lose entries
+
+---
+
+### #23 — Define Kafka topics and event schemas
+**Labels:** `messaging`, `documentation`
+
+- `plans.changes` topic with `tenantId` partition key
+- `usage.events` topic with `tenantId` partition key
+- JSON event payloads with `event_version` field
+- Document schema versioning convention in ADR-007
+
+**Acceptance criteria:**
+- [ ] Topics auto-created on Compose startup with correct partition counts
+- [ ] Event payload schemas defined in `Plans.Contracts.Events`
+- [ ] All event types have explicit `event_version`
+
+---
+
+### #24 — Write ADR-005: In-house Mediator Abstraction over MediatR
+**Labels:** `documentation`
+
+- Document choice of in-house minimal mediator abstraction over MediatR
+- Address MediatR commercial license change as part of the trade-off
+- Justify with: trivial pattern complexity, full control, no third-party dependency for a core service mechanism
+
+**Acceptance criteria:**
+- [ ] ADR in `docs/adrs/005-mediator-abstraction.md`
+- [ ] Trade-offs explicit (library maturity vs. control and understanding)
+
+---
+
+### #25 — Write ADR-007: Kafka Topic Design and Partitioning
+**Labels:** `documentation`
+
+- Document partition key choice (`tenantId`)
+- Topic retention strategies per topic type
+- Consumer group strategy
+
+**Acceptance criteria:**
+- [ ] ADR in `docs/adrs/007-kafka-topic-design.md`
+- [ ] Partition count rationale documented
+
+---
+
+### #26 — Integration tests for Plans Service with Testcontainers
+**Labels:** `plans`, `testing`
+
+- Hierarchy: insert at each depth, attempt insert beyond limit, cycle attempts
+- Plan assignment: per-tenant ceiling, aggregate overbooking warning
+- Key rotation: grace period, both-active state, post-grace state
+- Outbox publishing: event reaches Kafka, ordering preserved
+
+**Acceptance criteria:**
+- [ ] All tests run against real PostgreSQL and Redpanda
+- [ ] Tests pass in CI
+
+---
+
+## M3: Enforcement & Caching (Week 6–7)
+
+### #27 — Initialize Enforcement Service solution structure
+**Labels:** `setup`, `enforcement`
+
+- Create `src/Enforcement` projects following same convention as Plans
+- Own PostgreSQL database
+- Test projects mirroring Plans setup
+
+**Acceptance criteria:**
+- [ ] Enforcement.Domain has no outbound dependencies
+- [ ] Solution builds
+
+---
+
+### #28 — Implement Check API endpoint
+**Labels:** `enforcement`, `api`
+
+- `POST /check` — accepts API key in header, returns Allow/Deny with reason
+- Auth handler reads API key, computes hash, looks up in cache
+- Response payload includes tenant ID, plan, decision reason
+- Sub-10ms p95 latency target on cache hit
+
+**Acceptance criteria:**
+- [ ] Valid API key returns Allow with metadata
+- [ ] Unknown API key returns Deny with reason `unknown_key`
+- [ ] Revoked API key returns Deny with reason `revoked_key`
+
+---
+
+### #29 — Implement Plan Resolution cache in Redis
+**Labels:** `enforcement`, `caching`
+
+- Cache key: `plan:resolution:{apiKeyHash}`
+- Value: resolved tenant + effective plan + limits as JSON
+- Cache-aside pattern: check cache first, fall back to Plans HTTP call
+- TTL 5 minutes
+
+**Acceptance criteria:**
+- [ ] First request triggers Plans HTTP call and caches result
+- [ ] Subsequent requests served from cache
+- [ ] Cache miss recovery is observable in traces
+
+---
+
+### #30 — Implement synchronous HTTP client for Enforcement → Plans
+**Labels:** `enforcement`, `reliability`
+
+- Polly-based HTTP client with timeout (200ms hard) and circuit breaker
+- Retry once with 50ms backoff on transient failure
+- On Plans outage: extend stale cache TTL, log degraded mode
+- Signed Internal JWT for service-to-service auth
+
+**Acceptance criteria:**
+- [ ] Request succeeds within timeout under normal load
+- [ ] Plans outage triggers circuit breaker after threshold
+- [ ] Stale cache continues serving during outage
+
+---
+
+### #31 — Implement Pub/Sub subscriber for cache invalidation
+**Labels:** `enforcement`, `caching`, `messaging`
+
+- Subscribe to Redis channel `metricgate:invalidations`
+- Route events to handlers by event type (`PlanUpdated`, `ApiKeyRevoked`, etc.)
+- Implement tag-based eviction using Redis sets
+- TTL backstop on every cache entry
+
+**Acceptance criteria:**
+- [ ] Plan update message evicts all cached resolutions for that plan
+- [ ] API key revoke evicts single entry
+- [ ] Subscriber reconnects on transient Redis disconnects
+- [ ] Unit tests verify routing logic
+
+---
+
+### #32 — Implement tag-based eviction for hierarchy cascade
+**Labels:** `enforcement`, `caching`
+
+- Tag each cache entry with subtree root tenant ID
+- On `TenantHierarchyChanged`: SMEMBERS tag set, DEL all keys, DEL tag set
+- Tag set TTL exceeds longest tagged value TTL
+
+**Acceptance criteria:**
+- [ ] Hierarchy change evicts all entries in affected subtree
+- [ ] Tag membership re-added on every value write
+- [ ] Stale tag set entries don't cause errors
+
+---
+
+### #33 — Write ADR-003: Cache Invalidation Strategy
+**Labels:** `documentation`
+
+- Document combined TTL + Pub/Sub + tag-based approach
+- Justify each strategy per scenario
+- Stored in `docs/adrs/003-cache-invalidation.md`
+
+**Acceptance criteria:**
+- [ ] ADR includes all three mechanisms with trade-offs
+
+---
+
+### #34 — Implement Tenant Hierarchy cache in Enforcement
+**Labels:** `enforcement`, `caching`
+
+- Cache key: `tenant:hierarchy:{tenantId}` with parent chain
+- Cache key: `tenant:subtree:{tenantId}` with descendant set
+- Tag-based invalidation on `TenantHierarchyChanged`
+- TTL 1 hour
+
+**Acceptance criteria:**
+- [ ] Hierarchy resolution served from cache
+- [ ] Move event invalidates affected entries
+- [ ] Cache miss falls back to Plans HTTP call
+
+---
+
+### #35 — First hot-path benchmark with BenchmarkDotNet
+**Labels:** `enforcement`, `testing`
+
+- BenchmarkDotNet project measuring `/check` endpoint latency
+- Cache hit scenario, cache miss scenario
+- Report p50, p95, p99 in CI artifact
+
+**Acceptance criteria:**
+- [ ] Benchmark runs locally and produces report
+- [ ] p95 < 10ms on cache hit
+- [ ] Cache miss latency documented (no hard target)
+
+---
+
+## M4: Counters & Rate Limits (Week 8–9)
+
+### #36 — Implement fixed-window counter with INCR and TTL
+**Labels:** `enforcement`, `caching`
+
+- Counter key: `quota:counter:{tenantId}:{period}:{windowStart}`
+- `INCR` followed by `EXPIRE` aligned to window end
+- Window types: monthly, daily, hourly
+- Counter rollback via `DECR` on quota deny
+
+**Acceptance criteria:**
+- [ ] Counter increments correctly under concurrent load
+- [ ] TTL aligns with window boundary
+- [ ] Rollback decrements correctly
+- [ ] Unit tests cover boundary scenarios
+
+---
+
+### #37 — Implement token bucket Lua script for rate limiting
+**Labels:** `enforcement`, `caching`
+
+- Lua script in `Enforcement.Infrastructure/scripts/token-bucket.lua`
+- Atomic check-and-decrement with refill calculation
+- Bucket key: `ratelimit:bucket:{tenantId}` with `{tokens, last_refill}`
+- Loaded via `EVAL` or `EVALSHA`, hash cached after first load
+
+**Acceptance criteria:**
+- [ ] Script returns Allow when tokens available
+- [ ] Script returns Deny when tokens exhausted
+- [ ] Refill calculation accurate to capacity cap
+- [ ] Concurrent calls don't double-decrement
+- [ ] Tested against real Redis via Testcontainer
+
+---
+
+### #38 — Wire enforcement pipeline: rate limit → quota → emit event
+**Labels:** `enforcement`, `reliability`
+
+- Order: rate limit first, then quota, then usage event publish
+- On quota deny after rate limit pass: rollback quota counter
+- Counter rollback only for fixed window, not for token bucket
+
+**Acceptance criteria:**
+- [ ] Rate-limit deny doesn't increment quota counter
+- [ ] Quota deny after rate-limit pass triggers DECR
+- [ ] Both checks complete in single request lifetime
+- [ ] Integration tests verify each deny path
+
+---
+
+### #39 — Implement local outbox buffer for usage events
+**Labels:** `enforcement`, `messaging`, `reliability`
+
+- Buffer Kafka publish failures in local PostgreSQL outbox
+- Background worker drains buffer when Kafka recovers
+- Allow decision is not blocked by Kafka availability
+
+**Acceptance criteria:**
+- [ ] Kafka outage doesn't block Allow responses
+- [ ] Buffered events are sent in order after recovery
+- [ ] Buffer size is bounded (configurable)
+
+---
+
+### #40 — Write ADR-004: Counter Strategy
+**Labels:** `documentation`
+
+- Document fixed-window plus token bucket choice
+- Order rationale (rate limit first)
+- Rollback semantics asymmetry
+- Stored in `docs/adrs/004-counter-strategy.md`
+
+**Acceptance criteria:**
+- [ ] ADR addresses boundary burst issue
+- [ ] Lua script maintenance trade-off documented
+
+---
+
+### #41 — Hot-path benchmarks under sustained load
+**Labels:** `enforcement`, `testing`
+
+- BenchmarkDotNet scenario: sustained throughput at fixed RPS
+- Measure p50/p95/p99 over 1 minute warm cache
+- Document numbers in README and ADR
+
+**Acceptance criteria:**
+- [ ] Benchmarks runnable via `dotnet run -c Release`
+- [ ] Results stable across runs
+- [ ] Results published in `docs/benchmarks.md`
+
+---
+
+### #42 — Integration tests for Enforcement Service
+**Labels:** `enforcement`, `testing`
+
+- Cache hit / miss path
+- Plan change propagation via Pub/Sub
+- Hierarchy cascade invalidation
+- Rate limit boundary, quota boundary, both
+- Kafka outage tolerance
+
+**Acceptance criteria:**
+- [ ] All tests pass against Testcontainers stack
+- [ ] Tests run in CI
+
+---
+
+## M5: Usage Service (Week 10–11)
+
+### #43 — Initialize Usage Service solution structure
+**Labels:** `setup`, `usage`
+
+- Create `src/Usage` projects following same convention
+- Own PostgreSQL database with monthly partitioning support
+- Test projects
+
+**Acceptance criteria:**
+- [ ] Usage.Domain has no outbound dependencies
+- [ ] Solution builds
+
+---
+
+### #44 — Implement Kafka consumer for usage.events
+**Labels:** `usage`, `messaging`
+
+- Consumer group `usage-service`
+- Manual offset commits after successful persistence
+- Configurable parallelism per partition
+- Backpressure handling
+
+**Acceptance criteria:**
+- [ ] Consumer reads from `usage.events`
+- [ ] Offsets are committed only after DB write
+- [ ] Consumer survives partition rebalance
+
+---
+
+### #45 — Define UsageEvent entity with monthly partitioning
+**Labels:** `usage`, `domain`, `database`
+
+- `UsageEvent` (`Id`, `EventId`, `TenantId`, `ApiKeyId`, `Timestamp`, `Endpoint`, `Allowed`, `ResponseTimeMs`)
+- PostgreSQL declarative partitioning by `Timestamp` month
+- Unique index on `EventId` for idempotency
+
+**Acceptance criteria:**
+- [ ] Partitions auto-created via background job
+- [ ] Idempotency check prevents duplicate inserts
+- [ ] Old partitions can be detached for archival
+
+---
+
+### #46 — Implement idempotent persistence with Event ID dedup
+**Labels:** `usage`, `reliability`
+
+- Check `EventId` against last 24 hours of events before insert
+- Use `INSERT ... ON CONFLICT DO NOTHING` on `EventId` index
+- Log duplicates as info, not error
+
+**Acceptance criteria:**
+- [ ] Duplicate events from Kafka redelivery are silently ignored
+- [ ] Insert performance unaffected by dedup check
+- [ ] Unit tests cover both insert and skip paths
+
+---
+
+### #47 — Implement aggregation worker
+**Labels:** `usage`, `domain`
+
+- Background worker computing `UsageAggregate` for each completed period
+- Trigger: cron-like schedule (hourly, daily, monthly)
+- Idempotent: re-running for same period overwrites
+
+**Acceptance criteria:**
+- [ ] Hourly aggregate computed within 5 minutes of period end
+- [ ] Re-running for completed period produces identical result
+- [ ] Worker handles partition boundaries correctly
+
+---
+
+### #48 — Define UsageAggregate entity
+**Labels:** `usage`, `domain`, `database`
+
+- `UsageAggregate` (`Id`, `TenantId`, `Period`, `TotalCalls`, `AllowedCalls`, `DeniedCalls`, `ComputedAt`)
+- Index on `TenantId, Period` for report queries
+- Migration
+
+**Acceptance criteria:**
+- [ ] Index supports efficient report queries
+- [ ] Migration applies cleanly
+
+---
+
+### #49 — Implement plans.changes consumer for hierarchy read model
+**Labels:** `usage`, `messaging`
+
+- Separate consumer for `plans.changes` topic
+- Maintain denormalized `TenantHierarchyReadModel` table
+- React to `TenantCreated`, `TenantHierarchyChanged`, `TenantDeleted` events
+
+**Acceptance criteria:**
+- [ ] Read model stays in sync with Plans within seconds
+- [ ] Consumer survives Plans outage (events accumulate, then drain)
+- [ ] Read model supports efficient subtree queries
+
+---
+
+### #50 — Implement Reports API with subtree authorization
+**Labels:** `usage`, `api`, `auth`
+
+- `GET /api/reports/usage/{tenantId}` — usage report for tenant
+- Resource-based authorization: caller must be in tenant's ancestor chain
+- Reseller sees own and sub-tenant aggregates
+- Customer sees only own data
+
+**Acceptance criteria:**
+- [ ] Reseller can read sub-tenant report
+- [ ] Customer cannot read another customer's report (403)
+- [ ] Root admin can read any report
+- [ ] Pagination supported for large date ranges
+
+---
+
+### #51 — Write ADR-008: Idempotency for Usage Events
+**Labels:** `documentation`
+
+- Document EventId-based dedup approach
+- 24-hour dedup window justification
+- Trade-offs (storage cost, dedup completeness)
+- Stored in `docs/adrs/008-idempotency-usage-events.md`
+
+**Acceptance criteria:**
+- [ ] ADR addresses at-least-once delivery from Kafka
+- [ ] Window size rationale documented
+
+---
+
+### #52 — Integration tests for Usage Service
+**Labels:** `usage`, `testing`
+
+- Event persistence with idempotency
+- Aggregation correctness
+- Hierarchy read model sync
+- Reports API with authorization scenarios
+
+**Acceptance criteria:**
+- [ ] All tests pass against Testcontainers stack
+- [ ] Tests run in CI
+
+---
+
+## M6: Hardening & Documentation (Week 12)
+
+### #53 — End-to-end OpenTelemetry trace propagation
+**Labels:** `observability`
+
+- Trace context propagated across HTTP (Enforcement → Plans)
+- Trace context propagated across Kafka (Plans → Enforcement, Enforcement → Usage)
+- Single trace visible in Jaeger from API consumer call to Usage persistence
+
+**Acceptance criteria:**
+- [ ] Single trace spans all three services for one request
+- [ ] Kafka events carry trace context as headers
+- [ ] Jaeger UI shows complete chain
+
+---
+
+### #54 — Health checks for all services
+**Labels:** `observability`, `api`
+
+- `/health` endpoint per service
+- Plans: DB connectivity
+- Enforcement: DB + Redis + Plans HTTP probe
+- Usage: DB + Kafka consumer lag check
+- Docker Compose health-based startup ordering
+
+**Acceptance criteria:**
+- [ ] Each health endpoint returns Healthy/Degraded/Unhealthy
+- [ ] Compose starts services in dependency order
+- [ ] Stale Kafka consumer reported as Degraded
+
+---
+
+### #55 — Failure tests across services
+**Labels:** `testing`, `reliability`
+
+- Plans down → Enforcement uses stale cache
+- Redis down → Enforcement degrades to direct Plans calls
+- Kafka down → Usage events buffer locally, drain on recovery
+- Hierarchy cycle attempt → rejected with clear error
+
+**Acceptance criteria:**
+- [ ] Each failure mode has explicit test
+- [ ] System behavior under failure is documented
+
+---
+
+### #56 — Edge case tests
+**Labels:** `testing`, `reliability`
+
+- API key rotation during active requests
+- Tenant move during cache hit
+- Concurrent plan assignment to siblings
+- Hierarchy depth limit boundary
+
+**Acceptance criteria:**
+- [ ] Each edge case has integration test
+- [ ] Behavior matches scope expectations
+
+---
+
+### #57 — Write ADR-006: Service Communication
+**Labels:** `documentation`
+
+- Document sync HTTP + async Kafka pattern
+- Justify why Plans is the only synchronous dependency
+- Stored in `docs/adrs/006-service-communication.md`
+
+**Acceptance criteria:**
+- [ ] ADR addresses degradation strategy
+
+---
+
+### #58 — Write ADR-009: Service-to-Service Authentication
+**Labels:** `documentation`
+
+- Document choice between mTLS and Internal JWT
+- Justify selected approach for the deployment context
+- Stored in `docs/adrs/009-service-to-service-auth.md`
+
+**Acceptance criteria:**
+- [ ] ADR addresses both options with trade-offs
+- [ ] Implementation details for chosen path
+
+---
+
+### #59 — Write runbook
+**Labels:** `documentation`
+
+- How to investigate stuck enforcement decisions
+- How to handle Kafka consumer lag
+- How to recover from Redis outage
+- How to handle hierarchy corruption (manual DB intervention)
+
+**Acceptance criteria:**
+- [ ] Runbook in `docs/runbook.md`
+- [ ] References real endpoints, log queries, Redis commands
+
+---
+
+### #60 — Finalize CI/CD pipeline for all services
+**Labels:** `setup`
+
+- Per-service build, test, lint
+- Cross-service integration tests in dedicated job
+- Docker image build verification
+- Branch protection rules documented
+
+**Acceptance criteria:**
+- [ ] Pipeline runs green on `main`
+- [ ] PR builds include all test results
+- [ ] Failing test blocks merge
+
+---
+
+### #61 — Write project README
+**Labels:** `documentation`
+
+- Already drafted in initial planning phase
+- Verify all referenced ADRs and docs exist
+- Update benchmark numbers from real measurements
+- Cross-link to scope, ADRs, runbook
+
+**Acceptance criteria:**
+- [ ] README gives a reviewer everything to understand and run the project
+- [ ] All internal links work
+- [ ] Tech stack matches actual implementation
+
+---
+
+## Summary
+
+| Milestone                          | Issues   | Count |
+|------------------------------------|----------|-------|
+| M1: Plans Foundation               | #1–#18   | 18    |
+| M2: Plans Lifecycle & Events       | #19–#26  | 8     |
+| M3: Enforcement & Caching          | #27–#35  | 9     |
+| M4: Counters & Rate Limits         | #36–#42  | 7     |
+| M5: Usage Service                  | #43–#52  | 10    |
+| M6: Hardening & Documentation      | #53–#61  | 9     |
+| **Total**                          |          | **61** |
