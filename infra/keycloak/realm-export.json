@@ -1,0 +1,96 @@
+{
+  "realm": "metricgate",
+  "displayName": "MetricGate",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "accessTokenLifespan": 300,
+  "refreshTokenMaxReuse": 0,
+  "clients": [
+    {
+      "clientId": "metricgate-admin",
+      "name": "MetricGate Admin Client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "metricgate-admin-secret",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": true,
+      "redirectUris": ["http://localhost:*/*"],
+      "webOrigins": ["http://localhost:*"],
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
+      "optionalClientScopes": ["address", "phone", "offline_access"]
+    }
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "root-admin",
+        "description": "Full platform access — can manage all tenants"
+      },
+      {
+        "name": "reseller-admin",
+        "description": "Reseller tenant admin — manages own sub-tenants"
+      },
+      {
+        "name": "customer-admin",
+        "description": "Customer tenant admin — manages own resources only"
+      }
+    ]
+  },
+  "users": [
+    {
+      "username": "root-admin",
+      "email": "root-admin@metricgate.local",
+      "firstName": "Root",
+      "lastName": "Admin",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "root_admin_secret",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["root-admin"]
+    },
+    {
+      "username": "reseller-acme",
+      "email": "admin@acme-reseller.local",
+      "firstName": "ACME",
+      "lastName": "Reseller",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "reseller_secret",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["reseller-admin"],
+      "attributes": {
+        "tenantId": ["00000000-0000-0000-0000-000000000001"]
+      }
+    },
+    {
+      "username": "customer-beta",
+      "email": "admin@beta-customer.local",
+      "firstName": "Beta",
+      "lastName": "Customer",
+      "enabled": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "customer_secret",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["customer-admin"],
+      "attributes": {
+        "tenantId": ["00000000-0000-0000-0000-000000000002"]
+      }
+    }
+  ]
+}

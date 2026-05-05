@@ -328,7 +328,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - .NET 10
 - ASP.NET Core Minimal API
 - Worker Service (BackgroundService)
-- PostgreSQL 16
+- PostgreSQL 17
 - EF Core 10
 
 ### Runtime / Infra
@@ -340,7 +340,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 
 ### Caching and messaging
 
-- Redis 7 (counters, plan cache, hierarchy cache, session store, Pub/Sub)
+- Redis 8.2 (counters, plan cache, hierarchy cache, session store, Pub/Sub)
 - Redpanda (Kafka API compatible, lighter than Kafka for solo setup)
 
 ### Auth

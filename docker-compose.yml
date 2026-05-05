@@ -1,0 +1,166 @@
+services:
+
+  # ── PostgreSQL ────────────────────────────────────────────────────────────────
+
+  postgres-plans:
+    image: postgres:17
+    container_name: metricgate-postgres-plans
+    environment:
+      POSTGRES_USER: ${POSTGRES_PLANS_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PLANS_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_PLANS_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-plans-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_PLANS_USER} -d ${POSTGRES_PLANS_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  postgres-enforcement:
+    image: postgres:17
+    container_name: metricgate-postgres-enforcement
+    environment:
+      POSTGRES_USER: ${POSTGRES_ENFORCEMENT_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_ENFORCEMENT_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_ENFORCEMENT_DB}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-enforcement-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_ENFORCEMENT_USER} -d ${POSTGRES_ENFORCEMENT_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  postgres-usage:
+    image: postgres:17
+    container_name: metricgate-postgres-usage
+    environment:
+      POSTGRES_USER: ${POSTGRES_USAGE_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_USAGE_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_USAGE_DB}
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-usage-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USAGE_USER} -d ${POSTGRES_USAGE_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Redis ─────────────────────────────────────────────────────────────────────
+
+  redis:
+    image: redis:8.2
+    container_name: metricgate-redis
+    ports:
+      - "${REDIS_PORT}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ── Keycloak ──────────────────────────────────────────────────────────────────
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.2
+    container_name: metricgate-keycloak
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-plans:5432/${POSTGRES_PLANS_DB}
+      KC_DB_USERNAME: ${POSTGRES_PLANS_USER}
+      KC_DB_PASSWORD: ${POSTGRES_PLANS_PASSWORD}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import
+    depends_on:
+      postgres-plans:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/localhost/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '\"status\": \"UP\"'"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 30s
+    restart: unless-stopped
+
+  # ── Redpanda ──────────────────────────────────────────────────────────────────
+
+  redpanda:
+    image: redpandadata/redpanda:latest
+    container_name: metricgate-redpanda
+    command:
+      - redpanda
+      - start
+      - --smp 1
+      - --memory 512M
+      - --overprovisioned
+      - --kafka-addr PLAINTEXT://0.0.0.0:9092
+      - --advertise-kafka-addr PLAINTEXT://localhost:9092
+      - --pandaproxy-addr 0.0.0.0:8082
+      - --advertise-pandaproxy-addr localhost:8082
+      - --schema-registry-addr 0.0.0.0:8081
+      - --rpc-addr 0.0.0.0:33145
+      - --advertise-rpc-addr redpanda:33145
+    ports:
+      - "${REDPANDA_KAFKA_PORT}:9092"
+      - "${REDPANDA_ADMIN_PORT}:9644"
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+    healthcheck:
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy: true'"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  redpanda-console:
+    image: redpandadata/console:latest
+    container_name: metricgate-redpanda-console
+    environment:
+      CONFIG_FILEPATH: /dev/null
+      KAFKA_BROKERS: redpanda:9092
+    ports:
+      - "${REDPANDA_CONSOLE_PORT}:8080"
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    restart: unless-stopped
+
+  # ── Jaeger ────────────────────────────────────────────────────────────────────
+
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: metricgate-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "${JAEGER_UI_PORT}:16686"
+      - "${JAEGER_OTLP_GRPC_PORT}:4317"
+      - "${JAEGER_OTLP_HTTP_PORT}:4318"
+    restart: unless-stopped
+
+volumes:
+  postgres-plans-data:
+  postgres-enforcement-data:
+  postgres-usage-data:
+  redis-data:
+  redpanda-data:
