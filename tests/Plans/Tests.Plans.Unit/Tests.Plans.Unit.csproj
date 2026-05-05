@@ -19,8 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plans\Plans.Domain\Plans.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Application\Plans.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Domain\Plans.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Application\Plans.Application.csproj" />
   </ItemGroup>
 
 </Project>
