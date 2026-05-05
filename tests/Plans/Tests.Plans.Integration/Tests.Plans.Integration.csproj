@@ -19,8 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plans\Plans.Api\Plans.Api.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Infrastructure\Plans.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Api\Plans.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Infrastructure\Plans.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

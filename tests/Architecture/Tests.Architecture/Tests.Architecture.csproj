@@ -19,11 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Plans\Plans.Api\Plans.Api.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Application\Plans.Application.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Domain\Plans.Domain.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Infrastructure\Plans.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\Plans\Plans.Contracts\Plans.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Api\Plans.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Application\Plans.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Domain\Plans.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Infrastructure\Plans.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Plans\Plans.Contracts\Plans.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
