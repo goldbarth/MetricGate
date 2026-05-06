@@ -36,7 +36,7 @@
 
 ## M1: Plans Foundation (Week 1–3)
 
-### #1 — Initialize solution structure for Plans Service
+### #1 — Initialize solution structure for Plans Service — DONE
 **Labels:** `setup`, `plans`
 
 - Create `MetricGate.sln`
@@ -46,13 +46,13 @@
 - Verify solution builds
 
 **Acceptance criteria:**
-- [ ] `dotnet build` succeeds
-- [ ] Plans.Domain has no outbound dependencies
-- [ ] Plans.Contracts has no dependency on Application or Infrastructure
+- [x] `dotnet build` succeeds
+- [x] Plans.Domain has no outbound dependencies
+- [x] Plans.Contracts has no dependency on Application or Infrastructure
 
 ---
 
-### #2 — Set up Docker Compose with PostgreSQL, Keycloak, Redpanda, Redis, Jaeger
+### #2 — Set up Docker Compose with PostgreSQL, Keycloak, Redpanda, Redis, Jaeger — DONE
 **Labels:** `setup`
 
 - `docker-compose.yml` with all infrastructure services
@@ -64,14 +64,14 @@
 - `.env.example` for all required environment variables
 
 **Acceptance criteria:**
-- [ ] `docker compose up` starts all services
-- [ ] Keycloak admin UI accessible at configured port
-- [ ] Redpanda console accessible
-- [ ] PostgreSQL databases exist for `plans`, `enforcement`, `usage`
+- [x] `docker compose up` starts all services
+- [x] Keycloak admin UI accessible at configured port
+- [x] Redpanda console accessible
+- [x] PostgreSQL databases exist for `plans`, `enforcement`, `usage`
 
 ---
 
-### #3 — Configure EF Core with PostgreSQL for Plans Service
+### #3 — Configure EF Core with PostgreSQL for Plans Service — DONE
 **Labels:** `setup`, `plans`, `database`
 
 - Add `PlansDbContext` in `Plans.Infrastructure`
@@ -80,12 +80,12 @@
 - Verify migration applies in Docker environment
 
 **Acceptance criteria:**
-- [ ] `dotnet ef migrations add Initial --project Plans.Infrastructure` succeeds
-- [ ] Migration applies against Dockerized PostgreSQL
+- [x] `dotnet ef migrations add Initial --project Plans.Infrastructure` succeeds
+- [x] Migration applies against Dockerized PostgreSQL
 
 ---
 
-### #4 — Define Tenant entity with hierarchy schema
+### #4 — Define Tenant entity with hierarchy schema — DONE
 **Labels:** `plans`, `domain`, `database`
 
 - Create `Tenant` entity (`Id`, `ParentId`, `Type`, `Name`, `CreatedAt`)
@@ -95,9 +95,9 @@
 - Migration
 
 **Acceptance criteria:**
-- [ ] Tenant entity matches scope data model
-- [ ] Database constraint enforces root/parent consistency
-- [ ] Index supports efficient hierarchy queries
+- [x] Tenant entity matches scope data model
+- [x] Database constraint enforces root/parent consistency
+- [x] Index supports efficient hierarchy queries
 
 ---
 
