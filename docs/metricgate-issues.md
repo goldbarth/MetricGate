@@ -176,9 +176,9 @@
 - `PATCH /api/plans/{id}` — update plan limits
 
 **Acceptance criteria:**
-- [ ] Plan create endpoint validates owner exists
-- [ ] Plan update changes are validated against ceiling rules (per-tenant)
-- [ ] List supports `?ownerId=X` filter
+- [x] Plan create endpoint validates owner exists
+- [x] Plan update changes are validated against ceiling rules (per-tenant)
+- [x] List supports `?ownerId=X` filter
 
 ---
 

@@ -19,5 +19,6 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 
 app.MapTenantEndpoints();
+app.MapPlanEndpoints();
 
 app.Run();

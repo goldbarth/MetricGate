@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 using Plans.Infrastructure.Persistence;
 using Plans.Infrastructure.Persistence.Repositories;
@@ -17,6 +18,7 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("PlansDb")));
 
         services.AddScoped<ITenantRepository, TenantRepository>();
+        services.AddScoped<IPlanRepository, PlanRepository>();
 
         return services;
     }

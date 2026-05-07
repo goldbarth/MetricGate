@@ -26,4 +26,11 @@ public sealed class Plan
         RateLimitCapacity = rateLimitCapacity;
         RefillRatePerSecond = refillRatePerSecond;
     }
+
+    public void UpdateLimits(int monthlyQuota, int rateLimitCapacity, decimal refillRatePerSecond)
+    {
+        MonthlyQuota = monthlyQuota;
+        RateLimitCapacity = rateLimitCapacity;
+        RefillRatePerSecond = refillRatePerSecond;
+    }
 }
