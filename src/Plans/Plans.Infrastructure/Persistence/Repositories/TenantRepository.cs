@@ -29,4 +29,31 @@ internal sealed class TenantRepository(PlansDbContext db) : ITenantRepository
 
         return guids.ConvertAll(g => new TenantId(g));
     }
+
+    public Task<Tenant?> FindAsync(TenantId id, CancellationToken ct = default) =>
+        db.Tenants.FindAsync([id], ct).AsTask();
+
+    public async Task<IReadOnlyList<Tenant>> ListAsync(TenantId? parentId, CancellationToken ct = default)
+    {
+        var query = db.Tenants.AsQueryable();
+
+        if (parentId.HasValue)
+            query = query.Where(t => t.ParentId == parentId);
+
+        return await query.OrderBy(t => t.Name).ToListAsync(ct);
+    }
+
+    public async Task AddAsync(Tenant tenant, CancellationToken ct = default)
+    {
+        await db.Tenants.AddAsync(tenant, ct);
+        await db.SaveChangesAsync(ct);
+    }
+
+    public async Task DeleteAsync(TenantId id, CancellationToken ct = default)
+    {
+        await db.Tenants.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
+    }
+
+    public Task<bool> HasDescendantsAsync(TenantId id, CancellationToken ct = default) =>
+        db.Tenants.AnyAsync(t => t.ParentId == id, ct);
 }

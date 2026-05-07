@@ -1,0 +1,38 @@
+using Plans.Application.Tenants;
+using Plans.Contracts.Tenants;
+
+namespace Plans.Api.Endpoints;
+
+internal static class TenantEndpoints
+{
+    internal static IEndpointRouteBuilder MapTenantEndpoints(this IEndpointRouteBuilder app)
+    {
+        var group = app.MapGroup("/api/tenants");
+
+        group.MapPost("/", async (CreateTenantRequest request, TenantService service, CancellationToken ct) =>
+        {
+            var response = await service.CreateAsync(request, ct);
+            return Results.Created($"/api/tenants/{response.Id}", response);
+        });
+
+        group.MapGet("/{id:guid}", async (Guid id, TenantService service, CancellationToken ct) =>
+        {
+            var response = await service.GetAsync(id, ct);
+            return Results.Ok(response);
+        });
+
+        group.MapGet("/", async (Guid? parentId, TenantService service, CancellationToken ct) =>
+        {
+            var response = await service.ListAsync(parentId, ct);
+            return Results.Ok(response);
+        });
+
+        group.MapDelete("/{id:guid}", async (Guid id, TenantService service, CancellationToken ct) =>
+        {
+            await service.DeleteAsync(id, ct);
+            return Results.NoContent();
+        });
+
+        return app;
+    }
+}

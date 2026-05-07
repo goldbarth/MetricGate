@@ -111,11 +111,11 @@
 - Throw `DomainException("tenant.depth_exceeded")` and `DomainException("tenant.cycle")` on violations
 
 **Acceptance criteria:**
-- [ ] Insert at depth 3 succeeds
-- [ ] Insert at depth 4 throws depth-exceeded exception
-- [ ] Direct cycle (parent = self) throws cycle exception
-- [ ] Indirect cycle (parent = grandchild) throws cycle exception
-- [ ] Unit tests cover each invariant
+- [x] Insert at depth 3 succeeds
+- [x] Insert at depth 4 throws depth-exceeded exception
+- [x] Direct cycle (parent = self) throws cycle exception
+- [x] Indirect cycle (parent = grandchild) throws cycle exception
+- [x] Unit tests cover each invariant
 
 ---
 
@@ -129,10 +129,10 @@
 - ProblemDetails on validation errors
 
 **Acceptance criteria:**
-- [ ] Create endpoint validates hierarchy via TenantHierarchyService
-- [ ] Delete endpoint returns 409 if tenant has descendants
-- [ ] List endpoint supports `?parentId=X` filter
-- [ ] All errors return ProblemDetails
+- [x] Create endpoint validates hierarchy via TenantHierarchyService
+- [x] Delete endpoint returns 409 if tenant has descendants
+- [x] List endpoint supports `?parentId=X` filter
+- [x] All errors return ProblemDetails
 
 ---
 
