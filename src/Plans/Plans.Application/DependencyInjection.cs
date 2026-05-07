@@ -12,6 +12,7 @@ public static class DependencyInjection
         services.AddScoped<TenantService>();
         services.AddScoped<TenantMoveService>();
         services.AddScoped<PlanService>();
+        services.AddScoped<PlanAssignmentService>();
 
         return services;
     }

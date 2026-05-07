@@ -23,4 +23,6 @@ public sealed class TenantPlanAssignment
         ValidFrom = validFrom;
         ValidUntil = validUntil;
     }
+
+    public void Close(DateTimeOffset closedAt) => ValidUntil = closedAt;
 }

@@ -1,4 +1,6 @@
+using Plans.Application.Plans;
 using Plans.Application.Tenants;
+using Plans.Contracts.Plans;
 using Plans.Contracts.Tenants;
 
 
@@ -42,6 +44,16 @@ internal static class TenantEndpoints
         {
             await service.MoveAsync(id, request, ct);
             return Results.NoContent();
+        });
+
+        group.MapPost("/{id:guid}/plan", async (
+            Guid id,
+            AssignPlanRequest request,
+            PlanAssignmentService service,
+            CancellationToken ct) =>
+        {
+            var response = await service.AssignAsync(id, request, ct);
+            return Results.Ok(response);
         });
 
         return app;

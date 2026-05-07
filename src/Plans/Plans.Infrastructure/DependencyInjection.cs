@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
+
 using Plans.Infrastructure.Persistence;
 using Plans.Infrastructure.Persistence.Repositories;
 
@@ -19,6 +20,7 @@ public static class DependencyInjection
 
         services.AddScoped<ITenantRepository, TenantRepository>();
         services.AddScoped<IPlanRepository, PlanRepository>();
+        services.AddScoped<ITenantPlanAssignmentRepository, TenantPlanAssignmentRepository>();
 
         return services;
     }
