@@ -145,9 +145,9 @@
 - Emit `TenantHierarchyChanged` audit event
 
 **Acceptance criteria:**
-- [ ] Move respects all hierarchy invariants
-- [ ] Concurrent move attempts on same subtree are serialized
-- [ ] Audit event includes old and new parent
+- [x] Move respects all hierarchy invariants
+- [x] Concurrent move attempts on same subtree are serialized
+- [x] Audit event includes old and new parent
 
 ---
 

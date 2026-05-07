@@ -1,6 +1,7 @@
 using Plans.Application.Tenants;
 using Plans.Contracts.Tenants;
 
+
 namespace Plans.Api.Endpoints;
 
 internal static class TenantEndpoints
@@ -30,6 +31,16 @@ internal static class TenantEndpoints
         group.MapDelete("/{id:guid}", async (Guid id, TenantService service, CancellationToken ct) =>
         {
             await service.DeleteAsync(id, ct);
+            return Results.NoContent();
+        });
+
+        group.MapPatch("/{id:guid}/parent", async (
+            Guid id,
+            MoveTenantRequest request,
+            TenantMoveService service,
+            CancellationToken ct) =>
+        {
+            await service.MoveAsync(id, request, ct);
             return Results.NoContent();
         });
 

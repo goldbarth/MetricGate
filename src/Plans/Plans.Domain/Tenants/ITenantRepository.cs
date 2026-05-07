@@ -17,4 +17,18 @@ public interface ITenantRepository
     Task DeleteAsync(TenantId id, CancellationToken ct = default);
 
     Task<bool> HasDescendantsAsync(TenantId id, CancellationToken ct = default);
+
+    /// <summary>
+    /// Begins a transaction, acquires a row-level lock (SELECT … FOR UPDATE),
+    /// and returns the tenant. The caller must call <see cref="CommitMoveAsync"/>
+    /// to persist changes and release the lock.
+    /// Returns null when the tenant does not exist.
+    /// </summary>
+    Task<Tenant?> FindAndLockForUpdateAsync(TenantId id, CancellationToken ct = default);
+
+    /// <summary>
+    /// Persists all tracked changes and commits the open transaction started by
+    /// <see cref="FindAndLockForUpdateAsync"/>.
+    /// </summary>
+    Task CommitMoveAsync(CancellationToken ct = default);
 }

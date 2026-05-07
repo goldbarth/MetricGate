@@ -9,6 +9,7 @@ public static class DependencyInjection
     {
         services.AddScoped<TenantHierarchyService>();
         services.AddScoped<TenantService>();
+        services.AddScoped<TenantMoveService>();
 
         return services;
     }
