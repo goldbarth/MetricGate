@@ -1,10 +1,11 @@
-using Microsoft.EntityFrameworkCore;
-using Plans.Infrastructure.Persistence;
+using Plans.Application;
+using Plans.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<PlansDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("PlansDb")));
+builder.Services
+    .AddApplication()
+    .AddInfrastructure(builder.Configuration);
 
 var app = builder.Build();
 
