@@ -56,4 +56,23 @@ internal sealed class TenantRepository(PlansDbContext db) : ITenantRepository
 
     public Task<bool> HasDescendantsAsync(TenantId id, CancellationToken ct = default) =>
         db.Tenants.AnyAsync(t => t.ParentId == id, ct);
+
+    public async Task<Tenant?> FindAndLockForUpdateAsync(TenantId id, CancellationToken ct = default)
+    {
+        await db.Database.BeginTransactionAsync(ct);
+
+        // SELECT … FOR UPDATE acquires a row-level lock; concurrent move attempts on the
+        // same row will block until this transaction commits or rolls back.
+        return await db.Tenants
+            .FromSqlInterpolated($"""
+                SELECT * FROM "Tenants" WHERE "Id" = {id.Value} FOR UPDATE
+                """)
+            .FirstOrDefaultAsync(ct);
+    }
+
+    public async Task CommitMoveAsync(CancellationToken ct = default)
+    {
+        await db.SaveChangesAsync(ct);
+        await db.Database.CommitTransactionAsync(ct);
+    }
 }
