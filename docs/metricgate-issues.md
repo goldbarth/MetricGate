@@ -161,9 +161,9 @@
 - Migration
 
 **Acceptance criteria:**
-- [ ] Plan and Assignment entities match scope data model
-- [ ] FK constraints in place
-- [ ] Migration applies cleanly
+- [x] Plan and Assignment entities match scope data model
+- [x] FK constraints in place
+- [x] Migration applies cleanly
 
 ---
 
