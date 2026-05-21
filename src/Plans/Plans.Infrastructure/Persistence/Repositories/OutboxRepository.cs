@@ -15,6 +15,30 @@ internal sealed class OutboxRepository(PlansDbContext db) : IOutboxRepository
             .Take(batchSize)
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<OutboxEntry>> LockAndGetPendingAsync(int batchSize, CancellationToken ct = default)
+    {
+        var entries = await db.OutboxEntries
+            .FromSqlRaw(
+                """
+                SELECT * FROM "OutboxEntries"
+                WHERE "Status" = 0
+                ORDER BY "CreatedAt"
+                LIMIT {0}
+                FOR UPDATE SKIP LOCKED
+                """,
+                batchSize)
+            .ToListAsync(ct);
+
+        if (entries.Count == 0) return entries;
+
+        var now = DateTimeOffset.UtcNow;
+        foreach (var entry in entries)
+            entry.Lock(now);
+
+        await db.SaveChangesAsync(ct);
+        return entries;
+    }
+
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
 }

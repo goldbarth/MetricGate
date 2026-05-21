@@ -28,6 +28,10 @@ internal sealed class OutboxEntryConfiguration : IEntityTypeConfiguration<Outbox
         builder.Property(e => e.CreatedAt)
             .IsRequired();
 
+        builder.Property(e => e.PartitionKey)
+            .HasMaxLength(256)
+            .IsRequired(false);
+
         builder.Property(e => e.LockedAt)
             .IsRequired(false);
 
