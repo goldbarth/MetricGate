@@ -1,3 +1,4 @@
+using Plans.Api.Auth;
 using Plans.Application.Plans;
 using Plans.Application.Tenants;
 using Plans.Contracts.Plans;
@@ -16,25 +17,25 @@ internal static class TenantEndpoints
         {
             var response = await service.CreateAsync(request, ct);
             return Results.Created($"/api/tenants/{response.Id}", response);
-        });
+        }).RequireAuthorization(Policies.RootAdminOnly);
 
         group.MapGet("/{id:guid}", async (Guid id, TenantService service, CancellationToken ct) =>
         {
             var response = await service.GetAsync(id, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.TenantAdmin);
 
         group.MapGet("/", async (Guid? parentId, TenantService service, CancellationToken ct) =>
         {
             var response = await service.ListAsync(parentId, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.TenantAdmin);
 
         group.MapDelete("/{id:guid}", async (Guid id, TenantService service, CancellationToken ct) =>
         {
             await service.DeleteAsync(id, ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization(Policies.RootAdminOnly);
 
         group.MapPatch("/{id:guid}/parent", async (
             Guid id,
@@ -44,7 +45,7 @@ internal static class TenantEndpoints
         {
             await service.MoveAsync(id, request, ct);
             return Results.NoContent();
-        });
+        }).RequireAuthorization(Policies.RootAdminOnly);
 
         group.MapPost("/{id:guid}/plan", async (
             Guid id,
@@ -54,7 +55,7 @@ internal static class TenantEndpoints
         {
             var response = await service.AssignAsync(id, request, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.ResellerOrAbove);
 
         return app;
     }

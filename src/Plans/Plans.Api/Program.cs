@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authorization;
 using Plans.Api.Auth;
 using Plans.Api.Endpoints;
 using Plans.Api.Exceptions;
@@ -20,12 +19,7 @@ builder.Services
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
     });
 
-builder.Services.AddAuthorization(options =>
-{
-    options.FallbackPolicy = new AuthorizationPolicyBuilder()
-        .RequireAuthenticatedUser()
-        .Build();
-});
+builder.Services.AddMetricGatePolicies();
 
 builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
 
