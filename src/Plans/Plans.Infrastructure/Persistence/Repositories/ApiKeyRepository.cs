@@ -18,6 +18,11 @@ internal sealed class ApiKeyRepository(PlansDbContext db) : IApiKeyRepository
     public Task AddAsync(ApiKey apiKey, CancellationToken ct = default) =>
         db.ApiKeys.AddAsync(apiKey, ct).AsTask();
 
+    public async Task<IReadOnlyList<ApiKey>> FindExpiredGraceKeysAsync(DateTimeOffset now, CancellationToken ct = default) =>
+        await db.ApiKeys
+            .Where(k => k.SupersededBy != null && k.GraceExpiresAt != null && k.GraceExpiresAt < now && k.RevokedAt == null)
+            .ToListAsync(ct);
+
     public Task SaveChangesAsync(CancellationToken ct = default) =>
         db.SaveChangesAsync(ct);
 }

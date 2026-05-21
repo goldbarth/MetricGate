@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Application.ApiKeys;
 using Plans.Application.Plans;
@@ -7,14 +8,18 @@ namespace Plans.Application;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddApplication(this IServiceCollection services)
+    public static IServiceCollection AddApplication(this IServiceCollection services, IConfiguration configuration)
     {
+        services.Configure<KeyRotationOptions>(opts => configuration.GetSection("KeyRotation").Bind(opts));
+
         services.AddScoped<TenantHierarchyService>();
         services.AddScoped<TenantService>();
         services.AddScoped<TenantMoveService>();
         services.AddScoped<PlanService>();
         services.AddScoped<PlanAssignmentService>();
         services.AddScoped<ApiKeyService>();
+
+        services.AddHostedService<ApiKeyGraceRevocationWorker>();
 
         return services;
     }

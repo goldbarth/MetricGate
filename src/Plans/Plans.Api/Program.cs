@@ -24,7 +24,7 @@ builder.Services.AddMetricGatePolicies().AddTenantSubtreeHandler();
 builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
 
 builder.Services
-    .AddApplication()
+    .AddApplication(builder.Configuration)
     .AddInfrastructure(builder.Configuration);
 
 builder.Services.AddProblemDetails();

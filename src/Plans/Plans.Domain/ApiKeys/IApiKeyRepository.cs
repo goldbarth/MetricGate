@@ -8,5 +8,6 @@ public interface IApiKeyRepository
     Task<ApiKey?> FindByKeyHashAsync(string keyHash, CancellationToken ct = default);
     Task<IReadOnlyList<ApiKey>> GetByTenantIdAsync(TenantId tenantId, CancellationToken ct = default);
     Task AddAsync(ApiKey apiKey, CancellationToken ct = default);
+    Task<IReadOnlyList<ApiKey>> FindExpiredGraceKeysAsync(DateTimeOffset now, CancellationToken ct = default);
     Task SaveChangesAsync(CancellationToken ct = default);
 }
