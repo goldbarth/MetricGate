@@ -20,5 +20,6 @@ app.UseHttpsRedirection();
 
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();
+app.MapApiKeyEndpoints();
 
 app.Run();
