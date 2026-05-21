@@ -224,9 +224,9 @@
 - Set scopes from request body
 
 **Acceptance criteria:**
-- [ ] Plaintext key only in HTTP response, never logged or persisted
-- [ ] Hash uses SHA-256
-- [ ] Scopes default to `["check"]` if not provided
+- [x] Plaintext key only in HTTP response, never logged or persisted
+- [x] Hash uses SHA-256
+- [x] Scopes default to `["check"]` if not provided
 
 ---
 
