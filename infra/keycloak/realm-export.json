@@ -18,25 +18,57 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": true,
-      "redirectUris": ["http://localhost:*/*"],
-      "webOrigins": ["http://localhost:*"],
-      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "email"],
-      "optionalClientScopes": ["address", "phone", "offline_access"]
+      "redirectUris": [
+        "http://localhost:*/*"
+      ],
+      "webOrigins": [
+        "http://localhost:*"
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access"
+      ],
+      "protocolMappers": [
+        {
+          "name": "tenant-id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "tenantId",
+            "claim.name": "tenant_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "aggregate.attrs": "false"
+          }
+        }
+      ]
     }
   ],
   "roles": {
     "realm": [
       {
         "name": "root-admin",
-        "description": "Full platform access — can manage all tenants"
+        "description": "Full platform access \u2014 can manage all tenants"
       },
       {
         "name": "reseller-admin",
-        "description": "Reseller tenant admin — manages own sub-tenants"
+        "description": "Reseller tenant admin \u2014 manages own sub-tenants"
       },
       {
         "name": "customer-admin",
-        "description": "Customer tenant admin — manages own resources only"
+        "description": "Customer tenant admin \u2014 manages own resources only"
       }
     ]
   },
@@ -54,7 +86,9 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["root-admin"]
+      "realmRoles": [
+        "root-admin"
+      ]
     },
     {
       "username": "reseller-acme",
@@ -69,9 +103,13 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["reseller-admin"],
+      "realmRoles": [
+        "reseller-admin"
+      ],
       "attributes": {
-        "tenantId": ["00000000-0000-0000-0000-000000000001"]
+        "tenantId": [
+          "00000000-0000-0000-0000-000000000001"
+        ]
       }
     },
     {
@@ -87,9 +125,13 @@
           "temporary": false
         }
       ],
-      "realmRoles": ["customer-admin"],
+      "realmRoles": [
+        "customer-admin"
+      ],
       "attributes": {
-        "tenantId": ["00000000-0000-0000-0000-000000000002"]
+        "tenantId": [
+          "00000000-0000-0000-0000-000000000002"
+        ]
       }
     }
   ]

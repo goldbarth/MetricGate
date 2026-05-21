@@ -24,4 +24,10 @@ internal static class AuthorizationExtensions
 
         return services;
     }
+
+    internal static IServiceCollection AddTenantSubtreeHandler(this IServiceCollection services)
+    {
+        services.AddScoped<IAuthorizationHandler, TenantSubtreeAuthorizationHandler>();
+        return services;
+    }
 }
