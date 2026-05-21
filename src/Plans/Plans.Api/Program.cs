@@ -19,7 +19,7 @@ builder.Services
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
     });
 
-builder.Services.AddMetricGatePolicies();
+builder.Services.AddMetricGatePolicies().AddTenantSubtreeHandler();
 
 builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
 

@@ -253,9 +253,9 @@
 - Map JWT claims to policy decisions
 
 **Acceptance criteria:**
-- [ ] Root-only operations (e.g., create reseller) reject non-root
-- [ ] Tenant-admin operations accept tenant-scoped admin tokens
-- [ ] Unit tests verify policy decisions
+- [x] Root-only operations (e.g., create reseller) reject non-root
+- [x] Tenant-admin operations accept tenant-scoped admin tokens
+- [x] Unit tests verify policy decisions
 
 ---
 
@@ -267,9 +267,9 @@
 - Use cached hierarchy resolution (Redis-backed in later issue)
 
 **Acceptance criteria:**
-- [ ] Reseller can modify own sub-tenant's plan
-- [ ] Reseller cannot modify unrelated tenant's plan (403)
-- [ ] Customer cannot modify any plan (403)
+- [x] Reseller can modify own sub-tenant's plan
+- [x] Reseller cannot modify unrelated tenant's plan (403)
+- [x] Customer cannot modify any plan (403)
 
 ---
 

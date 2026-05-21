@@ -1,8 +1,10 @@
+using Microsoft.AspNetCore.Authorization;
 using Plans.Api.Auth;
 using Plans.Application.Plans;
 using Plans.Application.Tenants;
 using Plans.Contracts.Plans;
 using Plans.Contracts.Tenants;
+using Plans.Domain.Tenants;
 
 
 namespace Plans.Api.Endpoints;
@@ -51,8 +53,15 @@ internal static class TenantEndpoints
             Guid id,
             AssignPlanRequest request,
             PlanAssignmentService service,
+            IAuthorizationService authService,
+            HttpContext httpContext,
             CancellationToken ct) =>
         {
+            var subtreeResult = await authService.AuthorizeAsync(
+                httpContext.User, new TenantId(id), new TenantSubtreeRequirement());
+            if (!subtreeResult.Succeeded)
+                return Results.Forbid();
+
             var response = await service.AssignAsync(id, request, ct);
             return Results.Ok(response);
         }).RequireAuthorization(Policies.ResellerOrAbove);
