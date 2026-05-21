@@ -132,6 +132,27 @@ services:
       start_period: 15s
     restart: unless-stopped
 
+  redpanda-init:
+    image: redpandadata/redpanda:latest
+    container_name: metricgate-redpanda-init
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        rpk topic create plans.changes \
+          --brokers redpanda:9092 \
+          --partitions 6 \
+          --replicas 1 \
+          --topic-config retention.ms=604800000 || true
+        rpk topic create usage.events \
+          --brokers redpanda:9092 \
+          --partitions 6 \
+          --replicas 1 \
+          --topic-config retention.ms=604800000 || true
+    depends_on:
+      redpanda:
+        condition: service_healthy
+    restart: "no"
+
   redpanda-console:
     image: redpandadata/console:latest
     container_name: metricgate-redpanda-console
