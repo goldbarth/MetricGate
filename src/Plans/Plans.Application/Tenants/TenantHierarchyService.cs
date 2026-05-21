@@ -28,8 +28,8 @@ public sealed class TenantHierarchyService(ITenantRepository repository)
         if (parentChain.Contains(newTenantId))
             throw new DomainException("tenant.cycle", "Assigning this parent would create a cycle.");
 
-        // parentChain includes the parent itself; adding newTenant makes depth = parentChain.Count + 1.
-        if (parentChain.Count >= MaxHierarchyDepth)
+        // parentChain includes the parent itself; new tenant depth = parentChain.Count (levels under root).
+        if (parentChain.Count > MaxHierarchyDepth)
             throw new DomainException("tenant.depth_exceeded",
                 $"Maximum hierarchy depth of {MaxHierarchyDepth} would be exceeded.");
     }

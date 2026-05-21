@@ -78,8 +78,8 @@ public sealed class TenantMoveServiceTests
 
         _repository.FindAndLockForUpdateAsync(tenantId).Returns(tenant);
         _repository.FindAsync(newParentId).Returns(newParent);
-        // Chain of 3 → new tenant would sit at depth 4
-        _repository.GetAncestorChainAsync(newParentId).Returns(Chain(TenantId.New(), TenantId.New(), newParentId));
+        // Chain of 4 → new tenant would exceed MaxHierarchyDepth
+        _repository.GetAncestorChainAsync(newParentId).Returns(Chain(TenantId.New(), TenantId.New(), TenantId.New(), newParentId));
 
         var ex = await Should.ThrowAsync<DomainException>(() =>
             _sut.MoveAsync(tenantId.Value, new MoveTenantRequest(newParentId.Value)));

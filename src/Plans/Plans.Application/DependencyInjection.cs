@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<PlanAssignmentService>();
         services.AddScoped<ApiKeyService>();
 
+        services.AddScoped<OutboxPublisher>();
         services.AddHostedService<ApiKeyGraceRevocationWorker>();
         services.AddHostedService<OutboxPublisherWorker>();
 
