@@ -26,6 +26,12 @@ internal static class ApiKeyEndpoints
             return Results.Ok(response);
         }).RequireAuthorization(Policies.TenantAdmin);
 
+        keyGroup.MapDelete("/{keyId:guid}", async (Guid keyId, ApiKeyService service, CancellationToken ct) =>
+        {
+            await service.RevokeAsync(new ApiKeyId(keyId), ct);
+            return Results.NoContent();
+        }).RequireAuthorization(Policies.TenantAdmin);
+
         return app;
     }
 }

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Domain.ApiKeys;
+using Plans.Domain.Outbox;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.AddScoped<IPlanRepository, PlanRepository>();
         services.AddScoped<ITenantPlanAssignmentRepository, TenantPlanAssignmentRepository>();
         services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
 
         return services;
     }

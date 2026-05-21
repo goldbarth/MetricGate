@@ -1,9 +1,11 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Plans.Contracts.ApiKeys;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Tenants;
 
 namespace Plans.Application.ApiKeys;
@@ -11,6 +13,7 @@ namespace Plans.Application.ApiKeys;
 public sealed class ApiKeyService(
     IApiKeyRepository apiKeyRepository,
     ITenantRepository tenantRepository,
+    IOutboxRepository outboxRepository,
     IOptions<KeyRotationOptions> rotationOptions)
 {
     private static readonly string[] DefaultScopes = ["check"];
@@ -74,6 +77,36 @@ public sealed class ApiKeyService(
             newKey.CreatedAt,
             newKey.ExpiresAt,
             oldKey.GraceExpiresAt!.Value);
+    }
+
+    public async Task RevokeAsync(ApiKeyId keyId, CancellationToken ct = default)
+    {
+        var key = await apiKeyRepository.FindByIdAsync(keyId, ct)
+            ?? throw new NotFoundException("ApiKey", keyId.Value.ToString());
+
+        var now = DateTimeOffset.UtcNow;
+
+        key.Revoke(now);
+        await AddRevokedOutboxEntryAsync(key, now, ct);
+
+        if (key.SupersededBy is { } successorId)
+        {
+            var successor = await apiKeyRepository.FindByIdAsync(successorId, ct);
+            if (successor is not null)
+            {
+                successor.Revoke(now);
+                await AddRevokedOutboxEntryAsync(successor, now, ct);
+            }
+        }
+
+        await apiKeyRepository.SaveChangesAsync(ct);
+    }
+
+    private async Task AddRevokedOutboxEntryAsync(ApiKey key, DateTimeOffset now, CancellationToken ct)
+    {
+        var payload = JsonSerializer.Serialize(new ApiKeyRevokedEvent(key.Id.Value, key.TenantId.Value, now));
+        var entry = new OutboxEntry(Guid.NewGuid(), nameof(ApiKeyRevokedEvent), payload, now);
+        await outboxRepository.AddAsync(entry, ct);
     }
 
     private static string GeneratePlaintextKey()
