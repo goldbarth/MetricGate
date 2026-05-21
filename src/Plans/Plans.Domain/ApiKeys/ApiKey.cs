@@ -1,3 +1,4 @@
+using Plans.Domain.Exceptions;
 using Plans.Domain.Tenants;
 
 namespace Plans.Domain.ApiKeys;
@@ -12,6 +13,7 @@ public sealed class ApiKey
     public DateTimeOffset? ExpiresAt { get; private set; }
     public DateTimeOffset? RevokedAt { get; private set; }
     public ApiKeyId? SupersededBy { get; private set; }
+    public DateTimeOffset? GraceExpiresAt { get; private set; }
 
     public ApiKey(
         ApiKeyId id,
@@ -30,14 +32,24 @@ public sealed class ApiKey
     }
 
     public bool IsActive(DateTimeOffset now) =>
-        RevokedAt is null && (ExpiresAt is null || ExpiresAt > now);
+        RevokedAt is null &&
+        (ExpiresAt is null || ExpiresAt > now) &&
+        (GraceExpiresAt is null || GraceExpiresAt > now);
+
+    public void Rotate(ApiKeyId successorId, DateTimeOffset now, TimeSpan gracePeriod)
+    {
+        if (RevokedAt is not null)
+            throw new DomainException("api_key.already_revoked");
+        if (SupersededBy is not null)
+            throw new DomainException("api_key.already_rotated");
+
+        SupersededBy = successorId;
+        GraceExpiresAt = now + gracePeriod;
+    }
 
     public void Revoke(DateTimeOffset revokedAt)
     {
         if (RevokedAt is not null) return;
         RevokedAt = revokedAt;
     }
-
-    public void MarkSupersededBy(ApiKeyId successorId) =>
-        SupersededBy = successorId;
 }

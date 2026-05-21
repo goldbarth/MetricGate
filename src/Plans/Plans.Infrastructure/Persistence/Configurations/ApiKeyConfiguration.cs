@@ -40,6 +40,9 @@ internal sealed class ApiKeyConfiguration : IEntityTypeConfiguration<ApiKey>
             .HasConversion(new ApiKeyIdConverter())
             .IsRequired(false);
 
+        builder.Property(k => k.GraceExpiresAt)
+            .IsRequired(false);
+
         builder.HasOne<Domain.Tenants.Tenant>()
             .WithMany()
             .HasForeignKey(k => k.TenantId)

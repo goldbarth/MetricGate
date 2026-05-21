@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Microsoft.Extensions.Options;
 using Plans.Contracts.ApiKeys;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Exceptions;
@@ -7,7 +8,10 @@ using Plans.Domain.Tenants;
 
 namespace Plans.Application.ApiKeys;
 
-public sealed class ApiKeyService(IApiKeyRepository apiKeyRepository, ITenantRepository tenantRepository)
+public sealed class ApiKeyService(
+    IApiKeyRepository apiKeyRepository,
+    ITenantRepository tenantRepository,
+    IOptions<KeyRotationOptions> rotationOptions)
 {
     private static readonly string[] DefaultScopes = ["check"];
 
@@ -36,6 +40,40 @@ public sealed class ApiKeyService(IApiKeyRepository apiKeyRepository, ITenantRep
         await apiKeyRepository.SaveChangesAsync(ct);
 
         return new CreateApiKeyResponse(apiKey.Id.Value, plaintext, scopes, now, request.ExpiresAt);
+    }
+
+    public async Task<RotateApiKeyResponse> RotateAsync(
+        ApiKeyId keyId,
+        CancellationToken ct = default)
+    {
+        var oldKey = await apiKeyRepository.FindByIdAsync(keyId, ct)
+            ?? throw new NotFoundException("ApiKey", keyId.Value.ToString());
+
+        var plaintext = GeneratePlaintextKey();
+        var keyHash = ComputeHash(plaintext);
+        var now = DateTimeOffset.UtcNow;
+        var gracePeriod = rotationOptions.Value.GracePeriod;
+
+        var newKey = new ApiKey(
+            ApiKeyId.New(),
+            oldKey.TenantId,
+            keyHash,
+            oldKey.Scopes,
+            now,
+            oldKey.ExpiresAt);
+
+        oldKey.Rotate(newKey.Id, now, gracePeriod);
+
+        await apiKeyRepository.AddAsync(newKey, ct);
+        await apiKeyRepository.SaveChangesAsync(ct);
+
+        return new RotateApiKeyResponse(
+            newKey.Id.Value,
+            plaintext,
+            newKey.Scopes,
+            newKey.CreatedAt,
+            newKey.ExpiresAt,
+            oldKey.GraceExpiresAt!.Value);
     }
 
     private static string GeneratePlaintextKey()
