@@ -1,3 +1,4 @@
+using Plans.Api.Auth;
 using Plans.Application.Plans;
 using Plans.Contracts.Plans;
 
@@ -13,25 +14,25 @@ internal static class PlanEndpoints
         {
             var response = await service.CreateAsync(request, ct);
             return Results.Created($"/api/plans/{response.Id}", response);
-        });
+        }).RequireAuthorization(Policies.RootAdminOnly);
 
         group.MapGet("/{id:guid}", async (Guid id, PlanService service, CancellationToken ct) =>
         {
             var response = await service.GetAsync(id, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.TenantAdmin);
 
         group.MapGet("/", async (Guid? ownerId, PlanService service, CancellationToken ct) =>
         {
             var response = await service.ListAsync(ownerId, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.TenantAdmin);
 
         group.MapPatch("/{id:guid}", async (Guid id, UpdatePlanRequest request, PlanService service, CancellationToken ct) =>
         {
             var response = await service.UpdateAsync(id, request, ct);
             return Results.Ok(response);
-        });
+        }).RequireAuthorization(Policies.RootAdminOnly);
 
         return app;
     }

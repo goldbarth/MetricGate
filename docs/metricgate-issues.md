@@ -195,7 +195,7 @@
 - [x] Per-tenant ceiling violation rejected
 - [x] Aggregate overbooking succeeds with warning
 - [x] Warning is visible in response payload
-- [x] Audit event recorded for overbooking case
+- [x] Audit event recorded for overbooking case14v 
 - [x] Unit tests cover both scenarios
 
 ---

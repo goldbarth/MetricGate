@@ -1,3 +1,4 @@
+using Plans.Api.Auth;
 using Plans.Application.ApiKeys;
 using Plans.Contracts.ApiKeys;
 using Plans.Domain.Tenants;
@@ -14,7 +15,7 @@ internal static class ApiKeyEndpoints
         {
             var response = await service.CreateAsync(new TenantId(tenantId), request, ct);
             return Results.Created($"/api/tenants/{tenantId}/api-keys/{response.Id}", response);
-        });
+        }).RequireAuthorization(Policies.TenantAdmin);
 
         return app;
     }
