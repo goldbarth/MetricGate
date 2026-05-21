@@ -194,7 +194,7 @@ dotnet test MetricGate.slnx -c Release
 ## Documentation
 
 - [Scope V1 (English)](docs/scope-v1-en.md)
-- [Scope V1 (Deutsch)](docs/scope-v1.md)
+- [Scope V1 (Deutsch)](docs/scope-v1-de.md)
 - [Architecture Decision Records](docs/adrs/)
 - [Operational runbook](docs/runbook.md)
 
