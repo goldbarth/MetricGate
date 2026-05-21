@@ -192,11 +192,11 @@
 - On overbooking: succeed, emit `AggregateLimitExceeded` audit event, include warning in response
 
 **Acceptance criteria:**
-- [ ] Per-tenant ceiling violation rejected
-- [ ] Aggregate overbooking succeeds with warning
-- [ ] Warning is visible in response payload
-- [ ] Audit event recorded for overbooking case
-- [ ] Unit tests cover both scenarios
+- [x] Per-tenant ceiling violation rejected
+- [x] Aggregate overbooking succeeds with warning
+- [x] Warning is visible in response payload
+- [x] Audit event recorded for overbooking case
+- [x] Unit tests cover both scenarios
 
 ---
 
@@ -209,9 +209,9 @@
 - Migration
 
 **Acceptance criteria:**
-- [ ] Plaintext key returned only once at creation
-- [ ] Database stores only hash
-- [ ] Index supports O(1) lookup by hash
+- [x] Plaintext key returned only once at creation
+- [x] Database stores only hash
+- [x] Index supports O(1) lookup by hash
 
 ---
 

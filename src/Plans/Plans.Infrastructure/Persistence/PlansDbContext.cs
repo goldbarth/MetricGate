@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Plans.Domain.ApiKeys;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 
@@ -9,6 +10,7 @@ public class PlansDbContext(DbContextOptions<PlansDbContext> options) : DbContex
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<TenantPlanAssignment> TenantPlanAssignments => Set<TenantPlanAssignment>();
+    public DbSet<ApiKey> ApiKeys => Set<ApiKey>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
