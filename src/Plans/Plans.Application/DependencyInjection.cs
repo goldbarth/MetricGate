@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Plans.Application.ApiKeys;
 using Plans.Application.Plans;
 using Plans.Application.Tenants;
 
@@ -13,6 +14,7 @@ public static class DependencyInjection
         services.AddScoped<TenantMoveService>();
         services.AddScoped<PlanService>();
         services.AddScoped<PlanAssignmentService>();
+        services.AddScoped<ApiKeyService>();
 
         return services;
     }
