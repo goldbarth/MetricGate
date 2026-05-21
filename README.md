@@ -1,5 +1,7 @@
 # MetricGate
 
+[![CI](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml/badge.svg)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
+
 <p>
   <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=fff"/>
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=fff"/>
