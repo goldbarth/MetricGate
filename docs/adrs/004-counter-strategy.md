@@ -1,6 +1,6 @@
 # ADR-004: Counter Strategy — Fixed Window for Quotas, Token Bucket for Rate Limits
 
-**Date:** 2026-05-05
+**Date:** 2026-05-05  
 **Status:** Accepted
 
 ---

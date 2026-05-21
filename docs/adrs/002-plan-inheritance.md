@@ -1,6 +1,6 @@
 # ADR-002: Plan Inheritance and Constraint Validation
 
-**Date:** 2026-05-05
+**Date:** 2026-05-05  
 **Status:** Accepted
 
 ---

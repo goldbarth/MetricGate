@@ -1,6 +1,6 @@
 # ADR-003: Cache Invalidation Strategy — TTL, Pub/Sub Eviction, and Tag-Based Cascades
 
-**Date:** 2026-05-05
+**Date:** 2026-05-05  
 **Status:** Accepted
 
 ---
