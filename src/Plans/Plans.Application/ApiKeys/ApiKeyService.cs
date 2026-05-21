@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Plans.Contracts.ApiKeys;
+using Plans.Contracts.Events;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Exceptions;
 using Plans.Domain.Outbox;
@@ -104,7 +105,8 @@ public sealed class ApiKeyService(
 
     private async Task AddRevokedOutboxEntryAsync(ApiKey key, DateTimeOffset now, CancellationToken ct)
     {
-        var payload = JsonSerializer.Serialize(new ApiKeyRevokedEvent(key.Id.Value, key.TenantId.Value, now));
+        var evt = new ApiKeyRevokedEvent(key.Id.Value, key.TenantId.Value, now);
+        var payload = JsonSerializer.Serialize(evt);
         var entry = new OutboxEntry(Guid.NewGuid(), nameof(ApiKeyRevokedEvent), payload, now, key.TenantId.Value.ToString());
         await outboxRepository.AddAsync(entry, ct);
     }
