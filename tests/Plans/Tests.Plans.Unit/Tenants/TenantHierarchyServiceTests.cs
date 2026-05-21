@@ -21,9 +21,9 @@ public sealed class TenantHierarchyServiceTests
     [Fact]
     public async Task Depth3_Succeeds()
     {
-        // Parent chain [Root, Reseller(=parent)] → count 2 → new tenant sits at depth 3
+        // Parent chain [Root, Reseller, SubReseller(=parent)] → count 3 → new tenant sits at depth 3 (valid)
         var parentId = TenantId.New();
-        _repository.GetAncestorChainAsync(parentId).Returns(Chain(TenantId.New(), parentId));
+        _repository.GetAncestorChainAsync(parentId).Returns(Chain(TenantId.New(), TenantId.New(), parentId));
 
         await Should.NotThrowAsync(() =>
             _sut.ValidateParentAssignmentAsync(
@@ -34,9 +34,9 @@ public sealed class TenantHierarchyServiceTests
     [Fact]
     public async Task Depth4_Throws_DepthExceeded()
     {
-        // Parent chain [Root, Reseller, SubReseller(=parent)] → count 3 → new tenant would be depth 4
+        // Parent chain [Root, Reseller, SubReseller, Customer(=parent)] → count 4 → new tenant would exceed depth 3
         var parentId = TenantId.New();
-        _repository.GetAncestorChainAsync(parentId).Returns(Chain(TenantId.New(), TenantId.New(), parentId));
+        _repository.GetAncestorChainAsync(parentId).Returns(Chain(TenantId.New(), TenantId.New(), TenantId.New(), parentId));
 
         var ex = await Should.ThrowAsync<DomainException>(() =>
             _sut.ValidateParentAssignmentAsync(

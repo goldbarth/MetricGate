@@ -46,7 +46,8 @@ public sealed class OutboxPublisher(
         {
             try
             {
-                await producer.PublishAsync(topic, entry.PartitionKey, entry.Payload, ct);
+                var envelope = $$"""{"eventType":"{{entry.EventType}}","payload":{{entry.Payload}}}""";
+                await producer.PublishAsync(topic, entry.PartitionKey, envelope, ct);
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

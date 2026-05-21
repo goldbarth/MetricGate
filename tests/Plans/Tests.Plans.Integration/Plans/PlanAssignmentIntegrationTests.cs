@@ -47,7 +47,7 @@ public sealed class PlanAssignmentIntegrationTests(PlansWebApplicationFactory fa
 
         var ex = await Should.ThrowAsync<DomainException>(
             () => Sut<PlanAssignmentService>().AssignAsync(customerId, new AssignPlanRequest(customerPlanId)));
-        ex.Message.ShouldContain("plan.exceeds_parent_limit");
+        ex.Code.ShouldBe("plan.exceeds_parent_limit");
     }
 
     // ── Aggregate overbooking: succeeds with warning ───────────────────────────

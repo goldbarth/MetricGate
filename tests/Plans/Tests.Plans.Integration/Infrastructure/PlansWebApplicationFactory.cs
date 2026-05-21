@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 using Plans.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 using Testcontainers.Redpanda;
@@ -10,13 +9,13 @@ namespace Tests.Plans.Integration.Infrastructure;
 
 public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:15.1")
         .WithDatabase("plans_test")
         .WithUsername("plans")
         .WithPassword("plans_secret")
         .Build();
 
-    private readonly RedpandaContainer _redpanda = new RedpandaBuilder().Build();
+    private readonly RedpandaContainer _redpanda = new RedpandaBuilder("docker.redpanda.com/redpandadata/redpanda:v22.2.1").Build();
 
     public string KafkaBootstrapServers => _redpanda.GetBootstrapAddress();
 
@@ -24,8 +23,10 @@ public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>,
     {
         await Task.WhenAll(_postgres.StartAsync(), _redpanda.StartAsync());
 
-        using var scope = Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<PlansDbContext>();
+        var options = new DbContextOptionsBuilder<PlansDbContext>()
+            .UseNpgsql(_postgres.GetConnectionString())
+            .Options;
+        await using var db = new PlansDbContext(options);
         await db.Database.MigrateAsync();
     }
 

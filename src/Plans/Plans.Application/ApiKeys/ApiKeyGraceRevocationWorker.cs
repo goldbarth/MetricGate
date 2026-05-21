@@ -15,7 +15,15 @@ public sealed class ApiKeyGraceRevocationWorker(
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            await RevokeExpiredAsync(stoppingToken);
+            try
+            {
+                await RevokeExpiredAsync(stoppingToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                logger.LogError(ex, "Grace revocation cycle failed");
+            }
+
             await Task.Delay(PollingInterval, stoppingToken);
         }
     }

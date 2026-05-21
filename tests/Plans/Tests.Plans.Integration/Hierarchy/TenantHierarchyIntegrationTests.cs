@@ -66,8 +66,8 @@ public sealed class TenantHierarchyIntegrationTests(PlansWebApplicationFactory f
         var customer = await sut.CreateAsync(new CreateTenantRequest("Customer-H-5", "Customer", sub.Id));
 
         var ex = await Should.ThrowAsync<DomainException>(
-            () => sut.CreateAsync(new CreateTenantRequest("TooDeep-H-5", "Customer", customer.Id)));
-        ex.Message.ShouldContain("tenant.depth_exceeded");
+            () => sut.CreateAsync(new CreateTenantRequest("TooDeep-H-5", "Reseller", customer.Id)));
+        ex.Code.ShouldBe("tenant.depth_exceeded");
     }
 
     // ── Cycle detection ───────────────────────────────────────────────────────
@@ -80,9 +80,11 @@ public sealed class TenantHierarchyIntegrationTests(PlansWebApplicationFactory f
 
         var root = await sut.CreateAsync(new CreateTenantRequest("Root-H-6", "Root", null));
         var reseller = await sut.CreateAsync(new CreateTenantRequest("Reseller-H-6", "Reseller", root.Id));
+        var sub = await sut.CreateAsync(new CreateTenantRequest("Sub-H-6", "SubReseller", reseller.Id));
 
+        // Moving reseller under sub (its own descendant) creates a cycle.
         var ex = await Should.ThrowAsync<DomainException>(
-            () => moveSut.MoveAsync(root.Id, new MoveTenantRequest(reseller.Id)));
-        ex.Message.ShouldContain("tenant.cycle");
+            () => moveSut.MoveAsync(reseller.Id, new MoveTenantRequest(sub.Id)));
+        ex.Code.ShouldBe("tenant.cycle");
     }
 }

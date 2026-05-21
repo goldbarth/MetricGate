@@ -87,9 +87,9 @@ public sealed class TenantServiceTests
         var parent = new Tenant(parentId, TenantType.SubReseller, "Sub", DateTimeOffset.UtcNow);
         _repository.FindAsync(parentId).Returns(parent);
 
-        // Chain of 3 = parent already at max depth → new tenant would be depth 4
+        // Chain of 4 = parent at depth 3 → new tenant would exceed MaxHierarchyDepth
         _repository.GetAncestorChainAsync(parentId)
-            .Returns(Chain(TenantId.New(), TenantId.New(), parentId));
+            .Returns(Chain(TenantId.New(), TenantId.New(), TenantId.New(), parentId));
 
         var request = new CreateTenantRequest("X", "Customer", parentId.Value);
 
