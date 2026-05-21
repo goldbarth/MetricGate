@@ -1,10 +1,11 @@
+using Microsoft.Extensions.Options;
 using NSubstitute;
 using Plans.Application.ApiKeys;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Tenants;
 using Shouldly;
-using Microsoft.Extensions.Options;
 
 namespace Tests.Plans.Unit.ApiKeys;
 
@@ -12,6 +13,7 @@ public sealed class ApiKeyRotationTests
 {
     private readonly IApiKeyRepository _apiKeyRepository = Substitute.For<IApiKeyRepository>();
     private readonly ITenantRepository _tenantRepository = Substitute.For<ITenantRepository>();
+    private readonly IOutboxRepository _outboxRepository = Substitute.For<IOutboxRepository>();
     private readonly ApiKeyService _sut;
 
     private static readonly TenantId TenantId = new(Guid.NewGuid());
@@ -20,7 +22,7 @@ public sealed class ApiKeyRotationTests
     public ApiKeyRotationTests()
     {
         var options = Options.Create(new KeyRotationOptions { GracePeriod = DefaultGrace });
-        _sut = new ApiKeyService(_apiKeyRepository, _tenantRepository, options);
+        _sut = new ApiKeyService(_apiKeyRepository, _tenantRepository, _outboxRepository, options);
     }
 
     // ── Rotate: success ──────────────────────────────────────────────────────
