@@ -20,9 +20,9 @@ public sealed class ApiKeyService(IApiKeyRepository apiKeyRepository, ITenantRep
             ?? throw new NotFoundException("Tenant", tenantId.Value.ToString());
 
         var plaintext = GeneratePlaintextKey();
-        var keyHash   = ComputeHash(plaintext);
-        var scopes    = request.Scopes is { Length: > 0 } s ? s : DefaultScopes;
-        var now       = DateTimeOffset.UtcNow;
+        var keyHash = ComputeHash(plaintext);
+        var scopes = request.Scopes is { Length: > 0 } s ? s : DefaultScopes;
+        var now = DateTimeOffset.UtcNow;
 
         var apiKey = new ApiKey(
             ApiKeyId.New(),

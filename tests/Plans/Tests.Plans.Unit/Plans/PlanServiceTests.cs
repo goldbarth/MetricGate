@@ -48,10 +48,10 @@ public sealed class PlanServiceTests
     }
 
     [Theory]
-    [InlineData(0,   100, 1.0, "plan.invalid_quota")]
-    [InlineData(-1,  100, 1.0, "plan.invalid_quota")]
-    [InlineData(100, 0,   1.0, "plan.invalid_capacity")]
-    [InlineData(100, -1,  1.0, "plan.invalid_capacity")]
+    [InlineData(0, 100, 1.0, "plan.invalid_quota")]
+    [InlineData(-1, 100, 1.0, "plan.invalid_quota")]
+    [InlineData(100, 0, 1.0, "plan.invalid_capacity")]
+    [InlineData(100, -1, 1.0, "plan.invalid_capacity")]
     [InlineData(100, 100, 0.0, "plan.invalid_refill_rate")]
     [InlineData(100, 100, -1.0, "plan.invalid_refill_rate")]
     public async Task Create_InvalidLimits_Throws(
