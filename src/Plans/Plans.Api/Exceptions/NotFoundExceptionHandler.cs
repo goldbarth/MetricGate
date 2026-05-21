@@ -23,7 +23,7 @@ internal sealed class NotFoundExceptionHandler(IProblemDetailsService problemDet
             Exception = exception,
             ProblemDetails = new ProblemDetails
             {
-                Title  = "Resource not found",
+                Title = "Resource not found",
                 Detail = exception.Message,
                 Extensions =
                 {

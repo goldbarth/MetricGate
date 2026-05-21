@@ -18,7 +18,7 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
         var statusCode = domainException.Code switch
         {
             "tenant.has_descendants" => StatusCodes.Status409Conflict,
-            _                        => StatusCodes.Status422UnprocessableEntity,
+            _ => StatusCodes.Status422UnprocessableEntity,
         };
 
         httpContext.Response.StatusCode = statusCode;
@@ -29,7 +29,7 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
             Exception = exception,
             ProblemDetails = new ProblemDetails
             {
-                Title  = "Domain rule violation",
+                Title = "Domain rule violation",
                 Detail = exception.Message,
                 Extensions = { ["code"] = domainException.Code },
             },
