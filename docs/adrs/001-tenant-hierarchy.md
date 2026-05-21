@@ -1,6 +1,6 @@
 # ADR-001: Tenant Hierarchy — Adjacency List with Bounded Depth
 
-**Date:** 2026-05-05
+**Date:** 2026-05-05  
 **Status:** Accepted
 
 ---
