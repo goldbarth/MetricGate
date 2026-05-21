@@ -10,13 +10,16 @@ public sealed class OutboxEntry
     public DateTimeOffset? LockedAt { get; private set; }
     public DateTimeOffset? ProcessedAt { get; private set; }
 
-    public OutboxEntry(Guid id, string eventType, string payload, DateTimeOffset createdAt)
+    public string? PartitionKey { get; }
+
+    public OutboxEntry(Guid id, string eventType, string payload, DateTimeOffset createdAt, string? partitionKey = null)
     {
         Id = id;
         EventType = eventType;
         Payload = payload;
         Status = OutboxStatus.Pending;
         CreatedAt = createdAt;
+        PartitionKey = partitionKey;
     }
 
     public void Lock(DateTimeOffset lockedAt)

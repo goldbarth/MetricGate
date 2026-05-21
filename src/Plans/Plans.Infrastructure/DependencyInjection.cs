@@ -1,11 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Plans.Application.Messaging;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Outbox;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 
+using Plans.Infrastructure.Messaging;
 using Plans.Infrastructure.Persistence;
 using Plans.Infrastructure.Persistence.Repositories;
 
@@ -25,6 +27,8 @@ public static class DependencyInjection
         services.AddScoped<ITenantPlanAssignmentRepository, TenantPlanAssignmentRepository>();
         services.AddScoped<IApiKeyRepository, ApiKeyRepository>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
+
+        services.AddSingleton<IKafkaProducer, KafkaProducer>();
 
         return services;
     }

@@ -80,6 +80,10 @@ namespace Plans.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("LockedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("PartitionKey")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
                     b.Property<string>("Payload")
                         .IsRequired()
                         .HasColumnType("text");
