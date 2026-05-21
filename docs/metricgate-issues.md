@@ -239,9 +239,9 @@
 - Refresh token flow documented in README
 
 **Acceptance criteria:**
-- [ ] Admin endpoints reject unauthenticated requests with 401
-- [ ] Valid JWT from Keycloak grants access
-- [ ] Realm export auto-imports on Compose startup
+- [x] Admin endpoints reject unauthenticated requests with 401
+- [x] Valid JWT from Keycloak grants access
+- [x] Realm export auto-imports on Compose startup
 
 ---
 
