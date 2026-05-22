@@ -468,9 +468,9 @@
 - TTL 5 minutes
 
 **Acceptance criteria:**
-- [ ] First request triggers Plans HTTP call and caches result
-- [ ] Subsequent requests served from cache
-- [ ] Cache miss recovery is observable in traces
+- [x] First request triggers Plans HTTP call and caches result
+- [x] Subsequent requests served from cache
+- [x] Cache miss recovery is observable in traces
 
 ---
 
