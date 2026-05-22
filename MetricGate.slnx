@@ -7,11 +7,22 @@
     <Project Path="src/Plans/Plans.Domain/Plans.Domain.csproj" />
     <Project Path="src/Plans/Plans.Infrastructure/Plans.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Enforcement/">
+    <Project Path="src/Enforcement/Enforcement.Api/Enforcement.Api.csproj" />
+    <Project Path="src/Enforcement/Enforcement.Application/Enforcement.Application.csproj" />
+    <Project Path="src/Enforcement/Enforcement.Contracts/Enforcement.Contracts.csproj" />
+    <Project Path="src/Enforcement/Enforcement.Domain/Enforcement.Domain.csproj" />
+    <Project Path="src/Enforcement/Enforcement.Infrastructure/Enforcement.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/Architecture/">
     <Project Path="tests/Architecture/Tests.Architecture/Tests.Architecture.csproj" />
   </Folder>
   <Folder Name="/tests/Plans/">
     <Project Path="tests/Plans/Tests.Plans.Integration/Tests.Plans.Integration.csproj" />
     <Project Path="tests/Plans/Tests.Plans.Unit/Tests.Plans.Unit.csproj" />
+  </Folder>
+  <Folder Name="/tests/Enforcement/">
+    <Project Path="tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj" />
+    <Project Path="tests/Enforcement/Tests.Enforcement.Unit/Tests.Enforcement.Unit.csproj" />
   </Folder>
 </Solution>
