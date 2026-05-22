@@ -10,6 +10,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.Configure<PlansClientOptions>(opts => configuration.GetSection("PlansClient").Bind(opts));
         services.AddScoped<CheckService>();
 
         return services;
