@@ -498,10 +498,10 @@
 - TTL backstop on every cache entry
 
 **Acceptance criteria:**
-- [ ] Plan update message evicts all cached resolutions for that plan
-- [ ] API key revoke evicts single entry
-- [ ] Subscriber reconnects on transient Redis disconnects
-- [ ] Unit tests verify routing logic
+- [x] Plan update message evicts all cached resolutions for that plan
+- [x] API key revoke evicts single entry
+- [x] Subscriber reconnects on transient Redis disconnects
+- [x] Unit tests verify routing logic
 
 ---
 
@@ -513,9 +513,9 @@
 - Tag set TTL exceeds longest tagged value TTL
 
 **Acceptance criteria:**
-- [ ] Hierarchy change evicts all entries in affected subtree
-- [ ] Tag membership re-added on every value write
-- [ ] Stale tag set entries don't cause errors
+- [x] Hierarchy change evicts all entries in affected subtree
+- [x] Tag membership re-added on every value write
+- [x] Stale tag set entries don't cause errors
 
 ---
 
@@ -527,7 +527,7 @@
 - Stored in `docs/adrs/003-cache-invalidation.md`
 
 **Acceptance criteria:**
-- [ ] ADR includes all three mechanisms with trade-offs
+- [x] ADR includes all three mechanisms with trade-offs
 
 ---
 
@@ -540,9 +540,9 @@
 - TTL 1 hour
 
 **Acceptance criteria:**
-- [ ] Hierarchy resolution served from cache
-- [ ] Move event invalidates affected entries
-- [ ] Cache miss falls back to Plans HTTP call
+- [x] Hierarchy resolution served from cache
+- [x] Move event invalidates affected entries
+- [x] Cache miss falls back to Plans HTTP call
 
 ---
 
@@ -554,9 +554,9 @@
 - Report p50, p95, p99 in CI artifact
 
 **Acceptance criteria:**
-- [ ] Benchmark runs locally and produces report
-- [ ] p95 < 10ms on cache hit
-- [ ] Cache miss latency documented (no hard target)
+- [x] Benchmark runs locally and produces report
+- [x] p95 < 10ms on cache hit
+- [x] Cache miss latency documented (no hard target)
 
 ---
 

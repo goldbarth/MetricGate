@@ -125,11 +125,11 @@ services:
     volumes:
       - redpanda-data:/var/lib/redpanda/data
     healthcheck:
-      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy: true'"]
+      test: ["CMD-SHELL", "rpk cluster health | grep -q 'Healthy:.*true'"]
       interval: 10s
       timeout: 10s
       retries: 10
-      start_period: 15s
+      start_period: 60s
     restart: unless-stopped
 
   redpanda-init:

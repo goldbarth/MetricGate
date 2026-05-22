@@ -25,4 +25,7 @@
     <Project Path="tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj" />
     <Project Path="tests/Enforcement/Tests.Enforcement.Unit/Tests.Enforcement.Unit.csproj" />
   </Folder>
+  <Folder Name="/benchmarks/Enforcement/">
+    <Project Path="benchmarks/Enforcement/Benchmarks.Enforcement/Benchmarks.Enforcement.csproj" />
+  </Folder>
 </Solution>
