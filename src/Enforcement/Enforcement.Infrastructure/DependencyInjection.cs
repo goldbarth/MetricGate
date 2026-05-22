@@ -47,6 +47,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IInvalidationHandler, PlanUpdatedHandler>();
         services.AddSingleton<IInvalidationHandler, ApiKeyRevokedHandler>();
+        services.AddSingleton<IInvalidationHandler, TenantHierarchyChangedHandler>();
         services.AddHostedService<InvalidationSubscriber>();
 
         return services;
