@@ -4,6 +4,7 @@ using Enforcement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using StackExchange.Redis;
 
 namespace Enforcement.Infrastructure;
@@ -20,8 +21,27 @@ public static class DependencyInjection
         services.AddSingleton<IConnectionMultiplexer>(_ =>
             ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
 
+        services.AddSingleton<InternalJwtGenerator>();
+
+        var plansOptions = new PlansClientOptions();
+        configuration.GetSection("PlansClient").Bind(plansOptions);
+
+        services.AddHttpClient<IPlansClient, PlansHttpClient>(client =>
+                client.BaseAddress = new Uri(plansOptions.BaseUrl))
+            .AddStandardResilienceHandler()
+            .Configure(opts =>
+            {
+                opts.AttemptTimeout.Timeout = TimeSpan.FromMilliseconds(plansOptions.TimeoutMs);
+                opts.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(plansOptions.TimeoutMs * 3);
+                opts.Retry.MaxRetryAttempts = 1;
+                opts.Retry.Delay = TimeSpan.FromMilliseconds(plansOptions.RetryDelayMs);
+                opts.Retry.BackoffType = Polly.DelayBackoffType.Constant;
+                opts.Retry.UseJitter = false;
+                opts.CircuitBreaker.MinimumThroughput = plansOptions.CircuitBreakerThreshold;
+                opts.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(plansOptions.CircuitBreakerBreakDurationSeconds);
+            });
+
         services.AddScoped<IKeyResolutionService, RedisKeyResolutionService>();
-        services.AddScoped<IPlansClient, PlansHttpClient>();
 
         return services;
     }

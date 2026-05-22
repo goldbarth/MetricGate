@@ -483,9 +483,9 @@
 - Signed Internal JWT for service-to-service auth
 
 **Acceptance criteria:**
-- [ ] Request succeeds within timeout under normal load
-- [ ] Plans outage triggers circuit breaker after threshold
-- [ ] Stale cache continues serving during outage
+- [x] Request succeeds within timeout under normal load
+- [x] Plans outage triggers circuit breaker after threshold
+- [x] Stale cache continues serving during outage
 
 ---
 
