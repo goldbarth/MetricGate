@@ -13,6 +13,7 @@ public sealed class RedisKeyResolutionService(
 {
     private static readonly TimeSpan LogicalTtl = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan PhysicalTtl = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan TagSetTtl = TimeSpan.FromMinutes(15);
     private static readonly TimeSpan StaleTtlExtension = TimeSpan.FromMinutes(5);
 
     public async Task<KeyResolution?> ResolveAsync(string apiKeyHash, CancellationToken ct = default)
@@ -89,10 +90,18 @@ public sealed class RedisKeyResolutionService(
         }
     }
 
-    private static Task SetAsync(IDatabase db, string cacheKey, KeyResolution resolution)
+    private static async Task SetAsync(IDatabase db, string cacheKey, KeyResolution resolution)
     {
         var entry = new CachedEntry(resolution, DateTime.UtcNow);
-        return db.StringSetAsync(cacheKey, JsonSerializer.Serialize(entry), PhysicalTtl);
+        var tagKey = $"tag:plan:{resolution.PlanId}";
+
+        var batch = db.CreateBatch();
+        var setTask = batch.StringSetAsync(cacheKey, JsonSerializer.Serialize(entry), PhysicalTtl);
+        var tagAddTask = batch.SetAddAsync(tagKey, cacheKey);
+        var tagExpireTask = batch.KeyExpireAsync(tagKey, TagSetTtl);
+        batch.Execute();
+
+        await Task.WhenAll(setTask, tagAddTask, tagExpireTask);
     }
 
     private sealed record CachedEntry(KeyResolution Resolution, DateTime CachedAt);
