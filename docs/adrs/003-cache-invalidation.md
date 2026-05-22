@@ -50,7 +50,7 @@ Tags are stored as Redis Sets. When an entry is written, its key is added to one
 SET    plan:resolution:hash_abc123                    → { tenant, plan, limits }
 EXPIRE plan:resolution:hash_abc123                    3600
 SADD   tag:plan:plan_42                               plan:resolution:hash_abc123
-SADD   tag:subtree:tenant_root_99                     plan:resolution:hash_abc123
+SADD   tag:tenant:tenant_root_99                      plan:resolution:hash_abc123
 ```
 
 On `PlanUpdated(planId=42)`:
@@ -68,9 +68,9 @@ Tag set entries are not authoritative. A key may exist in a tag set after expiri
 Plans publishes domain events to a single Redis Pub/Sub channel `metricgate:invalidations` with a JSON payload identifying the event type and affected IDs:
 
 ```json
-{ "event": "PlanUpdated", "planId": "plan_42" }
-{ "event": "TenantHierarchyChanged", "rootTenantId": "tenant_root_99" }
-{ "event": "ApiKeyRevoked", "apiKeyHash": "hash_abc123" }
+{ "eventType": "PlanUpdated", "payload": "{\"planId\": \"plan_42\"}" }
+{ "eventType": "TenantHierarchyChanged", "payload": "{\"tenantId\": \"tenant_root_99\"}" }
+{ "eventType": "ApiKeyRevoked", "payload": "{\"apiKeyHash\": \"hash_abc123\"}" }
 ```
 
 Enforcement subscribes to this channel and routes each event to its handler. A missed message is recovered through TTL expiry of the affected entries; this is the bounded staleness contract.
