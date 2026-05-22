@@ -93,15 +93,18 @@ public sealed class RedisKeyResolutionService(
     private static async Task SetAsync(IDatabase db, string cacheKey, KeyResolution resolution)
     {
         var entry = new CachedEntry(resolution, DateTime.UtcNow);
-        var tagKey = $"tag:plan:{resolution.PlanId}";
+        var planTagKey = $"tag:plan:{resolution.PlanId}";
+        var tenantTagKey = $"tag:tenant:{resolution.TenantId}";
 
         var batch = db.CreateBatch();
         var setTask = batch.StringSetAsync(cacheKey, JsonSerializer.Serialize(entry), PhysicalTtl);
-        var tagAddTask = batch.SetAddAsync(tagKey, cacheKey);
-        var tagExpireTask = batch.KeyExpireAsync(tagKey, TagSetTtl);
+        var planTagAddTask = batch.SetAddAsync(planTagKey, cacheKey);
+        var planTagExpireTask = batch.KeyExpireAsync(planTagKey, TagSetTtl);
+        var tenantTagAddTask = batch.SetAddAsync(tenantTagKey, cacheKey);
+        var tenantTagExpireTask = batch.KeyExpireAsync(tenantTagKey, TagSetTtl);
         batch.Execute();
 
-        await Task.WhenAll(setTask, tagAddTask, tagExpireTask);
+        await Task.WhenAll(setTask, planTagAddTask, planTagExpireTask, tenantTagAddTask, tenantTagExpireTask);
     }
 
     private sealed record CachedEntry(KeyResolution Resolution, DateTime CachedAt);
