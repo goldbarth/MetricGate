@@ -1,3 +1,5 @@
+using Enforcement.Application.Check;
+using Enforcement.Infrastructure.Check;
 using Enforcement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -13,6 +15,8 @@ public static class DependencyInjection
     {
         services.AddDbContext<EnforcementDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("EnforcementDb")));
+
+        services.AddScoped<IKeyResolutionService, KeyResolutionService>();
 
         return services;
     }

@@ -1,3 +1,4 @@
+using Enforcement.Application.Check;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -9,6 +10,8 @@ public static class DependencyInjection
         this IServiceCollection services,
         IConfiguration configuration)
     {
+        services.AddScoped<CheckService>();
+
         return services;
     }
 }
