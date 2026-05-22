@@ -1,5 +1,7 @@
 using Enforcement.Application.Check;
+using Enforcement.Application.Invalidation;
 using Enforcement.Infrastructure.Check;
+using Enforcement.Infrastructure.Invalidation;
 using Enforcement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -42,6 +44,10 @@ public static class DependencyInjection
             });
 
         services.AddScoped<IKeyResolutionService, RedisKeyResolutionService>();
+
+        services.AddSingleton<IInvalidationHandler, PlanUpdatedHandler>();
+        services.AddSingleton<IInvalidationHandler, ApiKeyRevokedHandler>();
+        services.AddHostedService<InvalidationSubscriber>();
 
         return services;
     }

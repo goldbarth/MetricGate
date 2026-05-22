@@ -25,6 +25,7 @@ public sealed class PlansHttpClient(HttpClient httpClient, InternalJwtGenerator 
 
         return new KeyResolution(
             dto.TenantId,
+            dto.PlanId,
             dto.PlanName,
             dto.MonthlyQuota,
             dto.RateLimitCapacity,
@@ -34,6 +35,7 @@ public sealed class PlansHttpClient(HttpClient httpClient, InternalJwtGenerator 
 
     private sealed record PlansResolutionDto(
         Guid TenantId,
+        Guid PlanId,
         string PlanName,
         long MonthlyQuota,
         int RateLimitCapacity,
