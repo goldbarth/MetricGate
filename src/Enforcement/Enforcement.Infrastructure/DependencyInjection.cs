@@ -4,6 +4,7 @@ using Enforcement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using StackExchange.Redis;
 
 namespace Enforcement.Infrastructure;
 
@@ -16,7 +17,11 @@ public static class DependencyInjection
         services.AddDbContext<EnforcementDbContext>(options =>
             options.UseNpgsql(configuration.GetConnectionString("EnforcementDb")));
 
-        services.AddScoped<IKeyResolutionService, KeyResolutionService>();
+        services.AddSingleton<IConnectionMultiplexer>(_ =>
+            ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
+
+        services.AddScoped<IKeyResolutionService, RedisKeyResolutionService>();
+        services.AddScoped<IPlansClient, PlansHttpClient>();
 
         return services;
     }
