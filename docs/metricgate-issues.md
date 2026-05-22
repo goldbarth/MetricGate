@@ -281,9 +281,9 @@
 - Format check via `dotnet format`
 
 **Acceptance criteria:**
-- [ ] Pipeline triggers on push to `main` and on PRs
-- [ ] All steps pass on clean repo
-- [ ] Test results visible in PR view
+- [x] Pipeline triggers on push to `main` and on PRs
+- [x] All steps pass on clean repo
+- [x] Test results visible in PR view
 
 ---
 
@@ -295,8 +295,8 @@
 - Verify all referenced ADRs exist or are placeholder-linked
 
 **Acceptance criteria:**
-- [ ] ADR follows Ingestor format
-- [ ] Stored in `docs/adrs/001-tenant-hierarchy.md`
+- [x] ADR follows Ingestor format
+- [x] Stored in `docs/adrs/001-tenant-hierarchy.md`
 
 ---
 
@@ -308,8 +308,8 @@
 - Stored in `docs/adrs/002-plan-inheritance.md`
 
 **Acceptance criteria:**
-- [ ] ADR documents banking-model semantics
-- [ ] Trade-offs explicit (no system-enforced safety net)
+- [x] ADR documents banking-model semantics
+- [x] Trade-offs explicit (no system-enforced safety net)
 
 ---
 
@@ -323,10 +323,10 @@
 - Old key's `RevokedAt` set after grace expiry (background job)
 
 **Acceptance criteria:**
-- [ ] Old key remains valid during grace period
-- [ ] New key is plaintext-returned only at rotation time
-- [ ] Background job revokes old key after grace
-- [ ] Unit tests cover both keys-active and grace-expired states
+- [x] Old key remains valid during grace period
+- [x] New key is plaintext-returned only at rotation time
+- [x] Background job revokes old key after grace
+- [x] Unit tests cover both keys-active and grace-expired states
 
 ---
 
@@ -338,9 +338,9 @@
 - Already-rotated keys can also be force-revoked
 
 **Acceptance criteria:**
-- [ ] Revoke is idempotent (second call has no effect)
-- [ ] Outbox event created in same transaction
-- [ ] Revoke during active grace period revokes both keys
+- [x] Revoke is idempotent (second call has no effect)
+- [x] Outbox event created in same transaction
+- [x] Revoke during active grace period revokes both keys
 
 ---
 
@@ -353,8 +353,8 @@
 - Migration
 
 **Acceptance criteria:**
-- [ ] Outbox entry created in same transaction as domain event source
-- [ ] Index supports efficient polling
+- [x] Outbox entry created in same transaction as domain event source
+- [x] Index supports efficient polling
 
 ---
 
@@ -368,9 +368,9 @@
 - Retry on transient Kafka failures
 
 **Acceptance criteria:**
-- [ ] Outbox entries are published in creation order per tenant
-- [ ] Two publisher instances don't double-send
-- [ ] Kafka outage delays processing but doesn't lose entries
+- [x] Outbox entries are published in creation order per tenant
+- [x] Two publisher instances don't double-send
+- [x] Kafka outage delays processing but doesn't lose entries
 
 ---
 
@@ -383,9 +383,9 @@
 - Document schema versioning convention in ADR-007
 
 **Acceptance criteria:**
-- [ ] Topics auto-created on Compose startup with correct partition counts
-- [ ] Event payload schemas defined in `Plans.Contracts.Events`
-- [ ] All event types have explicit `event_version`
+- [x] Topics auto-created on Compose startup with correct partition counts
+- [x] Event payload schemas defined in `Plans.Contracts.Events`
+- [x] All event types have explicit `event_version`
 
 ---
 
@@ -397,8 +397,8 @@
 - Justify with: trivial pattern complexity, full control, no third-party dependency for a core service mechanism
 
 **Acceptance criteria:**
-- [ ] ADR in `docs/adrs/005-mediator-abstraction.md`
-- [ ] Trade-offs explicit (library maturity vs. control and understanding)
+- [x] ADR in `docs/adrs/005-mediator-abstraction.md`
+- [x] Trade-offs explicit (library maturity vs. control and understanding)
 
 ---
 
@@ -410,8 +410,8 @@
 - Consumer group strategy
 
 **Acceptance criteria:**
-- [ ] ADR in `docs/adrs/007-kafka-topic-design.md`
-- [ ] Partition count rationale documented
+- [x] ADR in `docs/adrs/007-kafka-topic-design.md`
+- [x] Partition count rationale documented
 
 ---
 
@@ -424,8 +424,8 @@
 - Outbox publishing: event reaches Kafka, ordering preserved
 
 **Acceptance criteria:**
-- [ ] All tests run against real PostgreSQL and Redpanda
-- [ ] Tests pass in CI
+- [x] All tests run against real PostgreSQL and Redpanda
+- [x] Tests pass in CI
 
 ---
 
