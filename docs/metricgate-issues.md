@@ -453,9 +453,9 @@
 - Sub-10ms p95 latency target on cache hit
 
 **Acceptance criteria:**
-- [ ] Valid API key returns Allow with metadata
-- [ ] Unknown API key returns Deny with reason `unknown_key`
-- [ ] Revoked API key returns Deny with reason `revoked_key`
+- [x] Valid API key returns Allow with metadata
+- [x] Unknown API key returns Deny with reason `unknown_key`
+- [x] Revoked API key returns Deny with reason `revoked_key`
 
 ---
 

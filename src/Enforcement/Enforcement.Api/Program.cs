@@ -1,3 +1,4 @@
+using Enforcement.Api.Endpoints;
 using Enforcement.Api.Exceptions;
 using Enforcement.Application;
 using Enforcement.Infrastructure;
@@ -30,6 +31,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapCheckEndpoints();
 
 app.Run();
 
