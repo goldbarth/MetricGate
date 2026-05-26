@@ -137,3 +137,27 @@ jobs:
           name: Integration Test Results
           path: test-results/integration-tests.trx
           reporter: dotnet-trx
+
+  # ─────────────────────────────────────────────────────────────
+  # Trigger the Azure DevOps pipeline only if:
+  #   - all tests pass
+  #   - the code is pushed to the main branch (no PR)
+  # ─────────────────────────────────────────────────────────────
+  trigger-ado:
+    name: Trigger Azure DevOps Pipeline
+    runs-on: ubuntu-latest
+    needs: [unit-tests, integration-tests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Trigger ADO Pipeline
+        run: |
+          curl -s -X POST \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Basic $(echo -n :${{ secrets.ADO_PAT }} | base64)" \
+            -d '{
+              "definition": { "id": ${{ secrets.ADO_PIPELINE_ID }} },
+              "sourceBranch": "refs/heads/main",
+              "parameters": "{\"BUILD_ID\":\"${{ github.sha }}\"}"
+            }' \
+            "https://dev.azure.com/${{ secrets.ADO_ORG }}/MetricGate/_apis/pipelines/${{ secrets.ADO_PIPELINE_ID }}/runs?api-version=7.1"

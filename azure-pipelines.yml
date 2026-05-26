@@ -1,0 +1,104 @@
+trigger: none  # Triggered by GitHub Actions via the REST API
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: metricgate-secrets
+  - name: REGISTRY
+    value: ghcr.io/goldbarth/metricgate
+  - name: RESOURCE_GROUP
+    value: rg-goldbarth-dev
+  - name: ACA_ENV
+    value: metricgate-env
+
+stages:
+
+  # ─────────────────────────────────────────────
+  # STAGE 1: Docker Build & Push to ghcr.io
+  # ─────────────────────────────────────────────
+  - stage: Build
+    displayName: Build & Push Images
+    jobs:
+      - job: BuildPlans
+        displayName: Plans API
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - script: |
+              echo "$(GHCR_TOKEN)" | docker login ghcr.io -u goldbarth --password-stdin
+            displayName: Login to ghcr.io
+
+          - script: |
+              docker build \
+                -f src/Plans/Plans.Api/Dockerfile \
+                -t $(REGISTRY)/plans-api:$(Build.BuildId) \
+                -t $(REGISTRY)/plans-api:latest \
+                .
+            displayName: Build Plans image
+
+          - script: |
+              docker push $(REGISTRY)/plans-api:$(Build.BuildId)
+              docker push $(REGISTRY)/plans-api:latest
+            displayName: Push Plans image
+
+      - job: BuildEnforcement
+        displayName: Enforcement API
+        steps:
+          - checkout: self
+            persistCredentials: true
+
+          - script: |
+              echo "$(GHCR_TOKEN)" | docker login ghcr.io -u goldbarth --password-stdin
+            displayName: Login to ghcr.io
+
+          - script: |
+              docker build \
+                -f src/Enforcement/Enforcement.Api/Dockerfile \
+                -t $(REGISTRY)/enforcement-api:$(Build.BuildId) \
+                -t $(REGISTRY)/enforcement-api:latest \
+                .
+            displayName: Build Enforcement image
+
+          - script: |
+              docker push $(REGISTRY)/enforcement-api:$(Build.BuildId)
+              docker push $(REGISTRY)/enforcement-api:latest
+            displayName: Push Enforcement image
+
+  # ─────────────────────────────────────────────
+  # STAGE 2: Deploy to Azure Container Apps
+  # ─────────────────────────────────────────────
+  - stage: Deploy
+    displayName: Deploy to Azure Container Apps
+    dependsOn: Build
+    jobs:
+      - job: DeployPlans
+        displayName: Deploy Plans API
+        steps:
+          - task: AzureCLI@2
+            displayName: Deploy Plans to Container Apps
+            inputs:
+              azureSubscription: azure-metricgate
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az containerapp update \
+                  --name metricgate-plans \
+                  --resource-group $(RESOURCE_GROUP) \
+                  --image $(REGISTRY)/plans-api:$(Build.BuildId)
+
+      - job: DeployEnforcement
+        displayName: Deploy Enforcement API
+        steps:
+          - task: AzureCLI@2
+            displayName: Deploy Enforcement to Container Apps
+            inputs:
+              azureSubscription: azure-metricgate
+              scriptType: bash
+              scriptLocation: inlineScript
+              inlineScript: |
+                az containerapp update \
+                  --name metricgate-enforcement \
+                  --resource-group $(RESOURCE_GROUP) \
+                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
