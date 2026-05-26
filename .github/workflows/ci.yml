@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
@@ -15,7 +16,7 @@ jobs:
   build:
     name: Build
     runs-on: ubuntu-latest
-
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,7 +39,7 @@ jobs:
 
       - name: Build
         run: dotnet build MetricGate.slnx -c Release --no-restore
-
+  
   unit-tests:
     name: Unit & Architecture Tests
     runs-on: ubuntu-latest
@@ -46,7 +47,7 @@ jobs:
     permissions:
       checks: write
       contents: read
-
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -91,7 +92,7 @@ jobs:
           name: Unit & Architecture Test Results
           path: test-results/*.trx
           reporter: dotnet-trx
-
+  
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
@@ -99,7 +100,7 @@ jobs:
     permissions:
       checks: write
       contents: read
-
+    
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -146,28 +147,32 @@ jobs:
   trigger-ado:
     name: Trigger Azure DevOps Pipeline
     runs-on: ubuntu-latest
-    needs: [unit-tests, integration-tests]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-
+    needs: [ unit-tests, integration-tests ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
+    
     steps:
       - name: Trigger ADO Pipeline
+        env:
+          ADO_PAT: ${{ secrets.ADO_PAT }}
+          ADO_ORG: ${{ secrets.ADO_ORG }}
+          ADO_PIPELINE_ID: ${{ secrets.ADO_PIPELINE_ID }}
         run: |
-          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST \
+          TOKEN=$(printf ":%s" "$ADO_PAT" | base64 -w 0)
+          
+          RESPONSE=$(curl -s -o /tmp/ado_response.json -w "%{http_code}" -X POST \
             -H "Content-Type: application/json" \
-            -H "Authorization: Basic $(echo -n :${{ secrets.ADO_PAT }} | base64)" \
-            -d '{
-              "definition": { "id": ${{ secrets.ADO_PIPELINE_ID }} },
-              "sourceBranch": "refs/heads/main"
-            }' \
-            "https://dev.azure.com/${{ secrets.ADO_ORG }}/MetricGate/_apis/pipelines/${{ secrets.ADO_PIPELINE_ID }}/runs?api-version=7.1")
-
-          HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS" | cut -d: -f2)
-          BODY=$(echo "$RESPONSE" | grep -v "HTTP_STATUS")
-
-          echo "HTTP Status: $HTTP_STATUS"
-          echo "Response: $BODY"
-
-          if [ "$HTTP_STATUS" -ne 200 ] && [ "$HTTP_STATUS" -ne 201 ]; then
-            echo "ERROR: ADO trigger failed with status $HTTP_STATUS"
+            -H "Authorization: Basic $TOKEN" \
+            -d "{\"definition\": {\"id\": $ADO_PIPELINE_ID}, \"sourceBranch\": \"refs/heads/main\"}" \
+            "https://dev.azure.com/${ADO_ORG}/MetricGate/_apis/pipelines/${ADO_PIPELINE_ID}/runs?api-version=7.1")
+          
+          echo "HTTP Status: $RESPONSE"
+          echo "Response Body:"
+          cat /tmp/ado_response.json
+          
+          if [ "$RESPONSE" -ne 200 ] && [ "$RESPONSE" -ne 201 ]; then
+            echo "ERROR: ADO trigger failed with status $RESPONSE"
             exit 1
           fi
+          
+          echo "ADO Pipeline triggered successfully"
+  
