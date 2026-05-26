@@ -5,7 +5,9 @@ using BenchmarkDotNet.Columns;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Reports;
 using Enforcement.Application.Check;
+using Enforcement.Application.Quota;
 using Enforcement.Domain.Check;
+using Enforcement.Domain.Quota;
 using Enforcement.Infrastructure.Check;
 using Microsoft.Extensions.Logging.Abstractions;
 using StackExchange.Redis;
@@ -50,7 +52,8 @@ public class CheckBenchmarks
             new RedisKeyResolutionService(
                 _redis,
                 new NullPlansClient(),
-                NullLogger<RedisKeyResolutionService>.Instance));
+                NullLogger<RedisKeyResolutionService>.Instance),
+            new NullQuotaCounter());
     }
 
     [GlobalCleanup]
@@ -84,6 +87,15 @@ public class CheckBenchmarks
     {
         public Task<KeyResolution?> ResolveAsync(string apiKeyHash, CancellationToken ct = default)
             => Task.FromResult<KeyResolution?>(null);
+    }
+
+    private sealed class NullQuotaCounter : IQuotaCounter
+    {
+        public Task<long> IncrementAsync(Guid tenantId, QuotaPeriod period, CancellationToken ct = default)
+            => Task.FromResult(1L);
+
+        public Task DecrementAsync(Guid tenantId, QuotaPeriod period, CancellationToken ct = default)
+            => Task.CompletedTask;
     }
 
     private sealed class PercentileConfig : ManualConfig
