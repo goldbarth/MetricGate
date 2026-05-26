@@ -152,12 +152,22 @@ jobs:
     steps:
       - name: Trigger ADO Pipeline
         run: |
-          curl -s -X POST \
+          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST \
             -H "Content-Type: application/json" \
             -H "Authorization: Basic $(echo -n :${{ secrets.ADO_PAT }} | base64)" \
             -d '{
               "definition": { "id": ${{ secrets.ADO_PIPELINE_ID }} },
-              "sourceBranch": "refs/heads/main",
-              "parameters": "{\"BUILD_ID\":\"${{ github.sha }}\"}"
+              "sourceBranch": "refs/heads/main"
             }' \
-            "https://dev.azure.com/${{ secrets.ADO_ORG }}/MetricGate/_apis/pipelines/${{ secrets.ADO_PIPELINE_ID }}/runs?api-version=7.1"
+            "https://dev.azure.com/${{ secrets.ADO_ORG }}/MetricGate/_apis/pipelines/${{ secrets.ADO_PIPELINE_ID }}/runs?api-version=7.1")
+
+          HTTP_STATUS=$(echo "$RESPONSE" | grep "HTTP_STATUS" | cut -d: -f2)
+          BODY=$(echo "$RESPONSE" | grep -v "HTTP_STATUS")
+
+          echo "HTTP Status: $HTTP_STATUS"
+          echo "Response: $BODY"
+
+          if [ "$HTTP_STATUS" -ne 200 ] && [ "$HTTP_STATUS" -ne 201 ]; then
+            echo "ERROR: ADO trigger failed with status $HTTP_STATUS"
+            exit 1
+          fi
