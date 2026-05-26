@@ -1,9 +1,11 @@
 using Enforcement.Application.Check;
 using Enforcement.Application.Invalidation;
+using Enforcement.Application.Quota;
 using Enforcement.Application.Tenants;
 using Enforcement.Infrastructure.Check;
 using Enforcement.Infrastructure.Invalidation;
 using Enforcement.Infrastructure.Persistence;
+using Enforcement.Infrastructure.Quota;
 using Enforcement.Infrastructure.Tenants;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -46,6 +48,7 @@ public static class DependencyInjection
             });
 
         services.AddScoped<IKeyResolutionService, RedisKeyResolutionService>();
+        services.AddScoped<IQuotaCounter, RedisQuotaCounter>();
 
         services.AddScoped<ITenantHierarchyCache, RedisTenantHierarchyCache>();
         services.AddScoped<IPlansHierarchyClient, PlansHierarchyHttpClient>();

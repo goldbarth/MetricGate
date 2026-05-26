@@ -1,10 +1,12 @@
 using System.Security.Cryptography;
 using System.Text;
+using Enforcement.Application.Quota;
 using Enforcement.Domain.Check;
+using Enforcement.Domain.Quota;
 
 namespace Enforcement.Application.Check;
 
-public sealed class CheckService(IKeyResolutionService resolver)
+public sealed class CheckService(IKeyResolutionService resolver, IQuotaCounter quotaCounter)
 {
     public async Task<CheckResult> CheckAsync(string apiKey, CancellationToken ct = default)
     {
@@ -16,6 +18,13 @@ public sealed class CheckService(IKeyResolutionService resolver)
 
         if (resolution.IsRevoked)
             return CheckResult.Denied(DenyReason.RevokedKey);
+
+        var count = await quotaCounter.IncrementAsync(resolution.TenantId, QuotaPeriod.Monthly, ct);
+        if (count > resolution.MonthlyQuota)
+        {
+            await quotaCounter.DecrementAsync(resolution.TenantId, QuotaPeriod.Monthly, ct);
+            return CheckResult.Denied(DenyReason.QuotaExceeded);
+        }
 
         return CheckResult.Allowed(resolution);
     }
