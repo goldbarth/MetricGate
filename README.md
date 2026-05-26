@@ -1,6 +1,7 @@
 # MetricGate
 
 [![CI](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml/badge.svg)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
+[![Build Status](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?branchName=main)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1&branchName=main)
 
 <p>
   <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=fff"/>
@@ -190,6 +191,30 @@ A seeded demo realm provides one root admin, one reseller, and two customer tena
 ```bash
 dotnet test MetricGate.slnx -c Release
 ```
+
+---
+
+## CI/CD
+
+MetricGate uses a two-stage pipeline split across GitHub Actions and Azure DevOps.
+
+**GitHub Actions** runs on every push and pull request to `main`:
+- Build (dotnet build, Release)
+- Unit & architecture tests
+- Integration tests (Testcontainers)
+
+**Azure DevOps** is triggered automatically after all GitHub Actions jobs pass — only on pushes to `main`, never on PRs:
+- Docker build for each service (multi-stage, SDK → ASP.NET runtime)
+- Push to GitHub Container Registry (`ghcr.io/goldbarth/metricgate`)
+- Deploy to Azure Container Apps (`rg-goldbarth-dev`)
+
+```
+Push to main
+    └─► GitHub Actions: build → unit tests → integration tests
+            └─► (all green) Azure DevOps: docker build → ghcr.io push → container apps deploy
+```
+
+Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `latest` for convenience. Container Apps scale to zero replicas when idle (`min-replicas: 0`).
 
 ---
 
