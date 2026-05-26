@@ -22,4 +22,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="scripts/token-bucket.lua" />
+  </ItemGroup>
+
 </Project>
