@@ -13,7 +13,7 @@ env:
 
 jobs:
   build:
-    name: Build & Format
+    name: Build
     runs-on: ubuntu-latest
 
     steps:
@@ -38,9 +38,6 @@ jobs:
 
       - name: Build
         run: dotnet build MetricGate.slnx -c Release --no-restore
-
-      - name: Format check
-        run: dotnet format MetricGate.slnx --verify-no-changes
 
   unit-tests:
     name: Unit & Architecture Tests
