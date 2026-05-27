@@ -1,4 +1,5 @@
 trigger: none  # Triggered by GitHub Actions via the REST API
+pr: none
 
 pool:
   vmImage: ubuntu-latest
@@ -87,7 +88,7 @@ stages:
                   --name metricgate-plans \
                   --resource-group $(RESOURCE_GROUP) \
                   --image $(REGISTRY)/plans-api:$(Build.BuildId) \
-                  --registry-server ghcr.io \
+                  --registry ghcr.io \
                   --registry-username goldbarth \
                   --registry-password $(GHCR_TOKEN)
 
@@ -105,6 +106,6 @@ stages:
                   --name metricgate-enforcement \
                   --resource-group $(RESOURCE_GROUP) \
                   --image $(REGISTRY)/enforcement-api:$(Build.BuildId) \
-                  --registry-server ghcr.io \
+                  --registry ghcr.io \
                   --registry-username goldbarth \
                   --registry-password $(GHCR_TOKEN)
