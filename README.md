@@ -14,7 +14,7 @@
 A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
 
 > **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
-> **V2 (planned):** React + TypeScript admin frontend, separate effort.
+> **V2 (planned):** Angular + TypeScript admin frontend, separate effort.
 
 ---
 
@@ -118,9 +118,9 @@ The non-trivial case is hierarchy cascade: a single `TenantHierarchyChanged` eve
 | Cache / counters / sessions | Redis 7 |
 | Auth provider | Keycloak (OIDC) |
 | Mediator | In-house minimal abstraction (~30 LOC, no library) |
-| Logging | Serilog |
+| Logging | Serilog (planned) |
 | Tracing | OpenTelemetry → Jaeger |
-| Testing | xUnit, FluentAssertions, Testcontainers, BenchmarkDotNet |
+| Testing | xUnit, Shouldly, NSubstitute, Testcontainers, BenchmarkDotNet |
 | API docs | OpenAPI 3.1 (`/scalar`) |
 | Containers | Docker, Docker Compose |
 
@@ -152,7 +152,7 @@ All ADRs are in [`docs/adrs/`](docs/adrs/).
 - Schema registry for Kafka events — JSON, versioning by convention
 - Webhook notifications — reports are pulled
 - Full observability stack — OpenTelemetry to Jaeger only (Prometheus/Grafana already demonstrated in [Ingestor](https://github.com/goldbarth/Ingestor))
-- Admin frontend — planned as V2 in React + TypeScript
+- Admin frontend — planned as V2 in Angular + TypeScript
 
 ---
 
