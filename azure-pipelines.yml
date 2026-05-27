@@ -84,13 +84,16 @@ stages:
               scriptType: bash
               scriptLocation: inlineScript
               inlineScript: |
+                az containerapp registry set \
+                  --name metricgate-plans \
+                  --resource-group $(RESOURCE_GROUP) \
+                  --server ghcr.io \
+                  --username goldbarth \
+                  --password $(GHCR_TOKEN)
                 az containerapp update \
                   --name metricgate-plans \
                   --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/plans-api:$(Build.BuildId) \
-                  --registry ghcr.io \
-                  --registry-username goldbarth \
-                  --registry-password $(GHCR_TOKEN)
+                  --image $(REGISTRY)/plans-api:$(Build.BuildId)
 
       - job: DeployEnforcement
         displayName: Deploy Enforcement API
@@ -102,10 +105,13 @@ stages:
               scriptType: bash
               scriptLocation: inlineScript
               inlineScript: |
+                az containerapp registry set \
+                  --name metricgate-enforcement \
+                  --resource-group $(RESOURCE_GROUP) \
+                  --server ghcr.io \
+                  --username goldbarth \
+                  --password $(GHCR_TOKEN)
                 az containerapp update \
                   --name metricgate-enforcement \
                   --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId) \
-                  --registry ghcr.io \
-                  --registry-username goldbarth \
-                  --registry-password $(GHCR_TOKEN)
+                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
