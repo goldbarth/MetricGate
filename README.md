@@ -1,7 +1,7 @@
 # MetricGate
 
 [![CI](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml/badge.svg)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
-[![Build Status](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?branchName=main)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1&branchName=main)
+[![Build Status](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?branchName=main)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1&)
 
 <p>
   <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=fff"/>
