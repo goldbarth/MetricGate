@@ -351,7 +351,8 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 ### Tests
 
 - xUnit
-- FluentAssertions
+- Shouldly
+- NSubstitute
 - Testcontainers (PostgreSQL, Redis, Redpanda)
 - BenchmarkDotNet (hot-path latency cache hit/miss)
 - NetArchTest (service boundary rules and Clean Architecture layer rules)
@@ -365,7 +366,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 
 ## Explicit non-goals
 
-- **No frontend in V1** — pure APIs, OpenAPI/Scalar as surface. React admin UI is V2 and planned separately.
+- **No frontend in V1** — pure APIs, OpenAPI/Scalar as surface. Angular admin UI is V2 and planned separately.
 - **No Kubernetes** — Docker Compose is sufficient for solo setup
 - **No cloud deployment** — runs locally, no Azure/AWS provisioning
 - **No API gateway / reverse proxy** — Enforcement is a check service, not a Layer-7 proxy
@@ -474,7 +475,7 @@ ADR-001 to ADR-004 are already written. ADR-005 to ADR-009 will be created durin
 
 See `scope-v2.md` (to be written separately):
 
-- React + TypeScript admin frontend for tenant admins
+- Angular + TypeScript admin frontend for tenant admins
 - Cookie auth integration (was originally a required feature, deferred to V2)
 - Schema registry with Avro for Kafka events
 - Sliding-window quota option for selected plans

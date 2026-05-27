@@ -351,7 +351,8 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 ### Tests
 
 - xUnit
-- FluentAssertions
+- Shouldly
+- NSubstitute
 - Testcontainers (PostgreSQL, Redis, Redpanda)
 - BenchmarkDotNet (Hot-Path-Latenz Cache-Hit/Miss)
 - NetArchTest (Service-Boundary-Regeln und Clean-Architecture-Schichten)
@@ -365,7 +366,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 
 ## Explizite Nicht-Ziele
 
-- **Kein Frontend in V1** — reine APIs, OpenAPI/Scalar als Oberfläche. React-Admin-UI ist V2 und wird separat geplant.
+- **Kein Frontend in V1** — reine APIs, OpenAPI/Scalar als Oberfläche. Angular-Admin-UI ist V2 und wird separat geplant.
 - **Kein Kubernetes** — Docker Compose reicht für Solo-Setup
 - **Kein Cloud-Deployment** — lokal lauffähig, kein Azure/AWS-Provisioning
 - **Kein API-Gateway / Reverse Proxy** — Enforcement ist ein Check-Service, kein Layer-7-Proxy
@@ -474,7 +475,7 @@ ADR-001 bis ADR-004 sind bereits geschrieben. ADR-005 bis ADR-009 entstehen wäh
 
 Siehe `scope-v2.md` (wird separat erstellt):
 
-- React + TypeScript Admin-Frontend für Tenant-Admins
+- Angular + TypeScript Admin-Frontend für Tenant-Admins
 - Cookie-Auth-Integration (war ursprüngliche Pflicht-Anforderung, wandert nach V2)
 - Schema Registry mit Avro für Kafka-Events
 - Sliding-Window-Quota-Option für ausgewählte Pläne
