@@ -1,12 +1,19 @@
 using System.Security.Cryptography;
 using System.Text;
+using Enforcement.Application.Events;
 using Enforcement.Application.Quota;
+using Enforcement.Application.RateLimit;
 using Enforcement.Domain.Check;
+using Enforcement.Domain.Events;
 using Enforcement.Domain.Quota;
 
 namespace Enforcement.Application.Check;
 
-public sealed class CheckService(IKeyResolutionService resolver, IQuotaCounter quotaCounter)
+public sealed class CheckService(
+    IKeyResolutionService resolver,
+    IRateLimiter rateLimiter,
+    IQuotaCounter quotaCounter,
+    IUsageEventPublisher eventPublisher)
 {
     public async Task<CheckResult> CheckAsync(string apiKey, CancellationToken ct = default)
     {
@@ -19,14 +26,46 @@ public sealed class CheckService(IKeyResolutionService resolver, IQuotaCounter q
         if (resolution.IsRevoked)
             return CheckResult.Denied(DenyReason.RevokedKey);
 
+        var rateLimitAllowed = await rateLimiter.IsAllowedAsync(
+            resolution.TenantId,
+            resolution.RateLimitCapacity,
+            resolution.RefillRatePerSecond,
+            ct);
+
+        if (!rateLimitAllowed)
+        {
+            await PublishAsync(hash, resolution, allowed: false, DenyReason.RateLimited, ct);
+            return CheckResult.Denied(DenyReason.RateLimited);
+        }
+
         var count = await quotaCounter.IncrementAsync(resolution.TenantId, QuotaPeriod.Monthly, ct);
         if (count > resolution.MonthlyQuota)
         {
             await quotaCounter.DecrementAsync(resolution.TenantId, QuotaPeriod.Monthly, ct);
+            await PublishAsync(hash, resolution, allowed: false, DenyReason.QuotaExceeded, ct);
             return CheckResult.Denied(DenyReason.QuotaExceeded);
         }
 
+        await PublishAsync(hash, resolution, allowed: true, denyReason: null, ct);
         return CheckResult.Allowed(resolution);
+    }
+
+    private Task PublishAsync(
+        string apiKeyHash,
+        KeyResolution resolution,
+        bool allowed,
+        string? denyReason,
+        CancellationToken ct)
+    {
+        var usageEvent = new UsageEvent(
+            TenantId: resolution.TenantId,
+            PlanId: resolution.PlanId,
+            ApiKeyHash: apiKeyHash,
+            Allowed: allowed,
+            DenyReason: denyReason,
+            OccurredAt: DateTimeOffset.UtcNow);
+
+        return eventPublisher.PublishAsync(usageEvent, ct);
     }
 
     private static string ComputeHash(string apiKey)

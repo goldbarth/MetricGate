@@ -5,8 +5,11 @@ using BenchmarkDotNet.Columns;
 using BenchmarkDotNet.Configs;
 using BenchmarkDotNet.Reports;
 using Enforcement.Application.Check;
+using Enforcement.Application.Events;
 using Enforcement.Application.Quota;
+using Enforcement.Application.RateLimit;
 using Enforcement.Domain.Check;
+using Enforcement.Domain.Events;
 using Enforcement.Domain.Quota;
 using Enforcement.Infrastructure.Check;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -53,7 +56,9 @@ public class CheckBenchmarks
                 _redis,
                 new NullPlansClient(),
                 NullLogger<RedisKeyResolutionService>.Instance),
-            new NullQuotaCounter());
+            new NullRateLimiter(),
+            new NullQuotaCounter(),
+            new NullUsageEventPublisher());
     }
 
     [GlobalCleanup]
@@ -89,12 +94,24 @@ public class CheckBenchmarks
             => Task.FromResult<KeyResolution?>(null);
     }
 
+    private sealed class NullRateLimiter : IRateLimiter
+    {
+        public Task<bool> IsAllowedAsync(Guid tenantId, int capacity, double refillRatePerSecond, CancellationToken ct = default)
+            => Task.FromResult(true);
+    }
+
     private sealed class NullQuotaCounter : IQuotaCounter
     {
         public Task<long> IncrementAsync(Guid tenantId, QuotaPeriod period, CancellationToken ct = default)
             => Task.FromResult(1L);
 
         public Task DecrementAsync(Guid tenantId, QuotaPeriod period, CancellationToken ct = default)
+            => Task.CompletedTask;
+    }
+
+    private sealed class NullUsageEventPublisher : IUsageEventPublisher
+    {
+        public Task PublishAsync(UsageEvent usageEvent, CancellationToken ct = default)
             => Task.CompletedTask;
     }
 

@@ -1,6 +1,9 @@
 using Enforcement.Application.Check;
+using Enforcement.Application.Events;
 using Enforcement.Application.Quota;
+using Enforcement.Application.RateLimit;
 using Enforcement.Domain.Check;
+using Enforcement.Domain.Events;
 using Enforcement.Domain.Quota;
 using NSubstitute;
 using Shouldly;
@@ -10,12 +13,18 @@ namespace Tests.Enforcement.Unit.Check;
 public sealed class CheckServiceTests
 {
     private readonly IKeyResolutionService _resolver = Substitute.For<IKeyResolutionService>();
+    private readonly IRateLimiter _rateLimiter = Substitute.For<IRateLimiter>();
     private readonly IQuotaCounter _quotaCounter = Substitute.For<IQuotaCounter>();
+    private readonly IUsageEventPublisher _eventPublisher = Substitute.For<IUsageEventPublisher>();
     private readonly CheckService _sut;
 
     public CheckServiceTests()
     {
-        _sut = new CheckService(_resolver, _quotaCounter);
+        _rateLimiter
+            .IsAllowedAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<double>())
+            .Returns(true);
+
+        _sut = new CheckService(_resolver, _rateLimiter, _quotaCounter, _eventPublisher);
     }
 
     // ── Unknown / Revoked ──
@@ -40,6 +49,52 @@ public sealed class CheckServiceTests
 
         result.IsAllowed.ShouldBeFalse();
         result.Reason.ShouldBe(DenyReason.RevokedKey);
+    }
+
+    // ── Rate Limit ──
+
+    [Fact]
+    public async Task CheckAsync_RateLimited_ReturnsDeniedWithRateLimitedReason()
+    {
+        var resolution = BuildResolution();
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _rateLimiter
+            .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
+            .Returns(false);
+
+        var result = await _sut.CheckAsync("any-key");
+
+        result.IsAllowed.ShouldBeFalse();
+        result.Reason.ShouldBe(DenyReason.RateLimited);
+    }
+
+    [Fact]
+    public async Task CheckAsync_RateLimited_DoesNotIncrementQuotaCounter()
+    {
+        var resolution = BuildResolution();
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _rateLimiter
+            .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
+            .Returns(false);
+
+        await _sut.CheckAsync("any-key");
+
+        await _quotaCounter.DidNotReceive().IncrementAsync(Arg.Any<Guid>(), Arg.Any<QuotaPeriod>());
+    }
+
+    [Fact]
+    public async Task CheckAsync_RateLimited_PublishesEvent()
+    {
+        var resolution = BuildResolution();
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _rateLimiter
+            .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
+            .Returns(false);
+
+        await _sut.CheckAsync("any-key");
+
+        await _eventPublisher.Received(1).PublishAsync(
+            Arg.Is<UsageEvent>(e => !e.Allowed && e.DenyReason == DenyReason.RateLimited));
     }
 
     // ── Quota ──
@@ -85,6 +140,19 @@ public sealed class CheckServiceTests
     }
 
     [Fact]
+    public async Task CheckAsync_QuotaExceeded_PublishesEvent()
+    {
+        var resolution = BuildResolution(monthlyQuota: 100);
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _quotaCounter.IncrementAsync(resolution.TenantId, QuotaPeriod.Monthly).Returns(101L);
+
+        await _sut.CheckAsync("any-key");
+
+        await _eventPublisher.Received(1).PublishAsync(
+            Arg.Is<UsageEvent>(e => !e.Allowed && e.DenyReason == DenyReason.QuotaExceeded));
+    }
+
+    [Fact]
     public async Task CheckAsync_RevokedKey_DoesNotIncrementCounter()
     {
         _resolver.ResolveAsync(Arg.Any<string>()).Returns(BuildResolution(isRevoked: true));
@@ -92,6 +160,21 @@ public sealed class CheckServiceTests
         await _sut.CheckAsync("any-key");
 
         await _quotaCounter.DidNotReceive().IncrementAsync(Arg.Any<Guid>(), Arg.Any<QuotaPeriod>());
+    }
+
+    // ── Allowed ──
+
+    [Fact]
+    public async Task CheckAsync_Allowed_PublishesEvent()
+    {
+        var resolution = BuildResolution(monthlyQuota: 100);
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _quotaCounter.IncrementAsync(resolution.TenantId, QuotaPeriod.Monthly).Returns(1L);
+
+        await _sut.CheckAsync("any-key");
+
+        await _eventPublisher.Received(1).PublishAsync(
+            Arg.Is<UsageEvent>(e => e.Allowed && e.DenyReason == null));
     }
 
     // ── Helpers ──
