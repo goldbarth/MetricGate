@@ -86,7 +86,10 @@ stages:
                 az containerapp update \
                   --name metricgate-plans \
                   --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/plans-api:$(Build.BuildId)
+                  --image $(REGISTRY)/plans-api:$(Build.BuildId) \
+                  --registry-server ghcr.io \
+                  --registry-username goldbarth \
+                  --registry-password $(GHCR_TOKEN)
 
       - job: DeployEnforcement
         displayName: Deploy Enforcement API
@@ -101,4 +104,7 @@ stages:
                 az containerapp update \
                   --name metricgate-enforcement \
                   --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
+                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId) \
+                  --registry-server ghcr.io \
+                  --registry-username goldbarth \
+                  --registry-password $(GHCR_TOKEN)
