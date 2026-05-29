@@ -439,8 +439,8 @@
 - Test projects mirroring Plans setup
 
 **Acceptance criteria:**
-- [ ] Enforcement.Domain has no outbound dependencies
-- [ ] Solution builds
+- [x] Enforcement.Domain has no outbound dependencies
+- [x] Solution builds
 
 ---
 
@@ -571,10 +571,10 @@
 - Counter rollback via `DECR` on quota deny
 
 **Acceptance criteria:**
-- [ ] Counter increments correctly under concurrent load
-- [ ] TTL aligns with window boundary
-- [ ] Rollback decrements correctly
-- [ ] Unit tests cover boundary scenarios
+- [x] Counter increments correctly under concurrent load
+- [x] TTL aligns with window boundary
+- [x] Rollback decrements correctly
+- [x] Unit tests cover boundary scenarios
 
 ---
 
@@ -587,11 +587,11 @@
 - Loaded via `EVAL` or `EVALSHA`, hash cached after first load
 
 **Acceptance criteria:**
-- [ ] Script returns Allow when tokens available
-- [ ] Script returns Deny when tokens exhausted
-- [ ] Refill calculation accurate to capacity cap
-- [ ] Concurrent calls don't double-decrement
-- [ ] Tested against real Redis via Testcontainer
+- [x] Script returns Allow when tokens available
+- [x] Script returns Deny when tokens exhausted
+- [x] Refill calculation accurate to capacity cap
+- [x] Concurrent calls don't double-decrement
+- [x] Tested against real Redis via Testcontainer
 
 ---
 
@@ -603,10 +603,10 @@
 - Counter rollback only for fixed window, not for token bucket
 
 **Acceptance criteria:**
-- [ ] Rate-limit deny doesn't increment quota counter
-- [ ] Quota deny after rate-limit pass triggers DECR
-- [ ] Both checks complete in single request lifetime
-- [ ] Integration tests verify each deny path
+- [x] Rate-limit deny doesn't increment quota counter
+- [x] Quota deny after rate-limit pass triggers DECR
+- [x] Both checks complete in single request lifetime
+- [x] Integration tests verify each deny path
 
 ---
 
@@ -618,9 +618,9 @@
 - Allow decision is not blocked by Kafka availability
 
 **Acceptance criteria:**
-- [ ] Kafka outage doesn't block Allow responses
-- [ ] Buffered events are sent in order after recovery
-- [ ] Buffer size is bounded (configurable)
+- [x] Kafka outage doesn't block Allow responses
+- [x] Buffered events are sent in order after recovery
+- [x] Buffer size is bounded (configurable)
 
 ---
 
