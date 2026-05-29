@@ -92,7 +92,7 @@ This asymmetry is intentional — fixed-window counter rollback is cheap and cor
 
 - **Both mechanisms are atomic in Redis.** The fixed-window `INCR` is single-command atomic by definition. The token bucket Lua script is atomic by Redis's single-threaded execution model. Neither requires distributed locking, and neither has a correctness bug under concurrent access from multiple Enforcement instances.
 
-- **The hot path is two Redis round-trips.** One `EVAL` for the token bucket script, one `INCR` for the quota counter. Both are sub-millisecond on local Redis. The latency budget is comfortably met.
+- **The hot path is two Redis round-trips.** One `EVAL` for the token bucket script, one `INCR` for the quota counter. Both are sub-millisecond on local Redis. The latency budget is comfortably met. Measured end-to-end on AMD Ryzen 7 5800X / .NET 10 / Redis 7 (Docker, localhost): **p50 = 102 µs, p95 = 109 µs** at single-request concurrency — 91× below the 10 ms target. At 50 concurrent requests, per-request latency drops to **p50 = 4 µs** via StackExchange.Redis connection multiplexing. Full results in [docs/benchmarks.md](../benchmarks.md).
 
 - **Bucket capacity and refill rate are independent of quota limits.** A tenant on a 10k-monthly plan can have its rate limit configured at 100/min or 1000/min based on the deployment context, without changing the quota model. The two dimensions are decoupled at the configuration layer.
 

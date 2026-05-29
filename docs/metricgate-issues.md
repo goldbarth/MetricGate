@@ -646,9 +646,9 @@
 - Document numbers in README and ADR
 
 **Acceptance criteria:**
-- [ ] Benchmarks runnable via `dotnet run -c Release`
-- [ ] Results stable across runs
-- [ ] Results published in `docs/benchmarks.md`
+- [x] Benchmarks runnable via `dotnet run -c Release`
+- [x] Results stable across runs
+- [x] Results published in `docs/benchmarks.md`
 
 ---
 

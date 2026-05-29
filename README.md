@@ -28,7 +28,7 @@ A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independentl
 - **Event-driven persistence** — usage events flow through Kafka for at-least-once delivery to the Usage service
 - **Plan lifecycle operations** — mid-period plan migration, API key rotation with grace period, immediate revocation with cache eviction
 - **Idempotent usage ingest** — event-ID dedup window in the Usage service tolerates Kafka redelivery
-- **Hot-path latency benchmarks** — BenchmarkDotNet measures p50/p95/p99 for cache hit and miss
+- **Hot-path latency benchmarks** — BenchmarkDotNet measures p50/p95/p100 for cache hit/miss and sustained throughput; measured p95 on cache hit: **109 µs** (91× below 10 ms target); per-request latency at 50 concurrent: **4 µs** ([details](docs/benchmarks.md))
 
 ---
 
@@ -186,7 +186,7 @@ A seeded demo realm provides one root admin, one reseller, and two customer tena
 | `Tests.Unit` | Counter logic, token bucket, hierarchy resolution, authorization handlers | Pure unit tests, no I/O |
 | `Tests.Integration` | Full enforcement path with cache hit/miss, plan change propagation, hierarchy cascade invalidation | Testcontainers (PostgreSQL, Redis, Redpanda) |
 | `Tests.Architecture` | Service boundary rules, no cross-service code dependencies, Clean Architecture layer rules | NetArchTest |
-| `Tests.Benchmarks` | Hot-path latency (cache hit / cache miss) | BenchmarkDotNet |
+| `Tests.Benchmarks` | Hot-path latency (cache hit / cache miss) and sustained throughput (1/10/50 concurrent) | BenchmarkDotNet — see [docs/benchmarks.md](docs/benchmarks.md) |
 
 ```bash
 dotnet test MetricGate.slnx -c Release
@@ -226,6 +226,7 @@ Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `
 - [Scope V1 (English)](docs/scope-v1-en.md)
 - [Scope V1 (Deutsch)](docs/scope-v1-de.md)
 - [Architecture Decision Records](docs/adrs/)
+- [Benchmark results](docs/benchmarks.md)
 - [Operational runbook](docs/runbook.md)
 
 ---
