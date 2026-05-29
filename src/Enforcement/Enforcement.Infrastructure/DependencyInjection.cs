@@ -1,13 +1,17 @@
 using Enforcement.Application.Check;
 using Enforcement.Application.Events;
 using Enforcement.Application.Invalidation;
+using Enforcement.Application.Messaging;
 using Enforcement.Application.Quota;
 using Enforcement.Application.RateLimit;
 using Enforcement.Application.Tenants;
+using Enforcement.Domain.Outbox;
 using Enforcement.Infrastructure.Check;
 using Enforcement.Infrastructure.Events;
 using Enforcement.Infrastructure.Invalidation;
+using Enforcement.Infrastructure.Messaging;
 using Enforcement.Infrastructure.Persistence;
+using Enforcement.Infrastructure.Persistence.Repositories;
 using Enforcement.Infrastructure.Quota;
 using Enforcement.Infrastructure.RateLimit;
 using Enforcement.Infrastructure.Tenants;
@@ -51,10 +55,18 @@ public static class DependencyInjection
                 opts.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(plansOptions.CircuitBreakerBreakDurationSeconds);
             });
 
+        services.AddOptions<KafkaOptions>()
+            .Bind(configuration.GetSection("Kafka"));
+
+        services.AddSingleton<IKafkaProducer, KafkaProducer>();
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<UsageEventOutboxPublisher>();
+        services.AddHostedService<UsageEventOutboxWorker>();
+
         services.AddScoped<IKeyResolutionService, RedisKeyResolutionService>();
         services.AddScoped<IQuotaCounter, RedisQuotaCounter>();
         services.AddSingleton<IRateLimiter, RedisRateLimiter>();
-        services.AddScoped<IUsageEventPublisher, NoopUsageEventPublisher>();
+        services.AddScoped<IUsageEventPublisher, OutboxUsageEventPublisher>();
 
         services.AddScoped<ITenantHierarchyCache, RedisTenantHierarchyCache>();
         services.AddScoped<IPlansHierarchyClient, PlansHierarchyHttpClient>();
