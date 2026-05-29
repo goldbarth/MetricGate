@@ -203,15 +203,18 @@ MetricGate uses a two-stage pipeline split across GitHub Actions and Azure DevOp
 - Unit & architecture tests
 - Integration tests (Testcontainers)
 
-**Azure DevOps** is triggered automatically after all GitHub Actions jobs pass — only on pushes to `main`, never on PRs:
+**Azure DevOps** is triggered manually via `workflow_dispatch` after all GitHub Actions jobs pass — never on automatic pushes:
 - Docker build for each service (multi-stage, SDK → ASP.NET runtime)
 - Push to GitHub Container Registry (`ghcr.io/goldbarth/metricgate`)
-- Deploy to Azure Container Apps (`rg-goldbarth-dev`)
+- Deploy to Azure Container Apps (`rg-goldbarth-dev`) — requires manual approval gate
 
 ```
 Push to main
     └─► GitHub Actions: build → unit tests → integration tests
-            └─► (all green) Azure DevOps: docker build → ghcr.io push → container apps deploy
+
+Manual dispatch (when ready to deploy)
+    └─► GitHub Actions: trigger Azure DevOps
+            └─► Azure DevOps: docker build → ghcr.io push → approval gate → container apps deploy
 ```
 
 Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `latest` for convenience. Container Apps scale to zero replicas when idle (`min-replicas: 0`).

@@ -74,44 +74,52 @@ stages:
     displayName: Deploy to Azure Container Apps
     dependsOn: Build
     jobs:
-      - job: DeployPlans
+      - deployment: DeployPlans
         displayName: Deploy Plans API
-        steps:
-          - task: AzureCLI@2
-            displayName: Deploy Plans to Container Apps
-            inputs:
-              azureSubscription: azure-metricgate
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                az containerapp registry set \
-                  --name metricgate-plans \
-                  --resource-group $(RESOURCE_GROUP) \
-                  --server ghcr.io \
-                  --username goldbarth \
-                  --password $(GHCR_TOKEN)
-                az containerapp update \
-                  --name metricgate-plans \
-                  --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/plans-api:$(Build.BuildId)
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Plans to Container Apps
+                  inputs:
+                    azureSubscription: azure-metricgate
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az containerapp registry set \
+                        --name metricgate-plans \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --server ghcr.io \
+                        --username goldbarth \
+                        --password $(GHCR_TOKEN)
+                      az containerapp update \
+                        --name metricgate-plans \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --image $(REGISTRY)/plans-api:$(Build.BuildId)
 
-      - job: DeployEnforcement
+      - deployment: DeployEnforcement
         displayName: Deploy Enforcement API
-        steps:
-          - task: AzureCLI@2
-            displayName: Deploy Enforcement to Container Apps
-            inputs:
-              azureSubscription: azure-metricgate
-              scriptType: bash
-              scriptLocation: inlineScript
-              inlineScript: |
-                az containerapp registry set \
-                  --name metricgate-enforcement \
-                  --resource-group $(RESOURCE_GROUP) \
-                  --server ghcr.io \
-                  --username goldbarth \
-                  --password $(GHCR_TOKEN)
-                az containerapp update \
-                  --name metricgate-enforcement \
-                  --resource-group $(RESOURCE_GROUP) \
-                  --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
+        environment: production
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Enforcement to Container Apps
+                  inputs:
+                    azureSubscription: azure-metricgate
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az containerapp registry set \
+                        --name metricgate-enforcement \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --server ghcr.io \
+                        --username goldbarth \
+                        --password $(GHCR_TOKEN)
+                      az containerapp update \
+                        --name metricgate-enforcement \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
