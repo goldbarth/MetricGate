@@ -40,14 +40,15 @@ Value:  integer (current count)
 TTL:    aligned to window end (e.g. month-end + 1 hour grace)
 ```
 
-On each request:
+On each request (atomic Lua script):
 
 ```
-INCR  quota:counter:tenant_42:monthly:2026-05
-EXPIRE quota:counter:tenant_42:monthly:2026-05 <seconds-until-month-end>
+current = INCR quota:counter:tenant_42:monthly:2026-05
+if current == 1:
+    PEXPIRE quota:counter:tenant_42:monthly:2026-05 <ms-until-month-end>
 ```
 
-The `EXPIRE` is set on every increment to handle the case of a counter created without TTL (e.g. due to a partial write). The cost is negligible compared to the `INCR`.
+The `PEXPIRE` is set only on key creation (`current == 1`). Setting TTL on every increment would reset the window boundary on each request, silently extending the window. The Lua script makes the INCR + conditional PEXPIRE atomic, so no partial-write race can produce a counter without a TTL.
 
 The check is the value comparison after the increment:
 
@@ -61,7 +62,7 @@ if returned_count > limit:
 ```
 Key:   ratelimit:bucket:{tenantId}
 Value: { tokens: <float>, last_refill: <unix_timestamp> }
-TTL:   5 minutes idle (refreshed on each access)
+TTL:   1 hour idle (refreshed on each access)
 ```
 
 The Lua script performs:
