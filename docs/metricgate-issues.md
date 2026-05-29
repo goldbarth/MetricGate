@@ -633,8 +633,8 @@
 - Stored in `docs/adrs/004-counter-strategy.md`
 
 **Acceptance criteria:**
-- [ ] ADR addresses boundary burst issue
-- [ ] Lua script maintenance trade-off documented
+- [x] ADR addresses boundary burst issue
+- [x] Lua script maintenance trade-off documented
 
 ---
 
