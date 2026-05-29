@@ -27,4 +27,10 @@
     <EmbeddedResource Include="scripts/token-bucket.lua" />
   </ItemGroup>
 
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
+      <_Parameter1>Tests.Enforcement.Integration</_Parameter1>
+    </AssemblyAttribute>
+  </ItemGroup>
+
 </Project>
