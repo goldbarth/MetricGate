@@ -76,7 +76,7 @@ stages:
     jobs:
       - deployment: DeployPlans
         displayName: Deploy Plans API
-        environment: production
+        environment: staging
         strategy:
           runOnce:
             deploy:
@@ -101,7 +101,7 @@ stages:
 
       - deployment: DeployEnforcement
         displayName: Deploy Enforcement API
-        environment: production
+        environment: staging
         strategy:
           runOnce:
             deploy:
