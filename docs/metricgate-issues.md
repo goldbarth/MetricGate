@@ -662,8 +662,8 @@
 - Kafka outage tolerance
 
 **Acceptance criteria:**
-- [ ] All tests pass against Testcontainers stack
-- [ ] Tests run in CI
+- [x] All tests pass against Testcontainers stack
+- [x] Tests run in CI
 
 ---
 
