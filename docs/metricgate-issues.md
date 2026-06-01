@@ -695,12 +695,9 @@
 - [x] Offsets are committed only after DB write
 - [x] Consumer survives partition rebalance
 
-> **Wire-contract note:** The consumer deserializes the shape Enforcement
-> *currently* emits — `TenantId`, `PlanId`, `ApiKeyHash`, `Allowed`,
-> `DenyReason`, `OccurredAt`. `ApiKeyHash` is a visible placeholder for the
-> domain `ApiKeyId` the #45 entity needs; the producer does not emit `ApiKeyId`
-> yet. Correcting the producer contract is tracked in #62. Until #62 lands, the
-> Usage consumer DTO keeps `ApiKeyHash`.
+> **Wire-contract note:** As of #62 the consumer deserializes
+> `EventId`, `TenantId`, `PlanId`, `ApiKeyId`, `Allowed`, `DenyReason`,
+> `OccurredAt`. `ApiKeyHash` is no longer published.
 
 ---
 
@@ -710,9 +707,9 @@
 - `UsageEvent` (`Id`, `EventId`, `TenantId`, `ApiKeyId`, `Timestamp`, `Endpoint`, `Allowed`, `ResponseTimeMs`)
 - PostgreSQL declarative partitioning by `Timestamp` month
 - Unique index on `EventId` for idempotency
-- `ApiKeyId` depends on the producer-contract fix in #62 — until then the
-  consumer carries `ApiKeyHash`. `Endpoint` and `ResponseTimeMs` are
-  caller-supplied (Enforcement cannot know them); define them **nullable**.
+- `ApiKeyId` is supplied by the producer as of #62. `Endpoint` and
+  `ResponseTimeMs` are caller-supplied (Enforcement cannot know them) and are
+  **nullable**.
 
 **Acceptance criteria:**
 - [x] Partitions auto-created via background job
@@ -958,18 +955,20 @@ carries `ApiKeyHash`, an internal lookup artifact, instead of the domain
 bus at all (security-sensitive, not a domain identifier). `ApiKeyId` originates
 in Plans, so the fix cascades:
 
-- **Plans** — `/internal/resolve/{hash}` returns `ApiKeyId` in its resolution DTO
-- **Enforcement** — thread `ApiKeyId` through `PlansResolutionDto` → `KeyResolution`
-  → Redis cache value → `CheckService`; replace `ApiKeyHash` with `ApiKeyId` on
-  the published `UsageEvent`; add `EventId` for idempotency (#46)
-- **Usage** — swap consumer DTO field `ApiKeyHash` → `ApiKeyId` (one-line change)
+- **Plans** — the `/internal/resolve/{hash}` endpoint did not exist; built it
+  (internal HS256 auth scheme, `ApiKeyResolutionService`, `KeyResolutionResponse`
+  with `ApiKeyId`)
+- **Enforcement** — threaded `ApiKeyId` through `PlansResolutionDto` → `KeyResolution`
+  → Redis cache value → `CheckService`; replaced `ApiKeyHash` with `ApiKeyId` on
+  the published `UsageEvent`; added a producer-stamped `EventId` for idempotency (#46)
+- **Usage** — consumer DTO now carries `EventId` + `ApiKeyId`
 
 **Acceptance criteria:**
-- [ ] `usage.events` payload contains `ApiKeyId`, not `ApiKeyHash`
-- [ ] No security-sensitive hash is published to Kafka
-- [ ] Usage consumer DTO and #45 entity agree on `ApiKeyId`
+- [x] `usage.events` payload contains `ApiKeyId`, not `ApiKeyHash`
+- [x] No security-sensitive hash is published to Kafka
+- [x] Usage consumer DTO and #45 entity agree on `ApiKeyId`
 
-> Blocks the `ApiKeyId` column in #45. Linked from #44.
+> Done together with #46. Also delivered the previously-missing Plans resolve endpoint.
 
 ---
 

@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Plans.Application.ApiKeys;
 using Plans.Application.Messaging;
 using Plans.Application.Plans;
+using Plans.Application.Resolution;
 using Plans.Application.Tenants;
 
 namespace Plans.Application;
@@ -20,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<PlanService>();
         services.AddScoped<PlanAssignmentService>();
         services.AddScoped<ApiKeyService>();
+        services.AddScoped<ApiKeyResolutionService>();
 
         services.AddScoped<OutboxPublisher>();
         services.AddHostedService<ApiKeyGraceRevocationWorker>();

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Usage.Application.Events;
 using Usage.Application.Messaging;
 using Usage.Application.Partitioning;
+using Usage.Infrastructure.Events;
 using Usage.Infrastructure.Messaging;
 using Usage.Infrastructure.Persistence;
 
@@ -19,6 +21,9 @@ public static class DependencyInjection
 
         services.Configure<KafkaConsumerOptions>(opts => configuration.GetSection("Kafka").Bind(opts));
 
+        // Scoped: the consumer resolves a fresh scope per message so the handler
+        // gets a scoped DbContext.
+        services.AddScoped<IUsageEventHandler, PersistingUsageEventHandler>();
         services.AddHostedService<UsageEventConsumer>();
 
         services.Configure<PartitionMaintenanceOptions>(opts => configuration.GetSection("Partitioning").Bind(opts));

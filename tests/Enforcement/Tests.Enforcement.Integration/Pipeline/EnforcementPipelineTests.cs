@@ -124,6 +124,7 @@ public sealed class EnforcementPipelineTests : IAsyncLifetime
 
     private static KeyResolution BuildResolution(int capacity, double refillRate, long monthlyQuota) =>
         new(
+            ApiKeyId: Guid.NewGuid(),
             TenantId: Guid.NewGuid(),
             PlanId: Guid.NewGuid(),
             PlanName: "Test",

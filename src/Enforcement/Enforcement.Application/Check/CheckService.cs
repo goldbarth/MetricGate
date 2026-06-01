@@ -34,7 +34,7 @@ public sealed class CheckService(
 
         if (!rateLimitAllowed)
         {
-            await PublishAsync(hash, resolution, allowed: false, DenyReason.RateLimited, ct);
+            await PublishAsync(resolution, allowed: false, DenyReason.RateLimited, ct);
             return CheckResult.Denied(DenyReason.RateLimited);
         }
 
@@ -42,25 +42,25 @@ public sealed class CheckService(
         if (count > resolution.MonthlyQuota)
         {
             await quotaCounter.DecrementAsync(resolution.TenantId, QuotaPeriod.Monthly, ct);
-            await PublishAsync(hash, resolution, allowed: false, DenyReason.QuotaExceeded, ct);
+            await PublishAsync(resolution, allowed: false, DenyReason.QuotaExceeded, ct);
             return CheckResult.Denied(DenyReason.QuotaExceeded);
         }
 
-        await PublishAsync(hash, resolution, allowed: true, denyReason: null, ct);
+        await PublishAsync(resolution, allowed: true, denyReason: null, ct);
         return CheckResult.Allowed(resolution);
     }
 
     private Task PublishAsync(
-        string apiKeyHash,
         KeyResolution resolution,
         bool allowed,
         string? denyReason,
         CancellationToken ct)
     {
         var usageEvent = new UsageEvent(
+            EventId: Guid.NewGuid(),
             TenantId: resolution.TenantId,
             PlanId: resolution.PlanId,
-            ApiKeyHash: apiKeyHash,
+            ApiKeyId: resolution.ApiKeyId,
             Allowed: allowed,
             DenyReason: denyReason,
             OccurredAt: DateTimeOffset.UtcNow);

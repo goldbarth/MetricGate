@@ -17,6 +17,7 @@ public sealed class KeyResolutionCacheTests : IAsyncLifetime
     private IConnectionMultiplexer _redis = null!;
 
     private static readonly KeyResolution Resolution = new(
+        ApiKeyId: Guid.Parse("cccccccc-cccc-cccc-cccc-cccccccccccc"),
         TenantId: Guid.Parse("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"),
         PlanId: Guid.Parse("bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"),
         PlanName: "Pro",

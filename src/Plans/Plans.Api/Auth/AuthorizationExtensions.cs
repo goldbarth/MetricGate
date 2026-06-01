@@ -20,6 +20,14 @@ internal static class AuthorizationExtensions
 
             options.AddPolicy(Policies.TenantAdmin, policy =>
                 policy.RequireRole(Roles.RootAdmin, Roles.ResellerAdmin, Roles.CustomerAdmin));
+
+            // Internal service-to-service calls authenticate on the dedicated
+            // Internal scheme only — never via a Keycloak user token.
+            options.AddPolicy(Policies.Internal, policy =>
+            {
+                policy.AddAuthenticationSchemes(AuthSchemes.Internal);
+                policy.RequireAuthenticatedUser();
+            });
         });
 
         return services;
