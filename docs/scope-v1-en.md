@@ -382,9 +382,9 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 
 ## Build order
 
-12 weeks planned. Realistic estimate for solo development with production-grade ambition.
+Six phases, built in sequence. Each phase depends on the previous one.
 
-### Phase 1: Plans Service foundation (weeks 1–3)
+### Phase 1: Plans Service foundation
 
 - Solution structure, Docker Compose with PostgreSQL for Plans
 - Clean Architecture layers established (Domain, Application, Infrastructure, API)
@@ -396,7 +396,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - OIDC integration with Keycloak (realm setup in Compose)
 - First ADRs: ADR-001 Hierarchy, ADR-002 Plan Inheritance, ADR-005 Mediator abstraction
 
-### Phase 2: Plans Service lifecycle and events (weeks 4–5)
+### Phase 2: Plans Service lifecycle and events
 
 - API key rotation with grace period and `SupersededBy` chaining
 - API key revocation with outbox event
@@ -406,7 +406,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - ADR-007 Kafka Topic Design
 - Integration tests with Testcontainers (PostgreSQL + Redpanda)
 
-### Phase 3: Enforcement Service with caching (weeks 6–7)
+### Phase 3: Enforcement Service with caching
 
 - Solution structure for Enforcement, own PostgreSQL DB, Redis in Compose
 - Clean Architecture layers consistent with Plans
@@ -418,7 +418,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - ADR-003 Cache Invalidation
 - First hot-path benchmarks with BenchmarkDotNet
 
-### Phase 4: Counter and rate-limit logic (weeks 8–9)
+### Phase 4: Counter and rate-limit logic
 
 - Fixed-window counter with `INCR` and TTL
 - Token bucket Lua script for rate limits
@@ -428,7 +428,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - ADR-004 Counter Strategy
 - BenchmarkDotNet for cache hit / cache miss latency
 
-### Phase 5: Usage Service (weeks 10–11)
+### Phase 5: Usage Service
 
 - Solution structure for Usage, own PostgreSQL DB
 - Clean Architecture layers consistent with the other services
@@ -439,7 +439,7 @@ Denormalized hierarchy from `plans.changes` for efficient subtree queries in rep
 - Reports API with subtree authorization (resource-based)
 - ADR-008 Idempotency for Usage Events
 
-### Phase 6: Hardening, observability, documentation (week 12)
+### Phase 6: Hardening, observability, documentation
 
 - OpenTelemetry trace propagation across all service boundaries (HTTP + Kafka)
 - Health checks per service complete

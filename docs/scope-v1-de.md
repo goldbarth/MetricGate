@@ -382,9 +382,9 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 
 ## Build-Reihenfolge
 
-12 Wochen geplant. Realistische Schätzung für Solo-Entwicklung mit production-grade Anspruch.
+Sechs Phasen, der Reihe nach gebaut. Jede Phase baut auf der vorherigen auf.
 
-### Phase 1: Plans Service Grundgerüst (Wochen 1–3)
+### Phase 1: Plans Service Grundgerüst
 
 - Solution-Struktur, Docker Compose mit PostgreSQL für Plans
 - Clean-Architecture-Schichten etabliert (Domain, Application, Infrastructure, API)
@@ -396,7 +396,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 - OIDC-Integration mit Keycloak (Realm-Setup im Compose)
 - Erste ADRs: ADR-001 Hierarchy, ADR-002 Plan Inheritance, ADR-005 Mediator-Abstraktion
 
-### Phase 2: Plans Service Lifecycle und Events (Wochen 4–5)
+### Phase 2: Plans Service Lifecycle und Events
 
 - API-Key-Rotation mit Grace-Period und `SupersededBy`-Verkettung
 - API-Key-Revoke mit Outbox-Event
@@ -406,7 +406,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 - ADR-007 Kafka Topic Design
 - Integration-Tests mit Testcontainers (PostgreSQL + Redpanda)
 
-### Phase 3: Enforcement Service mit Caching (Wochen 6–7)
+### Phase 3: Enforcement Service mit Caching
 
 - Solution-Struktur für Enforcement, eigene PostgreSQL-DB, Redis im Compose
 - Clean-Architecture-Schichten konsistent zu Plans
@@ -418,7 +418,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 - ADR-003 Cache Invalidation
 - Erste Hot-Path-Benchmarks mit BenchmarkDotNet
 
-### Phase 4: Counter und Rate-Limit-Logik (Wochen 8–9)
+### Phase 4: Counter und Rate-Limit-Logik
 
 - Fixed-Window-Counter mit `INCR` und TTL
 - Token-Bucket Lua-Script für Rate-Limits
@@ -428,7 +428,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 - ADR-004 Counter Strategy
 - BenchmarkDotNet für Cache-Hit/Cache-Miss-Latenz
 
-### Phase 5: Usage Service (Wochen 10–11)
+### Phase 5: Usage Service
 
 - Solution-Struktur für Usage, eigene PostgreSQL-DB
 - Clean-Architecture-Schichten konsistent zu den anderen Services
@@ -439,7 +439,7 @@ Denormalisierte Hierarchie aus `plans.changes` für effiziente Subtree-Queries i
 - Reports-API mit Subtree-Authorization (Resource-based)
 - ADR-008 Idempotency for Usage Events
 
-### Phase 6: Härtung, Observability, Dokumentation (Woche 12)
+### Phase 6: Härtung, Observability, Dokumentation
 
 - OpenTelemetry-Trace-Propagation über alle Service-Grenzen (HTTP + Kafka)
 - Health-Checks pro Service vollständig
