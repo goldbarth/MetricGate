@@ -822,8 +822,8 @@
 - Stored in `docs/adrs/008-idempotency-usage-events.md`
 
 **Acceptance criteria:**
-- [ ] ADR addresses at-least-once delivery from Kafka
-- [ ] Window size rationale documented
+- [x] ADR addresses at-least-once delivery from Kafka
+- [x] Window size rationale documented
 
 ---
 
