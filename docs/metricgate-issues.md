@@ -726,9 +726,9 @@
 - Log duplicates as info, not error
 
 **Acceptance criteria:**
-- [ ] Duplicate events from Kafka redelivery are silently ignored
-- [ ] Insert performance unaffected by dedup check
-- [ ] Unit tests cover both insert and skip paths
+- [x] Duplicate events from Kafka redelivery are silently ignored
+- [x] Insert performance unaffected by dedup check
+- [x] Unit tests cover both insert and skip paths
 
 ---
 
@@ -740,22 +740,32 @@
 - Idempotent: re-running for same period overwrites
 
 **Acceptance criteria:**
-- [ ] Hourly aggregate computed within 5 minutes of period end
-- [ ] Re-running for completed period produces identical result
-- [ ] Worker handles partition boundaries correctly
+- [x] Hourly aggregate computed within 5 minutes of period end
+- [x] Re-running for completed period produces identical result
+- [x] Worker handles partition boundaries correctly
+
+> Worker recomputes the last N completed periods per grain on a short interval
+> (default 60s). Idempotency is enforced by an upsert (`ON CONFLICT … DO UPDATE`)
+> on the unique (TenantId, Granularity, Period) index. Pure period math lives in
+> `AggregationPeriod` (unit-tested); the SQL rollup is integration-tested. Built
+> together with #48.
 
 ---
 
 ### #48 — Define UsageAggregate entity
 **Labels:** `usage`, `domain`, `database`
 
-- `UsageAggregate` (`Id`, `TenantId`, `Period`, `TotalCalls`, `AllowedCalls`, `DeniedCalls`, `ComputedAt`)
-- Index on `TenantId, Period` for report queries
+- `UsageAggregate` (`Id`, `TenantId`, `Granularity`, `Period`, `TotalCalls`, `AllowedCalls`, `DeniedCalls`, `ComputedAt`)
+- Index on `TenantId, Period` for report queries; unique `(TenantId, Granularity, Period)` as the upsert target
 - Migration
 
 **Acceptance criteria:**
-- [ ] Index supports efficient report queries
-- [ ] Migration applies cleanly
+- [x] Index supports efficient report queries
+- [x] Migration applies cleanly
+
+> Added a `Granularity` enum (Hourly/Daily/Monthly) beyond the original column
+> list, so one tenant/period can hold an aggregate per grain. Built together
+> with #47.
 
 ---
 

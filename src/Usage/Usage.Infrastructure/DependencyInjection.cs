@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Usage.Application.Aggregation;
 using Usage.Application.Events;
 using Usage.Application.Messaging;
 using Usage.Application.Partitioning;
+using Usage.Infrastructure.Aggregation;
 using Usage.Infrastructure.Events;
 using Usage.Infrastructure.Messaging;
 using Usage.Infrastructure.Persistence;
@@ -29,6 +31,10 @@ public static class DependencyInjection
         services.Configure<PartitionMaintenanceOptions>(opts => configuration.GetSection("Partitioning").Bind(opts));
         services.AddScoped<IUsagePartitionManager, UsagePartitionManager>();
         services.AddHostedService<PartitionMaintenanceWorker>();
+
+        services.Configure<AggregationOptions>(opts => configuration.GetSection("Aggregation").Bind(opts));
+        services.AddScoped<IUsageAggregationService, UsageAggregationService>();
+        services.AddHostedService<UsageAggregationWorker>();
 
         return services;
     }

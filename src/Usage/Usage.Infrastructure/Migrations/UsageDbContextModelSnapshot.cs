@@ -22,6 +22,42 @@ namespace Usage.Infrastructure.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Usage.Domain.Aggregation.UsageAggregate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AllowedCalls")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ComputedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("DeniedCalls")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Granularity")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("Period")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("TotalCalls")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "Period");
+
+                    b.HasIndex("TenantId", "Granularity", "Period")
+                        .IsUnique();
+
+                    b.ToTable("UsageAggregates", (string)null);
+                });
+
             modelBuilder.Entity("Usage.Domain.Events.UsageEvent", b =>
                 {
                     b.Property<Guid>("Id")
