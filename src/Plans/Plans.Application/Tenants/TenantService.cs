@@ -1,12 +1,16 @@
+using System.Text.Json;
+using Plans.Contracts.Events;
 using Plans.Contracts.Tenants;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Tenants;
 
 namespace Plans.Application.Tenants;
 
 public sealed class TenantService(
     ITenantRepository repository,
-    TenantHierarchyService hierarchyService)
+    TenantHierarchyService hierarchyService,
+    IOutboxRepository outboxRepository)
 {
     public async Task<TenantResponse> CreateAsync(CreateTenantRequest request, CancellationToken ct = default)
     {
@@ -36,6 +40,10 @@ public sealed class TenantService(
             await hierarchyService.ValidateParentAssignmentAsync(newId, tenantType, parentId.Value, parentType, ct);
 
         var tenant = new Tenant(newId, tenantType, request.Name, DateTimeOffset.UtcNow, parentId);
+
+        // Track the outbox entry first so AddAsync's SaveChanges commits the tenant
+        // and the event in a single transaction (transactional outbox).
+        await outboxRepository.AddAsync(BuildCreatedEntry(tenant), ct);
         await repository.AddAsync(tenant, ct);
 
         return ToResponse(tenant);
@@ -67,7 +75,40 @@ public sealed class TenantService(
             throw new DomainException("tenant.has_descendants",
                 "Cannot delete a tenant that has descendants.");
 
+        // Track the outbox entry first; DeleteAsync removes the tenant and saves both
+        // in one transaction.
+        await outboxRepository.AddAsync(BuildDeletedEntry(tenantId), ct);
         await repository.DeleteAsync(tenantId, ct);
+    }
+
+    private static OutboxEntry BuildCreatedEntry(Tenant tenant)
+    {
+        var evt = new TenantCreatedEvent(
+            tenant.Id.Value,
+            tenant.ParentId?.Value,
+            tenant.Type.ToString(),
+            tenant.Name,
+            tenant.CreatedAt);
+
+        return new OutboxEntry(
+            Guid.NewGuid(),
+            nameof(TenantCreatedEvent),
+            JsonSerializer.Serialize(evt),
+            DateTimeOffset.UtcNow,
+            tenant.Id.Value.ToString());
+    }
+
+    private static OutboxEntry BuildDeletedEntry(TenantId tenantId)
+    {
+        var now = DateTimeOffset.UtcNow;
+        var evt = new TenantDeletedEvent(tenantId.Value, now);
+
+        return new OutboxEntry(
+            Guid.NewGuid(),
+            nameof(TenantDeletedEvent),
+            JsonSerializer.Serialize(evt),
+            now,
+            tenantId.Value.ToString());
     }
 
     private static TenantResponse ToResponse(Tenant t) =>

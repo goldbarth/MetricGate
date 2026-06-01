@@ -51,7 +51,14 @@ internal sealed class TenantRepository(PlansDbContext db) : ITenantRepository
 
     public async Task DeleteAsync(TenantId id, CancellationToken ct = default)
     {
-        await db.Tenants.Where(t => t.Id == id).ExecuteDeleteAsync(ct);
+        // Tracked delete (not ExecuteDelete) so it commits in the same SaveChanges
+        // as a pending outbox entry — the transactional-outbox guarantee.
+        var tenant = await db.Tenants.FindAsync([id], ct);
+        if (tenant is null)
+            return;
+
+        db.Tenants.Remove(tenant);
+        await db.SaveChangesAsync(ct);
     }
 
     public Task<bool> HasDescendantsAsync(TenantId id, CancellationToken ct = default) =>

@@ -94,6 +94,34 @@ namespace Usage.Infrastructure.Migrations
 
                     b.ToTable("UsageEvents", (string)null);
                 });
+
+            modelBuilder.Entity("Usage.Domain.Hierarchy.TenantHierarchyReadModel", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TenantType")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("TenantId");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("TenantHierarchyReadModel", (string)null);
+                });
 #pragma warning restore 612, 618
         }
     }
