@@ -836,8 +836,16 @@
 - Reports API with authorization scenarios
 
 **Acceptance criteria:**
-- [ ] All tests pass against Testcontainers stack
-- [ ] Tests run in CI
+- [x] All tests pass against Testcontainers stack
+- [x] Tests run in CI
+
+> Coverage (Tests.Usage.Integration, Testcontainers Postgres + Redpanda):
+> persistence + idempotency and aggregation/hierarchy were added with their
+> features (#46/#47/#49). This issue adds the two gaps: HTTP-level Reports API
+> authorization (a WebApplicationFactory + header-driven test auth scheme:
+> reseller→sub-tenant 200, customer→other 403, self 200, root 200, anonymous
+> 401) and an end-to-end Kafka path (produce to usage.events → real
+> UsageEventConsumer persists → redelivery deduplicates).
 
 ---
 
