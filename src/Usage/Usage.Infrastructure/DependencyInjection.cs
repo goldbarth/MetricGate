@@ -6,11 +6,13 @@ using Usage.Application.Events;
 using Usage.Application.Hierarchy;
 using Usage.Application.Messaging;
 using Usage.Application.Partitioning;
+using Usage.Application.Reports;
 using Usage.Infrastructure.Aggregation;
 using Usage.Infrastructure.Events;
 using Usage.Infrastructure.Hierarchy;
 using Usage.Infrastructure.Messaging;
 using Usage.Infrastructure.Persistence;
+using Usage.Infrastructure.Reports;
 
 namespace Usage.Infrastructure;
 
@@ -42,6 +44,8 @@ public static class DependencyInjection
         services.AddScoped<ITenantHierarchyProjection, TenantHierarchyProjection>();
         services.AddScoped<ITenantHierarchyQuery, TenantHierarchyQuery>();
         services.AddHostedService<PlansChangesConsumer>();
+
+        services.AddScoped<IUsageReportQuery, UsageReportQuery>();
 
         return services;
     }
