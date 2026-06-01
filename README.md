@@ -221,6 +221,24 @@ Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `
 
 ---
 
+## Effort accounting
+
+The scope and issue docs no longer carry calendar time estimates. AI-assisted development made them meaningless — a planned "two-week phase" routinely landed in a single focused session. This note records measured effort instead.
+
+| | Estimate | Basis |
+|---|---|---|
+| Without AI assistance | ~250–400 h | 62 issues at conventional solo pace, production-grade ambition |
+| With AI assistance (measured) | ~30 h focused | commit-timestamp deltas across 9 working sessions |
+| Speedup | ~8–13× | raw build time only |
+
+**How the measured number is derived:** ~30 focused hours is the sum of first-to-last commit spans per working day (breaks included) — a *proxy* for active time, not tracked hours. Calendar span was ~4 weeks (2026-05-05 → 06-01), part-time: development was interleaved with job applications, company research, and coursework, so wall-clock weeks say nothing about effort.
+
+**The trade-off.** The speedup is *raw build time, not learning time*. Generating low-level implementations quickly means less hands-on repetition of the wiring-level technical depth — the muscle you build by typing it yourself. The compensating effort shifts upward: more time goes into understanding and validating design patterns and high-level architecture — reading generated code critically, writing the ADRs, and owning the system-design decisions rather than the keystroke-level ones. AI compresses the *typing*, not the *thinking*; the engineering value moved from low-level implementation toward architecture and review.
+
+Full evaluation, per-session measurement, and trade-off rationale: [Engineering Note — AI-Assisted Development](docs/ai-assisted-development.md).
+
+---
+
 ## Documentation
 
 - [Scope V1 (English)](docs/scope-v1-en.md)
@@ -228,6 +246,7 @@ Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `
 - [Architecture Decision Records](docs/adrs/)
 - [Benchmark results](docs/benchmarks.md)
 - [Operational runbook](docs/runbook.md)
+- [Engineering Note — AI-Assisted Development](docs/ai-assisted-development.md)
 
 ---
 

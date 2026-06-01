@@ -2,14 +2,14 @@
 
 ## Milestones
 
-| Milestone                         | Target     | Description                                                       |
-| --------------------------------- | ---------- | ----------------------------------------------------------------- |
-| **M1: Plans Foundation**          | Week 1–3   | Solution structure, Plans schema, hierarchy, plans, API keys, OIDC |
-| **M2: Plans Lifecycle & Events**  | Week 4–5   | Key rotation, tenant move, outbox, Kafka publishing               |
-| **M3: Enforcement & Caching**     | Week 6–7   | Check API, Redis cache, Pub/Sub invalidation, tag-based eviction  |
-| **M4: Counters & Rate Limits**    | Week 8–9   | Fixed-window counters, token bucket Lua, usage event publishing   |
-| **M5: Usage Service**             | Week 10–11 | Kafka consumer, persistence, aggregation, reports API             |
-| **M6: Hardening & Documentation** | Week 12    | Trace propagation, failure tests, edge cases, runbook, README     |
+| Milestone                         | Description                                                       |
+| --------------------------------- | ----------------------------------------------------------------- |
+| **M1: Plans Foundation**          | Solution structure, Plans schema, hierarchy, plans, API keys, OIDC |
+| **M2: Plans Lifecycle & Events**  | Key rotation, tenant move, outbox, Kafka publishing               |
+| **M3: Enforcement & Caching**     | Check API, Redis cache, Pub/Sub invalidation, tag-based eviction  |
+| **M4: Counters & Rate Limits**    | Fixed-window counters, token bucket Lua, usage event publishing   |
+| **M5: Usage Service**             | Kafka consumer, persistence, aggregation, reports API             |
+| **M6: Hardening & Documentation** | Trace propagation, failure tests, edge cases, runbook, README     |
 
 ---
 
@@ -34,7 +34,7 @@
 
 ---
 
-## M1: Plans Foundation (Week 1–3)
+## M1: Plans Foundation
 
 ### #1 — Initialize solution structure for Plans Service — DONE
 **Labels:** `setup`, `plans`
@@ -313,7 +313,7 @@
 
 ---
 
-## M2: Plans Lifecycle & Events (Week 4–5)
+## M2: Plans Lifecycle & Events
 
 ### #19 — Implement API Key rotation with grace period
 **Labels:** `plans`, `auth`, `api`
@@ -429,7 +429,7 @@
 
 ---
 
-## M3: Enforcement & Caching (Week 6–7)
+## M3: Enforcement & Caching
 
 ### #27 — Initialize Enforcement Service solution structure
 **Labels:** `setup`, `enforcement`
@@ -560,7 +560,7 @@
 
 ---
 
-## M4: Counters & Rate Limits (Week 8–9)
+## M4: Counters & Rate Limits
 
 ### #36 — Implement fixed-window counter with INCR and TTL
 **Labels:** `enforcement`, `caching`
@@ -667,7 +667,7 @@
 
 ---
 
-## M5: Usage Service (Week 10–11)
+## M5: Usage Service
 
 ### #43 — Initialize Usage Service solution structure
 **Labels:** `setup`, `usage`
@@ -817,7 +817,7 @@
 
 ---
 
-## M6: Hardening & Documentation (Week 12)
+## M6: Hardening & Documentation
 
 ### #53 — End-to-end OpenTelemetry trace propagation
 **Labels:** `observability`
