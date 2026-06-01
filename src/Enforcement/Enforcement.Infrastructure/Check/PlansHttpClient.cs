@@ -24,6 +24,7 @@ public sealed class PlansHttpClient(HttpClient httpClient, InternalJwtGenerator 
             return null;
 
         return new KeyResolution(
+            dto.ApiKeyId,
             dto.TenantId,
             dto.PlanId,
             dto.PlanName,
@@ -34,6 +35,7 @@ public sealed class PlansHttpClient(HttpClient httpClient, InternalJwtGenerator 
     }
 
     private sealed record PlansResolutionDto(
+        Guid ApiKeyId,
         Guid TenantId,
         Guid PlanId,
         string PlanName,

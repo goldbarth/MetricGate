@@ -181,6 +181,7 @@ public sealed class CheckServiceTests
 
     private static KeyResolution BuildResolution(long monthlyQuota = 1000, bool isRevoked = false) =>
         new(
+            ApiKeyId: Guid.NewGuid(),
             TenantId: Guid.NewGuid(),
             PlanId: Guid.NewGuid(),
             PlanName: "Test",

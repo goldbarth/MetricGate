@@ -1,9 +1,10 @@
 namespace Enforcement.Domain.Events;
 
 public sealed record UsageEvent(
+    Guid EventId,
     Guid TenantId,
     Guid PlanId,
-    string ApiKeyHash,
+    Guid ApiKeyId,
     bool Allowed,
     string? DenyReason,
     DateTimeOffset OccurredAt

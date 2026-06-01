@@ -1,5 +1,7 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Plans.Api.Auth;
 using Plans.Api.Endpoints;
 using Plans.Api.Exceptions;
@@ -9,6 +11,7 @@ using Plans.Infrastructure;
 var builder = WebApplication.CreateBuilder(args);
 
 var keycloak = builder.Configuration.GetSection("Keycloak");
+var internalSecret = builder.Configuration["Internal:JwtSecret"];
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -17,6 +20,22 @@ builder.Services
         options.Authority = keycloak["Authority"];
         options.Audience = keycloak["Audience"];
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
+    })
+    .AddJwtBearer(AuthSchemes.Internal, options =>
+    {
+        // Validates the shared HS256 token minted by Enforcement's InternalJwtGenerator
+        // (issuer "enforcement", audience "plans"). Symmetric key, no metadata/authority.
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = "enforcement",
+            ValidateAudience = true,
+            ValidAudience = "plans",
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(internalSecret ?? string.Empty)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.FromSeconds(30),
+        };
     });
 
 builder.Services.AddMetricGatePolicies().AddTenantSubtreeHandler();
@@ -41,5 +60,6 @@ app.UseAuthorization();
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();
 app.MapApiKeyEndpoints();
+app.MapResolutionEndpoints();
 
 app.Run();

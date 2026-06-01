@@ -124,9 +124,10 @@ public sealed class KafkaOutageToleranceTests : IAsyncLifetime
             NullLogger<OutboxUsageEventPublisher>.Instance);
 
     private static UsageEvent MakeEvent() => new(
+        EventId: Guid.NewGuid(),
         TenantId: Guid.NewGuid(),
         PlanId: Guid.NewGuid(),
-        ApiKeyHash: "aabbccdd",
+        ApiKeyId: Guid.NewGuid(),
         Allowed: true,
         DenyReason: null,
         OccurredAt: DateTimeOffset.UtcNow);
