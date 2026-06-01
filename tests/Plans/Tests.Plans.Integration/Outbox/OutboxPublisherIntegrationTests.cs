@@ -40,9 +40,10 @@ public sealed class OutboxPublisherIntegrationTests(PlansWebApplicationFactory f
         var published = await Sut<OutboxPublisher>().ProcessBatchAsync(10);
         published.ShouldBeGreaterThan(0);
 
-        var consumed = await ConsumeOneAsync("plans.changes", TimeSpan.FromSeconds(10));
-        consumed.ShouldNotBeNullOrEmpty();
-        consumed.ShouldContain("ApiKeyRevokedEvent");
+        // The topic also carries TenantCreatedEvents (and other tests' messages),
+        // so assert on this key's specific revoke rather than the first message.
+        var messages = await ConsumeAsync("plans.changes", count: int.MaxValue, TimeSpan.FromSeconds(10));
+        messages.ShouldContain(m => m.Contains("ApiKeyRevokedEvent") && m.Contains(keyResp.Id.ToString()));
     }
 
     // ── Outbox: ordering preserved per tenant ─────────────────────────────────
@@ -62,21 +63,24 @@ public sealed class OutboxPublisherIntegrationTests(PlansWebApplicationFactory f
         await svc.RevokeAsync(new ApiKeyId(key2.Id));
         await svc.RevokeAsync(new ApiKeyId(key3.Id));
 
+        // Batch also includes the TenantCreatedEvent from tenant setup.
         var published = await Sut<OutboxPublisher>().ProcessBatchAsync(10);
-        published.ShouldBe(3);
+        published.ShouldBeGreaterThanOrEqualTo(3);
 
-        var messages = await ConsumeAsync("plans.changes", count: 3, timeout: TimeSpan.FromSeconds(15));
-        messages.Count.ShouldBe(3);
-        messages.All(m => m.Contains("ApiKeyRevokedEvent")).ShouldBeTrue();
+        // Read the topic and locate this tenant's three revokes; same partition key
+        // (tenant id) means their relative order is preserved.
+        var messages = await ConsumeAsync("plans.changes", count: int.MaxValue, timeout: TimeSpan.FromSeconds(15));
+        var revokes = messages.Where(m => m.Contains("ApiKeyRevokedEvent")).ToList();
+
+        var idx1 = revokes.FindIndex(m => m.Contains(key1.Id.ToString()));
+        var idx2 = revokes.FindIndex(m => m.Contains(key2.Id.ToString()));
+        var idx3 = revokes.FindIndex(m => m.Contains(key3.Id.ToString()));
+
+        idx1.ShouldBeGreaterThanOrEqualTo(0);
+        (idx1 < idx2 && idx2 < idx3).ShouldBeTrue();
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-
-    private async Task<string> ConsumeOneAsync(string topic, TimeSpan timeout)
-    {
-        var messages = await ConsumeAsync(topic, count: 1, timeout);
-        return messages.FirstOrDefault() ?? string.Empty;
-    }
 
     private Task<List<string>> ConsumeAsync(string topic, int count, TimeSpan timeout)
     {
