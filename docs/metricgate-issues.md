@@ -677,8 +677,8 @@
 - Test projects
 
 **Acceptance criteria:**
-- [ ] Usage.Domain has no outbound dependencies
-- [ ] Solution builds
+- [x] Usage.Domain has no outbound dependencies
+- [x] Solution builds
 
 ---
 
@@ -695,6 +695,13 @@
 - [ ] Offsets are committed only after DB write
 - [ ] Consumer survives partition rebalance
 
+> **Wire-contract note:** The consumer deserializes the shape Enforcement
+> *currently* emits — `TenantId`, `PlanId`, `ApiKeyHash`, `Allowed`,
+> `DenyReason`, `OccurredAt`. `ApiKeyHash` is a visible placeholder for the
+> domain `ApiKeyId` the #45 entity needs; the producer does not emit `ApiKeyId`
+> yet. Correcting the producer contract is tracked in #62. Until #62 lands, the
+> Usage consumer DTO keeps `ApiKeyHash`.
+
 ---
 
 ### #45 — Define UsageEvent entity with monthly partitioning
@@ -703,6 +710,9 @@
 - `UsageEvent` (`Id`, `EventId`, `TenantId`, `ApiKeyId`, `Timestamp`, `Endpoint`, `Allowed`, `ResponseTimeMs`)
 - PostgreSQL declarative partitioning by `Timestamp` month
 - Unique index on `EventId` for idempotency
+- `ApiKeyId` depends on the producer-contract fix in #62 — until then the
+  consumer carries `ApiKeyHash`. `Endpoint` and `ResponseTimeMs` are
+  caller-supplied (Enforcement cannot know them); define them **nullable**.
 
 **Acceptance criteria:**
 - [ ] Partitions auto-created via background job
@@ -939,6 +949,30 @@
 
 ---
 
+### #62 — Emit domain ApiKeyId in usage.events (producer contract fix)
+**Labels:** `enforcement`, `plans`, `usage`, `messaging`, `tech-debt`
+
+Cross-service follow-up surfaced by #44. The `usage.events` payload currently
+carries `ApiKeyHash`, an internal lookup artifact, instead of the domain
+`ApiKeyId` the Usage entity (#45) needs. `ApiKeyHash` should not travel on the
+bus at all (security-sensitive, not a domain identifier). `ApiKeyId` originates
+in Plans, so the fix cascades:
+
+- **Plans** — `/internal/resolve/{hash}` returns `ApiKeyId` in its resolution DTO
+- **Enforcement** — thread `ApiKeyId` through `PlansResolutionDto` → `KeyResolution`
+  → Redis cache value → `CheckService`; replace `ApiKeyHash` with `ApiKeyId` on
+  the published `UsageEvent`; add `EventId` for idempotency (#46)
+- **Usage** — swap consumer DTO field `ApiKeyHash` → `ApiKeyId` (one-line change)
+
+**Acceptance criteria:**
+- [ ] `usage.events` payload contains `ApiKeyId`, not `ApiKeyHash`
+- [ ] No security-sensitive hash is published to Kafka
+- [ ] Usage consumer DTO and #45 entity agree on `ApiKeyId`
+
+> Blocks the `ApiKeyId` column in #45. Linked from #44.
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -949,4 +983,5 @@
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| **Total**                          |          | **61** |
+| Cross-service follow-ups           | #62      | 1     |
+| **Total**                          |          | **62** |
