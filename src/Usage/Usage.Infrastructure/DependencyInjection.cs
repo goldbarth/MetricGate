@@ -3,10 +3,12 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Usage.Application.Aggregation;
 using Usage.Application.Events;
+using Usage.Application.Hierarchy;
 using Usage.Application.Messaging;
 using Usage.Application.Partitioning;
 using Usage.Infrastructure.Aggregation;
 using Usage.Infrastructure.Events;
+using Usage.Infrastructure.Hierarchy;
 using Usage.Infrastructure.Messaging;
 using Usage.Infrastructure.Persistence;
 
@@ -35,6 +37,11 @@ public static class DependencyInjection
         services.Configure<AggregationOptions>(opts => configuration.GetSection("Aggregation").Bind(opts));
         services.AddScoped<IUsageAggregationService, UsageAggregationService>();
         services.AddHostedService<UsageAggregationWorker>();
+
+        services.Configure<PlansChangesOptions>(opts => configuration.GetSection("PlansChanges").Bind(opts));
+        services.AddScoped<ITenantHierarchyProjection, TenantHierarchyProjection>();
+        services.AddScoped<ITenantHierarchyQuery, TenantHierarchyQuery>();
+        services.AddHostedService<PlansChangesConsumer>();
 
         return services;
     }

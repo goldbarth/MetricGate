@@ -777,9 +777,17 @@
 - React to `TenantCreated`, `TenantHierarchyChanged`, `TenantDeleted` events
 
 **Acceptance criteria:**
-- [ ] Read model stays in sync with Plans within seconds
-- [ ] Consumer survives Plans outage (events accumulate, then drain)
-- [ ] Read model supports efficient subtree queries
+- [x] Read model stays in sync with Plans within seconds
+- [x] Consumer survives Plans outage (events accumulate, then drain)
+- [x] Read model supports efficient subtree queries
+
+> Plans did not publish the tenant events this consumer needs, so the producer
+> side was built too: TenantService/TenantMoveService now emit
+> TenantCreated/HierarchyChanged/Deleted to the plans.changes outbox (each atomic
+> with its DB change; tenant delete switched to a tracked delete for that). The
+> read model is an adjacency list (TenantHierarchyReadModel); subtrees resolve via
+> a recursive CTE over an indexed ParentId. The consumer ignores non-tenant
+> plans.changes events (e.g. ApiKeyRevoked).
 
 ---
 

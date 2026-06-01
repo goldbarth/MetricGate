@@ -3,6 +3,7 @@ using NSubstitute;
 using Plans.Application.Tenants;
 using Plans.Contracts.Tenants;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Tenants;
 using Shouldly;
 
@@ -11,12 +12,13 @@ namespace Tests.Plans.Unit.Tenants;
 public sealed class TenantMoveServiceTests
 {
     private readonly ITenantRepository _repository = Substitute.For<ITenantRepository>();
+    private readonly IOutboxRepository _outbox = Substitute.For<IOutboxRepository>();
     private readonly TenantMoveService _sut;
 
     public TenantMoveServiceTests()
     {
         var hierarchyService = new TenantHierarchyService(_repository);
-        _sut = new TenantMoveService(_repository, hierarchyService, NullLogger<TenantMoveService>.Instance);
+        _sut = new TenantMoveService(_repository, hierarchyService, _outbox, NullLogger<TenantMoveService>.Instance);
     }
 
     // ── Success ───────────────────────────────────────────────────────────────
