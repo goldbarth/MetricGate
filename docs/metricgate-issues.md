@@ -691,9 +691,9 @@
 - Backpressure handling
 
 **Acceptance criteria:**
-- [ ] Consumer reads from `usage.events`
-- [ ] Offsets are committed only after DB write
-- [ ] Consumer survives partition rebalance
+- [x] Consumer reads from `usage.events`
+- [x] Offsets are committed only after DB write
+- [x] Consumer survives partition rebalance
 
 > **Wire-contract note:** The consumer deserializes the shape Enforcement
 > *currently* emits — `TenantId`, `PlanId`, `ApiKeyHash`, `Allowed`,
@@ -715,9 +715,9 @@
   caller-supplied (Enforcement cannot know them); define them **nullable**.
 
 **Acceptance criteria:**
-- [ ] Partitions auto-created via background job
-- [ ] Idempotency check prevents duplicate inserts
-- [ ] Old partitions can be detached for archival
+- [x] Partitions auto-created via background job
+- [x] Idempotency check prevents duplicate inserts
+- [x] Old partitions can be detached for archival
 
 ---
 
