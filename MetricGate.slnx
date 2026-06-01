@@ -14,6 +14,13 @@
     <Project Path="src/Enforcement/Enforcement.Domain/Enforcement.Domain.csproj" />
     <Project Path="src/Enforcement/Enforcement.Infrastructure/Enforcement.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Usage/">
+    <Project Path="src/Usage/Usage.Api/Usage.Api.csproj" />
+    <Project Path="src/Usage/Usage.Application/Usage.Application.csproj" />
+    <Project Path="src/Usage/Usage.Contracts/Usage.Contracts.csproj" />
+    <Project Path="src/Usage/Usage.Domain/Usage.Domain.csproj" />
+    <Project Path="src/Usage/Usage.Infrastructure/Usage.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/Architecture/">
     <Project Path="tests/Architecture/Tests.Architecture/Tests.Architecture.csproj" />
   </Folder>
@@ -24,6 +31,10 @@
   <Folder Name="/tests/Enforcement/">
     <Project Path="tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj" />
     <Project Path="tests/Enforcement/Tests.Enforcement.Unit/Tests.Enforcement.Unit.csproj" />
+  </Folder>
+  <Folder Name="/tests/Usage/">
+    <Project Path="tests/Usage/Tests.Usage.Integration/Tests.Usage.Integration.csproj" />
+    <Project Path="tests/Usage/Tests.Usage.Unit/Tests.Usage.Unit.csproj" />
   </Folder>
   <Folder Name="/benchmarks/Enforcement/">
     <Project Path="benchmarks/Enforcement/Benchmarks.Enforcement/Benchmarks.Enforcement.csproj" />
