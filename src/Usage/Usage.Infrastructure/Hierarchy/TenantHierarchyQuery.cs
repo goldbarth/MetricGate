@@ -26,4 +26,23 @@ internal sealed class TenantHierarchyQuery(UsageDbContext dbContext) : ITenantHi
             .AsNoTracking()
             .ToListAsync(ct);
     }
+
+    public async Task<bool> IsAncestorOrSelfAsync(
+        Guid candidateAncestorId, Guid tenantId, CancellationToken ct = default)
+    {
+        // Walk up the parent links from the tenant; the candidate is authorized if it
+        // appears in that chain (which includes the tenant itself). Bounded by depth.
+        return await dbContext.Database
+            .SqlQuery<Guid>(
+                $"""
+                WITH RECURSIVE ancestors AS (
+                    SELECT "TenantId", "ParentId" FROM "TenantHierarchyReadModel" WHERE "TenantId" = {tenantId}
+                    UNION ALL
+                    SELECT t."TenantId", t."ParentId" FROM "TenantHierarchyReadModel" t
+                    JOIN ancestors a ON t."TenantId" = a."ParentId"
+                )
+                SELECT "TenantId" AS "Value" FROM ancestors WHERE "TenantId" = {candidateAncestorId}
+                """)
+            .AnyAsync(ct);
+    }
 }

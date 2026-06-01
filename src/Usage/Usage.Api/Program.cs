@@ -1,4 +1,8 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Usage.Api.Auth;
+using Usage.Api.Endpoints;
 using Usage.Api.Exceptions;
 using Usage.Application;
 using Usage.Infrastructure;
@@ -16,6 +20,10 @@ builder.Services
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
     });
 
+builder.Services.AddAuthorization();
+builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
+builder.Services.AddScoped<IAuthorizationHandler, TenantSubtreeAuthorizationHandler>();
+
 builder.Services
     .AddApplication(builder.Configuration)
     .AddInfrastructure(builder.Configuration);
@@ -30,6 +38,8 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapReportEndpoints();
 
 app.Run();
 

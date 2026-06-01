@@ -800,10 +800,16 @@
 - Customer sees only own data
 
 **Acceptance criteria:**
-- [ ] Reseller can read sub-tenant report
-- [ ] Customer cannot read another customer's report (403)
-- [ ] Root admin can read any report
-- [ ] Pagination supported for large date ranges
+- [x] Reseller can read sub-tenant report
+- [x] Customer cannot read another customer's report (403)
+- [x] Root admin can read any report
+- [x] Pagination supported for large date ranges
+
+> The report is a **subtree rollup**: usage is summed across the requested tenant
+> and all its descendants (per period). Authorization mirrors Plans — a resource
+> based `TenantSubtreeRequirement`/handler over the Usage hierarchy read model
+> (root-admin bypass; otherwise caller must be the tenant or an ancestor). Paging
+> is **keyset** on `Period` (cursor = last period seen), suited to large ranges.
 
 ---
 

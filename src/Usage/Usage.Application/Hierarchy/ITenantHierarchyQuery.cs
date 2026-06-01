@@ -14,4 +14,12 @@ public interface ITenantHierarchyQuery
     /// </summary>
     Task<IReadOnlyList<TenantHierarchyReadModel>> GetSubtreeAsync(
         Guid rootTenantId, CancellationToken ct = default);
+
+    /// <summary>
+    /// True when <paramref name="candidateAncestorId"/> is <paramref name="tenantId"/>
+    /// itself or one of its ancestors — i.e. the candidate is allowed to read the
+    /// tenant's subtree. Used for report authorization.
+    /// </summary>
+    Task<bool> IsAncestorOrSelfAsync(
+        Guid candidateAncestorId, Guid tenantId, CancellationToken ct = default);
 }
