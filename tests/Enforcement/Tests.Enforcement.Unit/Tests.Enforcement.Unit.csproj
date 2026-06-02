@@ -33,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Domain\Enforcement.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Application\Enforcement.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Infrastructure\Enforcement.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Api\Enforcement.Api.csproj" />
   </ItemGroup>
 

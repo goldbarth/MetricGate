@@ -906,8 +906,19 @@ listener (`redpanda:29092`) so in-cluster Kafka clients resolve correctly.
 - Hierarchy cycle attempt → rejected with clear error
 
 **Acceptance criteria:**
-- [ ] Each failure mode has explicit test
-- [ ] System behavior under failure is documented
+- [x] Each failure mode has explicit test
+- [x] System behavior under failure is documented
+
+**Resolution:** three modes were already implemented + tested (Plans-down stale cache →
+`KeyResolutionCacheTests`; Kafka-down buffer/drain → `KafkaOutageToleranceTests`; hierarchy
+cycle → `TenantHierarchyServiceTests`). The fourth — **Redis down → direct Plans calls** — was
+*not* implemented: `RedisKeyResolutionService` had no try/catch around the cache access, so a
+Redis outage propagated and failed `/check`. Implemented the degradation (catch `RedisException`
+→ direct Plans call, uncached; best-effort cache writes; both-down → deny) and unit-tested it
+(`RedisKeyResolutionServiceTests`). All four behaviors documented in `docs/failure-modes.md`.
+
+> The Redis-down gap was a real reliability bug surfaced by writing the failure test, not just a
+> missing test — fixed here alongside #67's startup-resilience fix.
 
 ---
 

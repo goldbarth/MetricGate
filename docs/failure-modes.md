@@ -1,0 +1,67 @@
+# Failure Modes
+
+How MetricGate behaves when a dependency fails, and where each behavior is tested (#55).
+The guiding principle: a single dependency outage degrades the affected path, it does not
+take the service down.
+
+| Failure | Service | Behavior | Severity |
+|---|---|---|---|
+| Plans unreachable | Enforcement | Serve stale cached resolution, extend its TTL | Degraded |
+| Redis unreachable | Enforcement | Bypass cache, resolve directly from Plans | Degraded |
+| Kafka unreachable | Enforcement | Buffer usage events in the outbox, drain on recovery | Degraded |
+| Hierarchy cycle attempt | Plans | Reject the operation with `tenant.cycle` | Rejected (by design) |
+
+## Plans unreachable → Enforcement serves stale cache
+
+On a cache-miss or stale-entry refresh, `RedisKeyResolutionService` calls Plans over HTTP.
+When Plans is unreachable:
+
+- **Stale entry present:** the stale resolution is returned and its TTL is extended
+  (`StaleTtlExtension`, 5 min), so Enforcement keeps answering until Plans recovers.
+- **No entry (cold miss):** the resolver returns `null`, which `CheckService` surfaces as a
+  deny (`unknown_key`) — there is no data to authorize against.
+
+The HTTP client also has resilience (timeout, 1 retry, circuit breaker) configured in
+`Enforcement.Infrastructure.DependencyInjection`. The `/health` `plans` check reports Degraded.
+
+Tested: `Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs`
+(`...StaleCache_PlansUnavailable_ReturnsStaleResult`, `...PlansUnavailable_CacheEmpty_ReturnsNull`).
+
+## Redis unreachable → Enforcement resolves directly from Plans
+
+`RedisKeyResolutionService` wraps the cache read; a `RedisException` is caught and the resolver
+degrades to a direct Plans call (uncached). Cache writes are best-effort — a Redis write failure
+never drops a valid Plans resolution. If Redis **and** Plans are both down, the resolver returns
+`null` (deny) rather than throwing. The Redis multiplexer is built with
+`AbortOnConnectFail=false` (#67) so the service boots and keeps retrying even if Redis is down at
+startup. The `/health` `redis` check reports Degraded.
+
+Tested: `Tests.Enforcement.Unit/Check/RedisKeyResolutionServiceTests.cs`
+(`RedisDown_DegradesToDirectPlansCall`, `RedisDown_AndPlansDown_ReturnsNull`).
+
+## Kafka unreachable → usage events buffer in the outbox, drain on recovery
+
+`OutboxUsageEventPublisher` publishes usage events to Kafka inline. On a publish failure the
+event is written to the Enforcement outbox table instead (bounded by `MaxBufferSize`; once full,
+new events are dropped with a warning rather than growing unbounded). `UsageEventOutboxWorker`
+drains buffered events to Kafka once it recovers, preserving per-tenant order via the partition
+key. Redelivery is idempotent (producer-stamped `EventId`, #46).
+
+Tested: `Tests.Enforcement.Integration/Messaging/KafkaOutageToleranceTests.cs`
+(`...KafkaDown_BuffersEventInOutbox`, `...KafkaDown_BufferFull_DropsEvent`,
+`OutboxPublisher_OnKafkaRecovery_DrainsEventsToKafkaInOrder`).
+
+## Hierarchy cycle attempt → rejected with a clear error
+
+`TenantHierarchyService` validates every create/move against the ancestor chain (recursive CTE,
+`GetAncestorChainAsync`). A tenant cannot be its own parent, and a move that would place a tenant
+inside its own subtree is rejected with `DomainException("tenant.cycle")` before any write. Depth
+and parent-type rules are enforced the same way.
+
+Tested: `Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs`
+(`DirectCycle_SelfAsParent_Throws`, `IndirectCycle_TenantInAncestorChain_Throws`).
+
+## Related
+
+- Health checks per service expose these degraded states at `/health` (#54).
+- See [observability.md](observability.md) for tracing across the same failure paths.
