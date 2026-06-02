@@ -115,13 +115,13 @@ The non-trivial case is hierarchy cascade: a single `TenantHierarchyChanged` eve
 | ORM | EF Core 10, Npgsql |
 | Background jobs | .NET Worker Host (`BackgroundService`) |
 | Message broker | Redpanda (Kafka API) |
-| Cache / counters / sessions | Redis 7 |
+| Cache / counters / sessions | Redis 8 |
 | Auth provider | Keycloak (OIDC) |
-| Mediator | In-house minimal abstraction (~30 LOC, no library) |
-| Logging | Serilog (planned) |
+| Request dispatch | No mediator — application services injected directly ([ADR-005](docs/adrs/005-mediator-abstraction.md)) |
+| Logging | `Microsoft.Extensions.Logging` (structured) |
 | Tracing | OpenTelemetry → Jaeger |
 | Testing | xUnit, Shouldly, NSubstitute, Testcontainers, BenchmarkDotNet |
-| API docs | OpenAPI 3.1 (`/scalar`) |
+| API docs | `Microsoft.AspNetCore.OpenApi` + Scalar UI (`/scalar`) |
 | Containers | Docker, Docker Compose |
 
 ---
@@ -161,17 +161,19 @@ All ADRs are in [`docs/adrs/`](docs/adrs/).
 **Prerequisites:** [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) and [Docker](https://docs.docker.com/get-docker/)
 
 ```bash
-docker compose up -d
-dotnet run --project src/Plans
-dotnet run --project src/Enforcement
-dotnet run --project src/Usage
+cp .env.example .env          # required before the first up
+docker compose up -d          # builds and starts the full stack (infra + all 3 services)
 ```
+
+`docker compose up -d` builds each service image from its Dockerfile and starts the whole
+stack. Host ports are the `.env` defaults below. To run a single service from source against
+the Compose infrastructure instead, e.g. `dotnet run --project src/Plans/Plans.Api`.
 
 | Surface | URL |
 |---|---|
-| Plans API docs | http://localhost:5001/scalar |
-| Enforcement API docs | http://localhost:5002/scalar |
-| Usage API docs | http://localhost:5003/scalar |
+| Plans API docs (Scalar) | http://localhost:5000/scalar |
+| Enforcement API docs (Scalar) | http://localhost:5001/scalar |
+| Usage API docs (Scalar) | http://localhost:5002/scalar |
 | Keycloak admin | http://localhost:8080 |
 | Jaeger UI | http://localhost:16686 |
 
@@ -183,10 +185,10 @@ A seeded demo realm provides one root admin, one reseller, and two customer tena
 
 | Project | Scope | Approach |
 |---|---|---|
-| `Tests.Unit` | Counter logic, token bucket, hierarchy resolution, authorization handlers | Pure unit tests, no I/O |
-| `Tests.Integration` | Full enforcement path with cache hit/miss, plan change propagation, hierarchy cascade invalidation | Testcontainers (PostgreSQL, Redis, Redpanda) |
+| `Tests.{Plans,Enforcement,Usage}.Unit` | Counter logic, token bucket, hierarchy resolution, authorization handlers | Pure unit tests, no I/O |
+| `Tests.{Plans,Enforcement,Usage}.Integration` | Full enforcement path with cache hit/miss, plan change propagation, hierarchy cascade invalidation | Testcontainers (PostgreSQL, Redis, Redpanda) |
 | `Tests.Architecture` | Service boundary rules, no cross-service code dependencies, Clean Architecture layer rules | NetArchTest |
-| `Tests.Benchmarks` | Hot-path latency (cache hit / cache miss) and sustained throughput (1/10/50 concurrent) | BenchmarkDotNet — see [docs/benchmarks.md](docs/benchmarks.md) |
+| `Benchmarks.Enforcement` | Hot-path latency (cache hit / cache miss) and sustained throughput (1/10/50 concurrent) | BenchmarkDotNet — see [docs/benchmarks.md](docs/benchmarks.md) |
 
 ```bash
 dotnet test MetricGate.slnx -c Release
@@ -198,23 +200,25 @@ dotnet test MetricGate.slnx -c Release
 
 MetricGate uses a two-stage pipeline split across GitHub Actions and Azure DevOps.
 
-**GitHub Actions** runs on every push and pull request to `main`:
-- Build (dotnet build, Release)
-- Unit & architecture tests
-- Integration tests (Testcontainers)
+**GitHub Actions** runs on every push and pull request to `main`, as two parallel jobs that
+each build the solution once (no separate build job); a `concurrency` group cancels superseded
+in-flight runs:
+- Unit & architecture tests — Plans, Enforcement, Usage unit suites + architecture rules
+- Integration tests (Testcontainers) — Plans, Enforcement, Usage integration suites
 
-**Azure DevOps** is triggered manually via `workflow_dispatch` after all GitHub Actions jobs pass — never on automatic pushes:
-- Docker build for each service (multi-stage, SDK → ASP.NET runtime)
+**Azure DevOps** is triggered manually via `workflow_dispatch` after the GitHub Actions jobs pass — never on automatic pushes:
+- Docker build (Buildx, multi-stage SDK → ASP.NET runtime) for Plans and Enforcement, with a registry-backed layer cache
 - Push to GitHub Container Registry (`ghcr.io/goldbarth/metricgate`)
 - Deploy to Azure Container Apps (`rg-goldbarth-dev`) — requires manual approval gate
 
 ```
 Push to main
-    └─► GitHub Actions: build → unit tests → integration tests
+    └─► GitHub Actions: unit & architecture tests  ┐ (parallel, each builds once)
+                        integration tests          ┘
 
 Manual dispatch (when ready to deploy)
     └─► GitHub Actions: trigger Azure DevOps
-            └─► Azure DevOps: docker build → ghcr.io push → approval gate → container apps deploy
+            └─► Azure DevOps: buildx (cache) → ghcr.io push → approval gate → container apps deploy
 ```
 
 Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `latest` for convenience. Container Apps scale to zero replicas when idle (`min-replicas: 0`).
@@ -227,13 +231,13 @@ The scope and issue docs no longer carry calendar time estimates. AI-assisted de
 
 | | Estimate | Basis |
 |---|---|---|
-| Without AI assistance | ~250–400 h | 62 issues at conventional solo pace, production-grade ambition |
-| With AI assistance (measured) | ~30 h focused | commit-timestamp deltas across 9 working sessions |
-| Speedup | ~8–13× | raw build time only |
+| Without AI — mid-level dev (~2 yr), unaided | ~350–550 h | ~60 issues at a mid-level solo pace, **plus** learning overhead on the distributed-systems patterns (outbox, idempotency, invalidation cascades, recursive-CTE hierarchy, trace propagation) a dev ~2 years in researches rather than knows cold |
+| With AI assistance (measured) | ~38 h focused | commit-timestamp deltas across 10 working sessions |
+| Speedup | ~9–14× | raw build time **and** knowledge access — see note |
 
-**How the measured number is derived:** ~30 focused hours is the sum of first-to-last commit spans per working day (breaks included) — a *proxy* for active time, not tracked hours. Calendar span was ~4 weeks (2026-05-05 → 06-01), part-time: development was interleaved with job applications, company research, and coursework, so wall-clock weeks say nothing about effort.
+**How the measured number is derived:** ~38 focused hours is the sum of first-to-last commit spans per working day (breaks included) — a *proxy* for active time, not tracked hours. Calendar span was ~4 weeks (2026-05-05 → 06-02), part-time: development was interleaved with job applications, company research, and coursework, so wall-clock weeks say nothing about effort.
 
-**The trade-off.** The speedup is *raw build time, not learning time*. Generating low-level implementations quickly means less hands-on repetition of the wiring-level technical depth — the muscle you build by typing it yourself. The compensating effort shifts upward: more time goes into understanding and validating design patterns and high-level architecture — reading generated code critically, writing the ADRs, and owning the system-design decisions rather than the keystroke-level ones. AI compresses the *typing*, not the *thinking*; the engineering value moved from low-level implementation toward architecture and review.
+**The trade-off.** The speedup is *raw build time, not learning time*. Generating low-level implementations quickly means less hands-on repetition of the wiring-level technical depth — the muscle you build by typing it yourself. The compensating effort shifts upward: more time goes into understanding and validating design patterns and high-level architecture — reading generated code critically, writing the ADRs, and owning the system-design decisions rather than the keystroke-level ones. Part of the gain is also knowledge access: the assistant surfaced idiomatic patterns at the point of need, so the honest reading is that some of the speedup is compressed *learning* time, not just compressed keystrokes. AI compresses the *typing*, not the *thinking*; the engineering value moved from low-level implementation toward architecture and review.
 
 Full evaluation, per-session measurement, and trade-off rationale: [Engineering Note — AI-Assisted Development](docs/ai-assisted-development.md).
 
