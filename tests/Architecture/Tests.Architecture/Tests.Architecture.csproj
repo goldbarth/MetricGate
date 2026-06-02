@@ -13,6 +13,8 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.5.1" />
+    <PackageReference Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageReference Include="Shouldly" Version="4.3.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
       <PrivateAssets>all</PrivateAssets>
@@ -30,6 +32,18 @@
     <ProjectReference Include="..\..\..\src\Plans\Plans.Domain\Plans.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Plans\Plans.Infrastructure\Plans.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Plans\Plans.Contracts\Plans.Contracts.csproj" />
+
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Api\Enforcement.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Application\Enforcement.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Domain\Enforcement.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Infrastructure\Enforcement.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Enforcement\Enforcement.Contracts\Enforcement.Contracts.csproj" />
+
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Api\Usage.Api.csproj" />
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Application\Usage.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Domain\Usage.Domain.csproj" />
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Infrastructure\Usage.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Contracts\Usage.Contracts.csproj" />
   </ItemGroup>
 
 </Project>
