@@ -1068,14 +1068,30 @@ plan/hierarchy change and the resulting Enforcement cache invalidation, the
   Plans trace
 
 **Acceptance criteria:**
-- [ ] Invalidation messages carry `traceparent`
-- [ ] Enforcement invalidation handling appears as a linked span in Jaeger, parented
+- [x] Invalidation messages carry `traceparent`
+- [x] Enforcement invalidation handling appears as a linked span in Jaeger, parented
   to the originating Plans operation
-- [ ] No PII or security-sensitive data added to the message envelope
+- [x] No PII or security-sensitive data added to the message envelope
 
-> Deferred from #53 — out of scope for the single request-path trace. **Blocked on #64**:
-> the Redis invalidation publisher (Kafka→Redis bridge) does not exist yet, so there is
-> no publish site to stamp `traceparent` onto.
+**Resolution:** unblocked by #64. Carried the W3C trace context across the Redis hop, symmetric
+to the #53 Kafka propagation (stamp on publish, restore on receive):
+- `InvalidationMessage` gained optional, nullable `TraceParent` + `TraceState` fields — messages
+  published before #63 (and any without an active trace) deserialize unchanged.
+- `PlansChangesInvalidationBridge` stamps its consume span's context (already parented on the
+  Kafka-header `traceparent`) onto the message before republishing to Redis.
+- `MessagingDiagnostics.StartInvalidationActivity` restores both fields via
+  `ActivityContext.Parse` and `InvalidationSubscriber` opens that span around the handler, so the
+  eviction nests under a span parented on the originating Plans trace. Reused the existing
+  `MetricGate.Enforcement.Messaging` ActivitySource (already exported) — no new source.
+
+Only W3C trace/span ids + flags + opaque vendor key/values travel — no payload, no PII. Verified
+end-to-end against real Redpanda + Redis (`PlansChangesBridgeTests`): a `plans.changes` message
+with a known `traceparent` header yields a subscriber-side `metricgate:invalidations process` span
+that carries the same trace-id and is parented (not a new root). `InvalidationMessageTests` covers
+the round-trip and back-compat with trace-less messages.
+
+> Deferred from #53 — out of scope for the single request-path trace. Was blocked on #64 (the
+> Redis invalidation publisher / Kafka→Redis bridge), which is now in place to stamp `traceparent`.
 
 ---
 

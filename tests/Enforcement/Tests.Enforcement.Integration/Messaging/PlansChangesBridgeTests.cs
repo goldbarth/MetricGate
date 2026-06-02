@@ -1,9 +1,11 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Text;
 using System.Text.Json;
 using Confluent.Kafka;
 using Enforcement.Application.Invalidation;
 using Enforcement.Infrastructure.Invalidation;
+using Enforcement.Infrastructure.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Shouldly;
@@ -200,13 +202,64 @@ public sealed class PlansChangesBridgeTests : IAsyncLifetime
         (await db.KeyExistsAsync(tagKey)).ShouldBeFalse();
     }
 
+    // ── Trace context propagation: Kafka header → Redis → invalidation span (#63) ──
+
+    [Fact]
+    public async Task TraceContext_PropagatesFromKafkaHeaderToInvalidationSpan()
+    {
+        // A unique trace-id so the captured invalidation span can be matched unambiguously even
+        // though the shared bridge/subscriber also process other tests' messages.
+        var traceId = ActivityTraceId.CreateRandom().ToHexString();
+        var traceParent = $"00-{traceId}-{ActivitySpanId.CreateRandom().ToHexString()}-01";
+
+        var captured = new ConcurrentBag<Activity>();
+        using var listener = new ActivityListener
+        {
+            ShouldListenTo = source => source.Name == MessagingDiagnostics.ActivitySourceName,
+            Sample = (ref ActivityCreationOptions<ActivityContext> _) => ActivitySamplingResult.AllDataAndRecorded,
+            ActivityStarted = captured.Add,
+        };
+        ActivitySource.AddActivityListener(listener);
+
+        var planId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
+        await ProduceAsync("PlanUpdatedEvent", new
+        {
+            PlanId = planId,
+            OwnerTenantId = tenantId,
+            MonthlyQuota = 1000L,
+            RateLimitCapacity = 10,
+            RefillRatePerSecond = 1.5,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        }, tenantId.ToString(), traceParent);
+
+        // The subscriber-side eviction span carries the trace-id injected on the Kafka header,
+        // proving it survived Kafka → bridge consume span → Redis message → subscriber restore.
+        var span = await WaitForActivityAsync(captured,
+            a => a.OperationName == "metricgate:invalidations process"
+                 && a.TraceId.ToHexString() == traceId);
+
+        span.ShouldNotBeNull();
+        span.TraceId.ToHexString().ShouldBe(traceId);
+        // Parented on (linked to) the originating trace, not a new root span.
+        span.ParentSpanId.ToHexString().ShouldNotBe("0000000000000000");
+    }
+
     // ── Helpers ──
 
-    private async Task ProduceAsync(string eventType, object payload, string partitionKey)
+    private async Task ProduceAsync(string eventType, object payload, string partitionKey, string? traceParent = null)
     {
         // Mirror the exact envelope Plans' OutboxPublisher emits: lowercase eventType/payload.
         var envelope = JsonSerializer.Serialize(new { eventType, payload });
-        await _producer.ProduceAsync(Topic, new Message<string?, string> { Key = partitionKey, Value = envelope });
+        var message = new Message<string?, string> { Key = partitionKey, Value = envelope };
+
+        if (traceParent is not null)
+        {
+            // Mirror the W3C traceparent header Plans' KafkaProducer stamps on each message (#53).
+            message.Headers = new Headers { { "traceparent", Encoding.UTF8.GetBytes(traceParent) } };
+        }
+
+        await _producer.ProduceAsync(Topic, message);
     }
 
     private async Task<InvalidationMessage?> WaitForPublishedAsync(Func<InvalidationMessage, bool> predicate)
@@ -239,5 +292,23 @@ public sealed class PlansChangesBridgeTests : IAsyncLifetime
         }
 
         return false;
+    }
+
+    private static async Task<Activity?> WaitForActivityAsync(
+        ConcurrentBag<Activity> captured, Func<Activity, bool> predicate)
+    {
+        var sw = Stopwatch.StartNew();
+        while (sw.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            foreach (var activity in captured)
+            {
+                if (predicate(activity))
+                    return activity;
+            }
+
+            await Task.Delay(200);
+        }
+
+        return null;
     }
 }

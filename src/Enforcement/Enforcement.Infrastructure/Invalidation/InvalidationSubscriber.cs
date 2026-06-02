@@ -1,5 +1,6 @@
 using System.Text.Json;
 using Enforcement.Application.Invalidation;
+using Enforcement.Infrastructure.Messaging;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
@@ -51,6 +52,11 @@ public sealed class InvalidationSubscriber(
 
         if (message is null)
             return;
+
+        // Restore the originating Plans trace (#63) so the handler's eviction nests under a span
+        // parented on that trace, linking the two ends in Jaeger.
+        using var activity = MessagingDiagnostics.StartInvalidationActivity(
+            message.EventType, message.TraceParent, message.TraceState);
 
         if (!_handlers.TryGetValue(message.EventType, out var handler))
         {
