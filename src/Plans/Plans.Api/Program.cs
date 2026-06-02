@@ -10,6 +10,7 @@ using Plans.Api.Health;
 using Plans.Api.Observability;
 using Plans.Application;
 using Plans.Infrastructure;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +59,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -69,6 +72,10 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthCheckResponseWriter.WriteAsync,
 }).AllowAnonymous();
+
+// OpenAPI document at /openapi/v1.json; Scalar interactive API reference at /scalar.
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();

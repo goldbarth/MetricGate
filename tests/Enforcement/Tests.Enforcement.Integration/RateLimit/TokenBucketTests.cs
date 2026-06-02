@@ -68,15 +68,18 @@ public sealed class TokenBucketTests : IAsyncLifetime
     {
         var tenantId = Guid.NewGuid();
         const int capacity = 1;
-        const double refillRatePerSecond = 100.0;
 
-        await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond);
-        var deniedImmediately = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond);
+        // Drain with rate=0 so the denial is deterministic and not affected by
+        // the Redis round-trip latency (a non-zero rate can refill a token
+        // between the two calls and make the second one pass).
+        await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
+        var deniedImmediately = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
         deniedImmediately.ShouldBeFalse();
 
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
-        var allowedAfterRefill = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond);
+        // A fast rate guarantees ≥1 token is refilled after the 50ms wait.
+        var allowedAfterRefill = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 100.0);
         allowedAfterRefill.ShouldBeTrue();
     }
 

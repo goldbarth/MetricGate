@@ -6,6 +6,7 @@ using Enforcement.Application;
 using Enforcement.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
 
 app.UseExceptionHandler();
@@ -52,6 +55,10 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthCheckResponseWriter.WriteAsync,
 }).AllowAnonymous();
+
+// OpenAPI document at /openapi/v1.json; Scalar interactive API reference at /scalar.
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.MapCheckEndpoints();
 
