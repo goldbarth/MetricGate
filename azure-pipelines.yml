@@ -1,6 +1,10 @@
 trigger: none  # Triggered by GitHub Actions via the REST API
 pr: none
 
+# Build & push only. Deployment lives in azure-pipelines-deploy.yml as a
+# separate, manually-triggered pipeline so a missing/failed deploy target
+# never turns this build's status badge red.
+
 pool:
   vmImage: ubuntu-latest
 
@@ -8,15 +12,11 @@ variables:
   - group: metricgate-secrets
   - name: REGISTRY
     value: ghcr.io/goldbarth/metricgate
-  - name: RESOURCE_GROUP
-    value: rg-goldbarth-dev
-  - name: ACA_ENV
-    value: metricgate-env
 
 stages:
 
   # ─────────────────────────────────────────────
-  # STAGE 1: Docker Build & Push to ghcr.io
+  # Docker Build & Push to ghcr.io
   # ─────────────────────────────────────────────
   - stage: Build
     displayName: Build & Push Images
@@ -98,85 +98,3 @@ stages:
                 --push \
                 .
             displayName: Build & push Usage image (registry layer cache)
-
-  # ─────────────────────────────────────────────
-  # STAGE 2: Deploy to Azure Container Apps
-  # ─────────────────────────────────────────────
-  - stage: Deploy
-    displayName: Deploy to Azure Container Apps
-    dependsOn: Build
-    jobs:
-      - deployment: DeployPlans
-        displayName: Deploy Plans API
-        environment: staging
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: AzureCLI@2
-                  displayName: Deploy Plans to Container Apps
-                  inputs:
-                    azureSubscription: azure-metricgate
-                    scriptType: bash
-                    scriptLocation: inlineScript
-                    inlineScript: |
-                      az containerapp registry set \
-                        --name metricgate-plans \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --server ghcr.io \
-                        --username goldbarth \
-                        --password $(GHCR_TOKEN)
-                      az containerapp update \
-                        --name metricgate-plans \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --image $(REGISTRY)/plans-api:$(Build.BuildId)
-
-      - deployment: DeployEnforcement
-        displayName: Deploy Enforcement API
-        environment: staging
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: AzureCLI@2
-                  displayName: Deploy Enforcement to Container Apps
-                  inputs:
-                    azureSubscription: azure-metricgate
-                    scriptType: bash
-                    scriptLocation: inlineScript
-                    inlineScript: |
-                      az containerapp registry set \
-                        --name metricgate-enforcement \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --server ghcr.io \
-                        --username goldbarth \
-                        --password $(GHCR_TOKEN)
-                      az containerapp update \
-                        --name metricgate-enforcement \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --image $(REGISTRY)/enforcement-api:$(Build.BuildId)
-
-      - deployment: DeployUsage
-        displayName: Deploy Usage API
-        environment: staging
-        strategy:
-          runOnce:
-            deploy:
-              steps:
-                - task: AzureCLI@2
-                  displayName: Deploy Usage to Container Apps
-                  inputs:
-                    azureSubscription: azure-metricgate
-                    scriptType: bash
-                    scriptLocation: inlineScript
-                    inlineScript: |
-                      az containerapp registry set \
-                        --name metricgate-usage \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --server ghcr.io \
-                        --username goldbarth \
-                        --password $(GHCR_TOKEN)
-                      az containerapp update \
-                        --name metricgate-usage \
-                        --resource-group $(RESOURCE_GROUP) \
-                        --image $(REGISTRY)/usage-api:$(Build.BuildId)

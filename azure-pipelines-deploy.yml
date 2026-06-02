@@ -1,0 +1,110 @@
+trigger: none  # Manual deploy only — run from ADO when a deploy target exists
+pr: none
+
+# Deploys the images built by azure-pipelines.yml to Azure Container Apps.
+# Kept separate from the build pipeline so the build status badge stays green
+# even when no deploy target is provisioned (e.g. no Redis/infra available).
+#
+# Images are pulled by tag from ghcr.io. Defaults to :latest; override the
+# imageTag parameter at queue time to pin a specific build.
+
+parameters:
+  - name: imageTag
+    displayName: Image tag to deploy
+    type: string
+    default: latest
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  - group: metricgate-secrets
+  - name: REGISTRY
+    value: ghcr.io/goldbarth/metricgate
+  - name: RESOURCE_GROUP
+    value: rg-goldbarth-dev
+  - name: ACA_ENV
+    value: metricgate-env
+
+stages:
+
+  # ─────────────────────────────────────────────
+  # Deploy to Azure Container Apps
+  # ─────────────────────────────────────────────
+  - stage: Deploy
+    displayName: Deploy to Azure Container Apps
+    jobs:
+      - deployment: DeployPlans
+        displayName: Deploy Plans API
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Plans to Container Apps
+                  inputs:
+                    azureSubscription: azure-metricgate
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az containerapp registry set \
+                        --name metricgate-plans \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --server ghcr.io \
+                        --username goldbarth \
+                        --password $(GHCR_TOKEN)
+                      az containerapp update \
+                        --name metricgate-plans \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --image $(REGISTRY)/plans-api:${{ parameters.imageTag }}
+
+      - deployment: DeployEnforcement
+        displayName: Deploy Enforcement API
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Enforcement to Container Apps
+                  inputs:
+                    azureSubscription: azure-metricgate
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az containerapp registry set \
+                        --name metricgate-enforcement \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --server ghcr.io \
+                        --username goldbarth \
+                        --password $(GHCR_TOKEN)
+                      az containerapp update \
+                        --name metricgate-enforcement \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --image $(REGISTRY)/enforcement-api:${{ parameters.imageTag }}
+
+      - deployment: DeployUsage
+        displayName: Deploy Usage API
+        environment: staging
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureCLI@2
+                  displayName: Deploy Usage to Container Apps
+                  inputs:
+                    azureSubscription: azure-metricgate
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az containerapp registry set \
+                        --name metricgate-usage \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --server ghcr.io \
+                        --username goldbarth \
+                        --password $(GHCR_TOKEN)
+                      az containerapp update \
+                        --name metricgate-usage \
+                        --resource-group $(RESOURCE_GROUP) \
+                        --image $(REGISTRY)/usage-api:${{ parameters.imageTag }}
