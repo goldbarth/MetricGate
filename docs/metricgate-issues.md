@@ -855,8 +855,9 @@
 **Labels:** `observability`
 
 - Trace context propagated across HTTP (Enforcement → Plans)
-- Trace context propagated across Kafka (Plans → Enforcement, Enforcement → Usage)
+- Trace context propagated across Kafka (Plans → Usage, Enforcement → Usage)
 - Single trace visible in Jaeger from API consumer call to Usage persistence
+- Note: Plans → Enforcement invalidation is Redis pub/sub, not Kafka. Out of scope for the request-path trace; tracking traceparent-over-Redis as a separate follow-up.
 
 **Acceptance criteria:**
 - [ ] Single trace spans all three services for one request
@@ -1004,6 +1005,71 @@ in Plans, so the fix cascades:
 
 ---
 
+### #63 — Propagate trace context across Redis pub/sub invalidations (Plans → Enforcement)
+**Labels:** `observability`, `caching`, `plans`, `enforcement`, `tech-debt`
+
+Cross-service follow-up surfaced by #53. The Plans → Enforcement invalidation path
+is Redis pub/sub (`metricgate:invalidations`), not Kafka, so it is excluded from the
+#53 request-path trace. To get end-to-end causal linking in Jaeger between a Plans
+plan/hierarchy change and the resulting Enforcement cache invalidation, the
+`traceparent` (W3C Trace Context) must travel on the invalidation message.
+
+- **InvalidationMessage** — add a `TraceParent` field (and optionally `TraceState`)
+- **Enforcement** (publisher, the Kafka→Redis bridge built in #64) — stamp the current
+  `Activity` context (carried on the Kafka `plans.changes` header) onto the Redis
+  message when republishing
+- **Enforcement** (`InvalidationSubscriber.OnMessage`) — restore `Activity` context
+  from the message before invoking handlers, so handler spans link to the originating
+  Plans trace
+
+**Acceptance criteria:**
+- [ ] Invalidation messages carry `traceparent`
+- [ ] Enforcement invalidation handling appears as a linked span in Jaeger, parented
+  to the originating Plans operation
+- [ ] No PII or security-sensitive data added to the message envelope
+
+> Deferred from #53 — out of scope for the single request-path trace. **Blocked on #64**:
+> the Redis invalidation publisher (Kafka→Redis bridge) does not exist yet, so there is
+> no publish site to stamp `traceparent` onto.
+
+---
+
+### #64 — Bridge `plans.changes` (Kafka) → Redis invalidation channel in Enforcement
+**Labels:** `enforcement`, `caching`, `messaging`, `reliability`, `tech-debt`
+
+Cross-service follow-up surfaced by #53. Closes a planning gap between #22 and #31:
+Plans publishes plan/key/hierarchy changes to the **Kafka** `plans.changes` topic
+(outbox, #20–#22), but Enforcement's cache invalidation only listens on the **Redis**
+pub/sub channel `metricgate:invalidations` (#31). Nothing connects the two — no code
+publishes to that Redis channel, and Plans has zero Redis references. Production cache
+invalidation Plans → Enforcement therefore does not work; entries only expire via the
+TTL backstop.
+
+Plans must not know about Enforcement's cache (keep the Kafka outbox as Plans' clean
+boundary). The bridge belongs in Enforcement:
+
+- **Enforcement** — `plans.changes` Kafka consumer (own consumer group), mapping each
+  Kafka event type to the existing `InvalidationMessage` `EventType` contract
+  (`PlanUpdated`, `ApiKeyRevoked`, `TenantHierarchyChanged`)
+- **Enforcement** — republish the mapped message to Redis `metricgate:invalidations`
+  for sub-ms fan-out to all Enforcement instances; the existing `InvalidationSubscriber`
+  (#31) handles eviction unchanged
+- **Idempotency / ordering** — tolerate redelivery and respect per-tenant ordering
+  (Kafka partition key is already `tenantId`)
+
+**Acceptance criteria:**
+- [ ] A real Plans plan/key/hierarchy change evicts the matching Enforcement cache
+  entries end-to-end (Kafka → Redis → handler), not just via TTL
+- [ ] Kafka consumer uses a dedicated consumer group and survives redelivery
+- [ ] #42's "Plan change propagation via Pub/Sub" is re-tested against the real bridge,
+  not an in-test hand-rolled Redis publish
+
+> Surfaced while scoping #53. #42's matching acceptance box was checked against a test
+> that published to Redis directly, so the missing production publisher went unnoticed.
+> Unblocks #63 (traceparent then has a publish site to stamp).
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -1014,5 +1080,5 @@ in Plans, so the fix cascades:
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| Cross-service follow-ups           | #62      | 1     |
-| **Total**                          |          | **62** |
+| Cross-service follow-ups           | #62–#64  | 3     |
+| **Total**                          |          | **64** |
