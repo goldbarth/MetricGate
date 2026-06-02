@@ -46,7 +46,7 @@ public sealed class UsageEventOutboxPublisher(
         {
             try
             {
-                await producer.PublishAsync(topic, entry.PartitionKey, entry.Payload, ct);
+                await producer.PublishAsync(topic, entry.PartitionKey, entry.Payload, entry.TraceParent, ct);
                 return true;
             }
             catch (Exception ex) when (ex is not OperationCanceledException)

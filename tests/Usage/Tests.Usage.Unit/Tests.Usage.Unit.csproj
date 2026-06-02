@@ -33,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\..\src\Usage\Usage.Domain\Usage.Domain.csproj" />
     <ProjectReference Include="..\..\..\src\Usage\Usage.Application\Usage.Application.csproj" />
+    <ProjectReference Include="..\..\..\src\Usage\Usage.Infrastructure\Usage.Infrastructure.csproj" />
     <ProjectReference Include="..\..\..\src\Usage\Usage.Api\Usage.Api.csproj" />
   </ItemGroup>
 

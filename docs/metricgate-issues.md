@@ -1103,6 +1103,32 @@ Fix options (pick one):
 
 ---
 
+### #66 — Enforcement.Api crashes on startup: `AddAuthorization()` not registered
+**Labels:** `enforcement`, `auth`, `bug`
+
+Discovered while booting all three services for #53 verification. `Enforcement.Api/Program.cs`
+calls `app.UseAuthorization()` but never registers `builder.Services.AddAuthorization()`, so the
+service throws on startup:
+
+```
+System.InvalidOperationException: Unable to find the required services. Please add all the
+required services by calling 'IServiceCollection.AddAuthorization' in the application startup code.
+```
+
+Enforcement had not been booted before (it was scaffolded), so the latent gap went unnoticed
+until the service was actually started.
+
+- **Enforcement.Api** — register `builder.Services.AddAuthorization()` next to the existing
+  `AddAuthentication().AddJwtBearer(...)` so the authorization middleware has its services
+
+**Acceptance criteria:**
+- [x] `Enforcement.Api` starts without throwing
+- [x] `AddAuthorization()` registered in `Program.cs`
+
+> Fixed in the #53 branch (required to boot Enforcement at all for the end-to-end trace test).
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -1113,5 +1139,5 @@ Fix options (pick one):
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| Cross-service follow-ups           | #62–#65  | 4     |
-| **Total**                          |          | **65** |
+| Cross-service follow-ups           | #62–#66  | 5     |
+| **Total**                          |          | **66** |

@@ -2,5 +2,10 @@ namespace Plans.Application.Messaging;
 
 public interface IKafkaProducer
 {
-    Task PublishAsync(string topic, string? partitionKey, string payload, CancellationToken ct = default);
+    Task PublishAsync(
+        string topic,
+        string? partitionKey,
+        string payload,
+        string? traceParent = null,
+        CancellationToken ct = default);
 }

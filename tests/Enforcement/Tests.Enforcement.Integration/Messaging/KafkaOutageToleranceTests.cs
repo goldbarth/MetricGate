@@ -169,7 +169,8 @@ public sealed class KafkaOutageToleranceTests : IAsyncLifetime
 
     private sealed class ThrowingKafkaProducer : IKafkaProducer
     {
-        public Task PublishAsync(string topic, string? partitionKey, string payload, CancellationToken ct = default) =>
+        public Task PublishAsync(
+            string topic, string? partitionKey, string payload, string? traceParent = null, CancellationToken ct = default) =>
             throw new InvalidOperationException("Kafka unavailable");
     }
 
@@ -179,7 +180,8 @@ public sealed class KafkaOutageToleranceTests : IAsyncLifetime
             new ProducerBuilder<string?, string>(
                 new ProducerConfig { BootstrapServers = bootstrapServers }).Build();
 
-        public async Task PublishAsync(string topic, string? partitionKey, string payload, CancellationToken ct = default)
+        public async Task PublishAsync(
+            string topic, string? partitionKey, string payload, string? traceParent = null, CancellationToken ct = default)
         {
             await _producer.ProduceAsync(topic,
                 new Message<string?, string> { Key = partitionKey, Value = payload }, ct);
