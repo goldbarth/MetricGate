@@ -105,7 +105,7 @@ public sealed class ApiKeyService(
 
     private async Task AddRevokedOutboxEntryAsync(ApiKey key, DateTimeOffset now, CancellationToken ct)
     {
-        var evt = new ApiKeyRevokedEvent(key.Id.Value, key.TenantId.Value, now);
+        var evt = new ApiKeyRevokedEvent(key.Id.Value, key.TenantId.Value, key.KeyHash, now);
         var payload = JsonSerializer.Serialize(evt);
         var entry = new OutboxEntry(Guid.NewGuid(), nameof(ApiKeyRevokedEvent), payload, now, key.TenantId.Value.ToString());
         await outboxRepository.AddAsync(entry, ct);

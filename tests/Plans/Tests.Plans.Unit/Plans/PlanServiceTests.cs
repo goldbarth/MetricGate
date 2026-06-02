@@ -2,6 +2,7 @@ using NSubstitute;
 using Plans.Application.Plans;
 using Plans.Contracts.Plans;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 using Shouldly;
@@ -12,11 +13,12 @@ public sealed class PlanServiceTests
 {
     private readonly IPlanRepository _planRepository = Substitute.For<IPlanRepository>();
     private readonly ITenantRepository _tenantRepository = Substitute.For<ITenantRepository>();
+    private readonly IOutboxRepository _outboxRepository = Substitute.For<IOutboxRepository>();
     private readonly PlanService _sut;
 
     public PlanServiceTests()
     {
-        _sut = new PlanService(_planRepository, _tenantRepository);
+        _sut = new PlanService(_planRepository, _tenantRepository, _outboxRepository);
     }
 
     // ── CreateAsync ───────────────────────────────────────────────────────────

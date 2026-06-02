@@ -11,7 +11,7 @@ public sealed class InvalidationSubscriber(
     IEnumerable<IInvalidationHandler> handlers,
     ILogger<InvalidationSubscriber> logger) : BackgroundService
 {
-    private const string Channel = "metricgate:invalidations";
+    public const string Channel = "metricgate:invalidations";
 
     private readonly IReadOnlyDictionary<string, IInvalidationHandler> _handlers =
         handlers.ToDictionary(h => h.EventType);

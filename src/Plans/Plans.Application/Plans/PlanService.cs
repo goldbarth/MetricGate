@@ -1,5 +1,8 @@
+using System.Text.Json;
+using Plans.Contracts.Events;
 using Plans.Contracts.Plans;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Outbox;
 using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 
@@ -7,7 +10,8 @@ namespace Plans.Application.Plans;
 
 public sealed class PlanService(
     IPlanRepository planRepository,
-    ITenantRepository tenantRepository)
+    ITenantRepository tenantRepository,
+    IOutboxRepository outboxRepository)
 {
     public async Task<PlanResponse> CreateAsync(CreatePlanRequest request, CancellationToken ct = default)
     {
@@ -54,9 +58,34 @@ public sealed class PlanService(
 
         plan.UpdateLimits(request.MonthlyQuota, request.RateLimitCapacity, request.RefillRatePerSecond);
 
+        await AddPlanUpdatedOutboxEntryAsync(plan, ct);
         await planRepository.SaveChangesAsync(ct);
 
         return ToResponse(plan);
+    }
+
+    // A plan's limits changed: emit PlanUpdated on the outbox so Enforcement can evict the
+    // cached resolutions tagged with this plan (#64). Partitioned by owner tenant to preserve
+    // per-tenant ordering on the plans.changes topic. Saved in the same change set as the
+    // limit update so the event never escapes without the write, or vice versa.
+    private async Task AddPlanUpdatedOutboxEntryAsync(Plan plan, CancellationToken ct)
+    {
+        var evt = new PlanUpdatedEvent(
+            plan.Id.Value,
+            plan.OwnerTenantId.Value,
+            plan.MonthlyQuota,
+            plan.RateLimitCapacity,
+            (double)plan.RefillRatePerSecond,
+            DateTimeOffset.UtcNow);
+
+        var entry = new OutboxEntry(
+            Guid.NewGuid(),
+            nameof(PlanUpdatedEvent),
+            JsonSerializer.Serialize(evt),
+            DateTimeOffset.UtcNow,
+            plan.OwnerTenantId.Value.ToString());
+
+        await outboxRepository.AddAsync(entry, ct);
     }
 
     private static void ValidateLimits(int monthlyQuota, int rateLimitCapacity, decimal refillRatePerSecond)
