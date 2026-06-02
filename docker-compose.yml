@@ -112,8 +112,8 @@ services:
       - --smp 1
       - --memory 512M
       - --overprovisioned
-      - --kafka-addr PLAINTEXT://0.0.0.0:9092
-      - --advertise-kafka-addr PLAINTEXT://localhost:9092
+      - --kafka-addr EXTERNAL://0.0.0.0:9092,INTERNAL://0.0.0.0:29092
+      - --advertise-kafka-addr EXTERNAL://localhost:9092,INTERNAL://redpanda:29092
       - --pandaproxy-addr 0.0.0.0:8082
       - --advertise-pandaproxy-addr localhost:8082
       - --schema-registry-addr 0.0.0.0:8081
@@ -177,6 +177,102 @@ services:
       - "${JAEGER_UI_PORT}:16686"
       - "${JAEGER_OTLP_GRPC_PORT}:4317"
       - "${JAEGER_OTLP_HTTP_PORT}:4318"
+    restart: unless-stopped
+
+  # ── Application services ───────────────────────────────────────────────────────
+  # In-cluster endpoints use service names; Kafka uses the redpanda:29092 INTERNAL
+  # listener. Connection strings / hosts are overridden here, the rest comes from
+  # appsettings.Development.json (topics, audiences, dev secrets).
+
+  plans-api:
+    build:
+      context: .
+      dockerfile: src/Plans/Plans.Api/Dockerfile
+    container_name: metricgate-plans-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__PlansDb: "Host=postgres-plans;Port=5432;Database=${POSTGRES_PLANS_DB};Username=${POSTGRES_PLANS_USER};Password=${POSTGRES_PLANS_PASSWORD}"
+      Keycloak__Authority: "http://keycloak:8080/realms/metricgate"
+      Kafka__BootstrapServers: "redpanda:29092"
+      Otlp__Endpoint: "http://jaeger:4317"
+    ports:
+      - "${PLANS_API_PORT}:8080"
+    depends_on:
+      postgres-plans:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  enforcement-api:
+    build:
+      context: .
+      dockerfile: src/Enforcement/Enforcement.Api/Dockerfile
+    container_name: metricgate-enforcement-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__EnforcementDb: "Host=postgres-enforcement;Port=5432;Database=${POSTGRES_ENFORCEMENT_DB};Username=${POSTGRES_ENFORCEMENT_USER};Password=${POSTGRES_ENFORCEMENT_PASSWORD}"
+      ConnectionStrings__Redis: "redis:6379"
+      PlansClient__BaseUrl: "http://plans-api:8080"
+      Kafka__BootstrapServers: "redpanda:29092"
+      Keycloak__Authority: "http://keycloak:8080/realms/metricgate"
+      Otlp__Endpoint: "http://jaeger:4317"
+    ports:
+      - "${ENFORCEMENT_API_PORT}:8080"
+    depends_on:
+      postgres-enforcement:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+      plans-api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  usage-api:
+    build:
+      context: .
+      dockerfile: src/Usage/Usage.Api/Dockerfile
+    container_name: metricgate-usage-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__UsageDb: "Host=postgres-usage;Port=5432;Database=${POSTGRES_USAGE_DB};Username=${POSTGRES_USAGE_USER};Password=${POSTGRES_USAGE_PASSWORD}"
+      Kafka__BootstrapServers: "redpanda:29092"
+      PlansChanges__BootstrapServers: "redpanda:29092"
+      Keycloak__Authority: "http://keycloak:8080/realms/metricgate"
+      Otlp__Endpoint: "http://jaeger:4317"
+    ports:
+      - "${USAGE_API_PORT}:8080"
+    depends_on:
+      postgres-usage:
+        condition: service_healthy
+      redpanda:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
     restart: unless-stopped
 
 volumes:

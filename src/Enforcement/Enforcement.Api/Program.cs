@@ -1,9 +1,11 @@
 using Enforcement.Api.Endpoints;
 using Enforcement.Api.Exceptions;
+using Enforcement.Api.Health;
 using Enforcement.Api.Observability;
 using Enforcement.Application;
 using Enforcement.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,15 @@ builder.Services
 
 builder.Services.AddObservability(builder.Configuration);
 
+var plansBaseUrl = builder.Configuration["PlansClient:BaseUrl"]
+    ?? throw new InvalidOperationException("PlansClient:BaseUrl is not configured.");
+builder.Services.AddHttpClient<PlansHealthCheck>(client => client.BaseAddress = new Uri(plansBaseUrl));
+
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database")
+    .AddCheck<RedisHealthCheck>("redis")
+    .AddCheck<PlansHealthCheck>("plans");
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
@@ -36,6 +47,11 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync,
+}).AllowAnonymous();
 
 app.MapCheckEndpoints();
 

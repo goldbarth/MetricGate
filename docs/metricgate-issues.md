@@ -876,9 +876,24 @@
 - Docker Compose health-based startup ordering
 
 **Acceptance criteria:**
-- [ ] Each health endpoint returns Healthy/Degraded/Unhealthy
-- [ ] Compose starts services in dependency order
-- [ ] Stale Kafka consumer reported as Degraded
+- [x] Each health endpoint returns Healthy/Degraded/Unhealthy
+- [x] Compose starts services in dependency order
+- [x] Stale Kafka consumer reported as Degraded
+
+**Resolution:** custom `IHealthCheck`s (no new NuGet) behind `MapHealthChecks("/health")` with a
+JSON writer (overall + per-check status). Plans: DB. Enforcement: DB (Unhealthy) + Redis
+(Degraded) + Plans HTTP probe (Degraded) — severities follow the #55 degradation design.
+Usage: DB + Kafka consumer staleness via a `ConsumerHeartbeat` the consume loop ticks each
+poll; the check reports Degraded past a 30s threshold (stuck/dead thread, not idleness;
+unit-tested). The 3 app services were added to `docker-compose.yml` with `depends_on …
+service_healthy` (enforcement also waits on plans-api) and a curl `/health` container probe;
+verified all three reach `healthy` with ordering respected. Also added a Redpanda INTERNAL
+listener (`redpanda:29092`) so in-cluster Kafka clients resolve correctly.
+
+> Two incidental fixes were required to boot the services in Compose: Enforcement crashed on
+> startup when Redis was not instantly connectable (`AbortOnConnectFail=true`) — set to false so
+> it boots and the health check can report Redis as Degraded; and the Dockerfiles' publish step
+> dropped `--no-restore` to avoid a transitive analyzer restore gap (NETSDK1064).
 
 ---
 
