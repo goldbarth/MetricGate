@@ -1,6 +1,6 @@
 # Engineering Note: AI-Assisted Development
 
-**Date:** 2026-06-01  
+**Date:** 2026-06-02  
 **Status:** Accepted  
 **Category:** Process / methodology (not an architecture decision — deliberately kept out of the numbered ADR series)
 
@@ -32,7 +32,7 @@ The honesty problem is specific: an AI-assisted timeline looks implausibly fast 
 
 ### Measured effort (commit-timestamp deltas)
 
-9 working sessions, calendar span 2026-05-05 → 2026-06-01 (~4 weeks, part-time):
+10 working sessions, calendar span 2026-05-05 → 2026-06-02 (~4 weeks, part-time):
 
 | Date | Commits | Span (first → last) | ~Focused |
 |---|---|---|---|
@@ -44,17 +44,25 @@ The honesty problem is specific: an AI-assisted timeline looks implausibly fast 
 | 2026-05-26 | 8 | 14:27 → 19:55 | 5.5 h |
 | 2026-05-27 | 7 | 11:13 → 12:56 | 1.7 h |
 | 2026-05-29 | 8 | 12:59 → 14:49 | 1.8 h |
-| 2026-06-01 | 4 | 12:26 → 14:31 | 2.1 h |
+| 2026-06-01 | 10 | 12:26 → 17:33 | 5.1 h |
+| 2026-06-02 | 13 | 10:56 → 17:06 | ~6 h (incl. breaks) |
 
-Raw span sum ≈ 31 h; honest focused total **≈ 30 h** (the 05-21 long day includes breaks).
+83 commits total. Raw span sum ≈ 40 h; honest focused total **≈ 38 h** (the 05-21 and
+06-02 long days include breaks).
 
 ### Comparison
 
 | | Estimate | Basis |
 |---|---|---|
-| Without AI assistance | ~250–400 h | 62 issues at conventional solo pace (setup/docs ~1–2 h, feature + tests ~4–8 h, ADRs ~1–2 h) → avg ~4–6 h/issue |
-| With AI assistance (measured) | ~30 h focused | commit-timestamp deltas across 9 sessions |
-| **Speedup** | **~8–13×** | raw build time only |
+| Without AI — mid-level dev (~2 yr), unaided | ~350–550 h | ~60 issues at a mid-level solo pace (setup/docs ~1–3 h, feature + tests ~4–10 h, ADRs ~1–2 h) **plus learning overhead**: the distributed-systems patterns here (transactional outbox, idempotency keys, tag-based cache-invalidation cascades, recursive-CTE hierarchy, trace-context propagation across Kafka) are ones a dev ~2 years in typically *researches before implementing*, not applies cold |
+| Without AI — competent generalist, unaided | ~250–400 h | same issue count at conventional solo pace (~4–6 h/issue), patterns already known |
+| With AI assistance (measured) | ~38 h focused | commit-timestamp deltas across 10 sessions |
+| **Speedup** | **~9–14×** (vs. mid-level baseline) | raw build time — **and** knowledge access: part of the gap is the assistant surfacing idiomatic patterns the dev would otherwise have had to discover, not just typing them faster (see trade-offs) |
+
+The estimate assumes the unaided developer pushes through to *this* quality bar. The honest
+counter-reading is that without the assistant surfacing the patterns, the more likely outcome
+is not "same result, more hours" but "a lower-quality first pass" — the hour figure and the
+quality ceiling move together.
 
 ### Pattern observed
 
@@ -66,9 +74,11 @@ Work happens in **dense bursts on single days**, not spread across calendar week
 
 **The speedup is raw build time, not learning time.** This is the central honest caveat.
 
-- **Cost — less low-level repetition.** Generating wiring-level implementations quickly means fewer reps of the keystroke-level technical depth — the muscle memory you build by typing boilerplate, fighting the compiler, and debugging your own mistakes. That hands-on depth is genuinely thinner than it would be after 300 h of manual work.
+- **Cost — less low-level repetition.** Generating wiring-level implementations quickly means fewer reps of the keystroke-level technical depth — the muscle memory you build by typing boilerplate, fighting the compiler, and debugging your own mistakes. That hands-on depth is genuinely thinner than it would be after the hundreds of hours of manual work the baseline implies.
 
 - **Compensation — effort shifts upward.** The time that *isn't* spent typing goes into understanding and validating **design patterns and high-level architecture**: reading generated code critically, writing the ADRs (001–009), owning the system-design decisions (service boundaries, cache invalidation under cascade, counter strategy, idempotency) rather than the keystroke-level ones. The review and architecture burden is *higher* per unit of code, not lower.
+
+- **Knowledge access, not just typing speed.** Some of the measured speedup is not "the same work, faster" but "work that needed less prior knowledge". The assistant surfaced idiomatic patterns (outbox, idempotency, invalidation cascades) at the point of need, so they could be evaluated and adopted without first discovering them. This is real leverage, but it changes what the speedup *means*: it partly reflects compressed learning time, not just compressed keystrokes. Worth stating plainly, because the distinction is the point: pattern *recognition* — evaluating a generated approach, judging whether it fits, and integrating it correctly — is a genuine and non-trivial skill, and it is deliberately not conflated here with pattern *fluency* (reproducing the same unaided). This note treats the distance between the two as an ongoing, named investment — ADR discipline, critical review, unaided practice — rather than a solved problem. Being explicit about that gap is itself the safeguard against the failure mode of shipping AI-generated code one doesn't fully understand.
 
 - **Net.** AI compresses the *typing*, not the *thinking*. The engineering value moved from low-level implementation toward architecture, review, and decision-making. The risk to manage is accepting generated code without understanding it; the mitigation is the ADR discipline and critical review that the saved time funds.
 
