@@ -123,6 +123,12 @@ public sealed class PlansChangesInvalidationBridge(
             return;
         }
 
+        // Carry the originating Plans trace across the Redis hop so the Enforcement eviction span
+        // links back to it (#63). The consume span (activity) is already parented on the Kafka
+        // header's traceparent, so its context is the Plans trace; stamp it explicitly rather than
+        // relying on Activity.Current surviving the async publish.
+        message = message with { TraceParent = activity?.Id, TraceState = activity?.TraceStateString };
+
         try
         {
             await PublishAsync(message, ct);

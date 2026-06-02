@@ -50,4 +50,32 @@ public static class MessagingDiagnostics
 
         return null;
     }
+
+    /// <summary>
+    /// Starts a span for handling a Redis invalidation, parented on the originating Plans trace
+    /// when the message carries a <c>traceparent</c> (#63), otherwise a new root span. Restores
+    /// both W3C fields so the eviction links back to the Plans operation in Jaeger. Returns null
+    /// when no listener samples the activity; callers must null-check.
+    /// </summary>
+    public static Activity? StartInvalidationActivity(string eventType, string? traceParent, string? traceState)
+    {
+        const string channel = "metricgate:invalidations";
+
+        var activity = string.IsNullOrEmpty(traceParent)
+            ? ActivitySource.StartActivity($"{channel} process", ActivityKind.Consumer)
+            : ActivitySource.StartActivity(
+                $"{channel} process",
+                ActivityKind.Consumer,
+                ActivityContext.Parse(traceParent, traceState));
+
+        if (activity is not null)
+        {
+            activity.SetTag("messaging.system", "redis");
+            activity.SetTag("messaging.destination.name", channel);
+            activity.SetTag("messaging.operation", "process");
+            activity.SetTag("invalidation.event_type", eventType);
+        }
+
+        return activity;
+    }
 }
