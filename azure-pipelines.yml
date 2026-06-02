@@ -47,57 +47,31 @@ stages:
                 .
             displayName: Build & push Plans image (registry layer cache)
 
-  - job: BuildEnforcement
-    displayName: Enforcement API
-    steps:
-      - checkout: self
-        persistCredentials: true
+      - job: BuildEnforcement
+        displayName: Enforcement API
+        steps:
+          - checkout: self
+            persistCredentials: true
 
-      - script: |
-          echo "$(GHCR_TOKEN)" | docker login ghcr.io -u goldbarth --password-stdin
-        displayName: Login to ghcr.io
+          - script: |
+              echo "$(GHCR_TOKEN)" | docker login ghcr.io -u goldbarth --password-stdin
+            displayName: Login to ghcr.io
 
-      - script: |
-          docker buildx create --name metricgate --driver docker-container --use \
-            || docker buildx use metricgate
-        displayName: Set up Buildx (docker-container driver for registry cache)
+          - script: |
+              docker buildx create --name metricgate --driver docker-container --use \
+                || docker buildx use metricgate
+            displayName: Set up Buildx (docker-container driver for registry cache)
 
-      - script: |
-          docker buildx build \
-            -f src/Enforcement/Enforcement.Api/Dockerfile \
-            -t $(REGISTRY)/enforcement-api:$(Build.BuildId) \
-            -t $(REGISTRY)/enforcement-api:latest \
-            --cache-from type=registry,ref=$(REGISTRY)/enforcement-api:buildcache \
-            --cache-to type=registry,ref=$(REGISTRY)/enforcement-api:buildcache,mode=max \
-            --push \
-            .
-        displayName: Build & push Enforcement image (registry layer cache)
-            
-  - job: BuildUsage
-      displayName: Usage API
-      steps:
-        - checkout: self
-          persistCredentials: true
-
-        - script: |
-            echo "$(GHCR_TOKEN)" | docker login ghcr.io -u goldbarth --password-stdin
-          displayName: Login to ghcr.io
-
-        - script: |
-            docker buildx create --name metricgate --driver docker-container --use \
-              || docker buildx use metricgate
-          displayName: Set up Buildx (docker-container driver for registry cache)
-
-        - script: |
-            docker buildx build \
-              -f src/Usage/Usage.Api/Dockerfile \
-              -t $(REGISTRY)/usage-api:$(Build.BuildId) \
-              -t $(REGISTRY)/usage-api:latest \
-              --cache-from type=registry,ref=$(REGISTRY)/usage-api:buildcache \
-              --cache-to type=registry,ref=$(REGISTRY)/usage-api:buildcache,mode=max \
-              --push \
-              .
-          displayName: Build & push Usage image (registry layer cache)         
+          - script: |
+              docker buildx build \
+                -f src/Enforcement/Enforcement.Api/Dockerfile \
+                -t $(REGISTRY)/enforcement-api:$(Build.BuildId) \
+                -t $(REGISTRY)/enforcement-api:latest \
+                --cache-from type=registry,ref=$(REGISTRY)/enforcement-api:buildcache \
+                --cache-to type=registry,ref=$(REGISTRY)/enforcement-api:buildcache,mode=max \
+                --push \
+                .
+            displayName: Build & push Enforcement image (registry layer cache)
 
       - job: BuildUsage
         displayName: Usage API
