@@ -6,47 +6,24 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  # One run per branch/PR; a new push cancels the superseded in-flight run.
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   DOTNET_SKIP_FIRST_TIME_EXPERIENCE: true
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.x'
-
-      - name: Cache NuGet packages
-        uses: actions/cache@v4
-        with:
-          path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
-          restore-keys: |
-            ${{ runner.os }}-nuget-
-
-      - name: Restore
-        run: dotnet restore MetricGate.slnx
-
-      - name: Build
-        run: dotnet build MetricGate.slnx -c Release --no-restore
-  
   unit-tests:
     name: Unit & Architecture Tests
     runs-on: ubuntu-latest
-    needs: build
     permissions:
       checks: write
       contents: read
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -70,19 +47,22 @@ jobs:
       - name: Build
         run: dotnet build MetricGate.slnx -c Release --no-restore
 
-      - name: Run unit tests
+      - name: Run unit & architecture tests
         run: |
-          dotnet test tests/Plans/Tests.Plans.Unit/Tests.Plans.Unit.csproj \
-            -c Release --no-build \
-            --logger "trx;LogFileName=unit-tests.trx" \
-            --results-directory ./test-results
-
-      - name: Run architecture tests
-        run: |
-          dotnet test tests/Architecture/Tests.Architecture/Tests.Architecture.csproj \
-            -c Release --no-build \
-            --logger "trx;LogFileName=arch-tests.trx" \
-            --results-directory ./test-results
+          # Run every unit/arch project; don't fail-fast so all results publish,
+          # then fail the step if any project failed.
+          status=0
+          for proj in \
+            tests/Plans/Tests.Plans.Unit/Tests.Plans.Unit.csproj \
+            tests/Enforcement/Tests.Enforcement.Unit/Tests.Enforcement.Unit.csproj \
+            tests/Usage/Tests.Usage.Unit/Tests.Usage.Unit.csproj \
+            tests/Architecture/Tests.Architecture/Tests.Architecture.csproj; do
+            name=$(basename "$proj" .csproj)
+            dotnet test "$proj" -c Release --no-build \
+              --logger "trx;LogFileName=$name.trx" \
+              --results-directory ./test-results || status=1
+          done
+          exit $status
 
       - name: Publish test results
         uses: dorny/test-reporter@v1
@@ -91,15 +71,14 @@ jobs:
           name: Unit & Architecture Test Results
           path: test-results/*.trx
           reporter: dotnet-trx
-  
+
   integration-tests:
     name: Integration Tests
     runs-on: ubuntu-latest
-    needs: build
     permissions:
       checks: write
       contents: read
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -125,16 +104,24 @@ jobs:
 
       - name: Run integration tests
         run: |
-          dotnet test tests/Plans/Tests.Plans.Integration/Tests.Plans.Integration.csproj \
-            -c Release --no-build \
-            --logger "trx;LogFileName=integration-tests.trx" \
-            --results-directory ./test-results
+          # Run every integration project; don't fail-fast so all results publish,
+          # then fail the step if any project failed.
+          status=0
+          for proj in \
+            tests/Plans/Tests.Plans.Integration/Tests.Plans.Integration.csproj \
+            tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj \
+            tests/Usage/Tests.Usage.Integration/Tests.Usage.Integration.csproj; do
+            name=$(basename "$proj" .csproj)
+            dotnet test "$proj" -c Release --no-build \
+              --logger "trx;LogFileName=$name.trx" \
+              --results-directory ./test-results || status=1
+          done
+          exit $status
 
       - name: Publish test results
         uses: dorny/test-reporter@v1
         if: always()
         with:
           name: Integration Test Results
-          path: test-results/integration-tests.trx
+          path: test-results/*.trx
           reporter: dotnet-trx
-

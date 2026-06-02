@@ -1,0 +1,33 @@
+# Build output — never needed in the image, busts layer cache on every local build
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Version control & CI
+.git/
+.gitignore
+.github/
+azure-pipelines.yml
+
+# Tests, benchmarks, docs — not part of any service image
+tests/
+benchmarks/
+docs/
+
+# Local dev / infra not used by the build
+docker-compose.yml
+.env
+.env.*
+!.env.example
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# OS noise
+.DS_Store
+Thumbs.db
