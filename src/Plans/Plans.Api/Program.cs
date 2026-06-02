@@ -74,8 +74,8 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 }).AllowAnonymous();
 
 // OpenAPI document at /openapi/v1.json; Scalar interactive API reference at /scalar.
-app.MapOpenApi();
-app.MapScalarApiReference();
+app.MapOpenApi().AllowAnonymous();
+app.MapScalarApiReference().AllowAnonymous();
 
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();
