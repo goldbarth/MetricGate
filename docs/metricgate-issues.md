@@ -1152,6 +1152,31 @@ until the service was actually started.
 
 ---
 
+### #67 — Enforcement crashes on startup when Redis is not instantly connectable
+**Labels:** `enforcement`, `caching`, `reliability`, `bug`
+
+Discovered while running Enforcement in Docker Compose for #54. The Redis multiplexer was
+built with `ConnectionMultiplexer.Connect(connectionString)`, which defaults to
+`AbortOnConnectFail=true` — it throws if the first connect attempt does not immediately
+succeed. A singleton resolves it during host startup, so any blip (or Redis simply not ready
+yet) crash-loops the whole service. This also defeats the #54 health design: Enforcement is
+supposed to stay up and report Redis as Degraded (the hot path degrades to direct Plans
+calls), not die.
+
+- **Enforcement.Infrastructure** — parse the connection string into `ConfigurationOptions`,
+  set `AbortOnConnectFail = false`, and connect with that, so the multiplexer connects in the
+  background and keeps retrying instead of throwing at startup
+
+**Acceptance criteria:**
+- [x] Enforcement boots with Redis unavailable
+- [x] `/health` reports Redis as Degraded (not a crash) while Redis is down
+- [x] Multiplexer reconnects automatically once Redis returns
+
+> Fixed in the #54 branch (required for the service to boot in Compose and for the Redis health
+> check to function as designed).
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -1162,5 +1187,5 @@ until the service was actually started.
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| Cross-service follow-ups           | #62–#66  | 5     |
-| **Total**                          |          | **66** |
+| Cross-service follow-ups           | #62–#67  | 6     |
+| **Total**                          |          | **67** |
