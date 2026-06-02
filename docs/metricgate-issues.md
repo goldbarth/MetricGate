@@ -931,8 +931,27 @@ Redis outage propagated and failed `/check`. Implemented the degradation (catch 
 - Hierarchy depth limit boundary
 
 **Acceptance criteria:**
-- [ ] Each edge case has integration test
-- [ ] Behavior matches scope expectations
+- [x] Each edge case has integration test
+- [x] Behavior matches scope expectations
+
+**Resolution:** two edge cases already had integration coverage and were verified, two were
+added:
+- **Hierarchy depth limit boundary** — `TenantHierarchyIntegrationTests` (depth 1/2/3 succeed,
+  depth 4 throws `tenant.depth_exceeded`).
+- **Tenant move during cache hit** — `CacheInvalidationTests.TenantHierarchyChanged_EvictsAllTaggedKeysAndTagSet`
+  (a hierarchy change evicts the tenant's tagged cache entries). End-to-end move→evict is still
+  gated on the #64 Kafka→Redis bridge; until then a cache hit survives until TTL/invalidation.
+- **Concurrent plan assignment to siblings** *(new)* — `PlanAssignmentIntegrationTests.AssignPlan_ConcurrentSiblings_BothSucceedAndPersist`:
+  two siblings assigned in parallel (separate scopes/DbContexts), each within the parent ceiling
+  but together overbooking it; both succeed and persist (overbooking is a warning, never a
+  rejection), confirming no race wrongly rejects.
+- **API key rotation during active requests** *(new)* — `ApiKeyRotationIntegrationTests.RotateAsync_OldAndNewKeyHash_BothResolveActiveDuringGrace`:
+  after rotation both the old and new key hashes resolve with `IsRevoked=false` during the grace
+  window, so an in-flight request holding the old key keeps authorizing. Post-grace inactivity is
+  covered by `RotateAsync_OldKeyInactiveAfterGraceExpiry`.
+
+> Behaviors match scope: overbooking allowed under concurrency, rotation grace honored on the
+> resolve path, depth ceiling enforced at the boundary, cache eviction on hierarchy change.
 
 ---
 
