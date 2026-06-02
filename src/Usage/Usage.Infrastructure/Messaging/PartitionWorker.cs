@@ -90,12 +90,17 @@ internal sealed class PartitionWorker
         {
             await foreach (var result in _channel.Reader.ReadAllAsync(_cts.Token))
             {
-                var message = Deserialize(result);
-                if (message is not null)
+                // Continue the producer's trace: the consumer span is parented on the
+                // traceparent carried in the message headers (#53).
+                using (MessagingDiagnostics.StartConsumeActivity(Partition.Topic, result))
                 {
-                    using var scope = _scopeFactory.CreateScope();
-                    var handler = scope.ServiceProvider.GetRequiredService<IUsageEventHandler>();
-                    await handler.HandleAsync(message, _cts.Token);
+                    var message = Deserialize(result);
+                    if (message is not null)
+                    {
+                        using var scope = _scopeFactory.CreateScope();
+                        var handler = scope.ServiceProvider.GetRequiredService<IUsageEventHandler>();
+                        await handler.HandleAsync(message, _cts.Token);
+                    }
                 }
 
                 // Advance even for an unparseable message so a poison record does

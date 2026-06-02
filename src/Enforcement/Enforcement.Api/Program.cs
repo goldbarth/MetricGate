@@ -1,5 +1,6 @@
 using Enforcement.Api.Endpoints;
 using Enforcement.Api.Exceptions;
+using Enforcement.Api.Observability;
 using Enforcement.Application;
 using Enforcement.Infrastructure;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -17,9 +18,13 @@ builder.Services
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
     });
 
+builder.Services.AddAuthorization();
+
 builder.Services
     .AddApplication(builder.Configuration)
     .AddInfrastructure(builder.Configuration);
+
+builder.Services.AddObservability(builder.Configuration);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();

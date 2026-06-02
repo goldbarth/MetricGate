@@ -6,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Usage.Application.Hierarchy;
 using Usage.Contracts.PlansChanges;
+using Usage.Infrastructure.Messaging;
 
 namespace Usage.Infrastructure.Hierarchy;
 
@@ -84,6 +85,11 @@ public sealed class PlansChangesConsumer(
         ConsumeResult<string, string> result,
         CancellationToken ct)
     {
+        // Continue the producer's trace: the consumer span is parented on the traceparent
+        // carried in the message headers (#53). Wraps deserialize + dispatch so the read-model
+        // apply (and its DB spans) nest under it.
+        using var activity = MessagingDiagnostics.StartConsumeActivity(_options.Topic, result);
+
         PlansChangeEnvelope? envelope;
         try
         {

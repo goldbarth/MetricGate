@@ -32,6 +32,10 @@ internal sealed class OutboxEntryConfiguration : IEntityTypeConfiguration<Outbox
             .HasMaxLength(256)
             .IsRequired(false);
 
+        builder.Property(e => e.TraceParent)
+            .HasMaxLength(64)
+            .IsRequired(false);
+
         builder.Property(e => e.LockedAt)
             .IsRequired(false);
 

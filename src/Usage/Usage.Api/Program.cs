@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authorization;
 using Usage.Api.Auth;
 using Usage.Api.Endpoints;
 using Usage.Api.Exceptions;
+using Usage.Api.Observability;
 using Usage.Application;
 using Usage.Infrastructure;
 
@@ -27,6 +28,8 @@ builder.Services.AddScoped<IAuthorizationHandler, TenantSubtreeAuthorizationHand
 builder.Services
     .AddApplication(builder.Configuration)
     .AddInfrastructure(builder.Configuration);
+
+builder.Services.AddObservability(builder.Configuration);
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();

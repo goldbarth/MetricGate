@@ -24,7 +24,9 @@ internal sealed class OutboxUsageEventPublisher(
 
         try
         {
-            await producer.PublishAsync(topic, partitionKey, payload, ct);
+            // Inline publish on the request thread: the producer picks up the ambient
+            // activity as parent, so no stored traceparent is needed here.
+            await producer.PublishAsync(topic, partitionKey, payload, traceParent: null, ct);
             return;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
