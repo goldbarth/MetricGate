@@ -75,6 +75,7 @@ public sealed class UsageEventConsumerEndToEndTests : IAsyncLifetime
                 MaxInFlightPerPartition = 100,
             }),
             _provider.GetRequiredService<IServiceScopeFactory>(),
+            new ConsumerHeartbeat(),
             NullLogger<UsageEventConsumer>.Instance);
 
         await consumer.StartAsync(CancellationToken.None);

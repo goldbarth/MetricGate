@@ -30,6 +30,7 @@ public static class DependencyInjection
         // Scoped: the consumer resolves a fresh scope per message so the handler
         // gets a scoped DbContext.
         services.AddScoped<IUsageEventHandler, PersistingUsageEventHandler>();
+        services.AddSingleton<ConsumerHeartbeat>();
         services.AddHostedService<UsageEventConsumer>();
 
         services.Configure<PartitionMaintenanceOptions>(opts => configuration.GetSection("Partitioning").Bind(opts));

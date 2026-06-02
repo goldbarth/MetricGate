@@ -17,12 +17,16 @@ RUN dotnet restore src/Usage/Usage.Api/Usage.Api.csproj
 COPY src/Usage/ src/Usage/
 RUN dotnet publish src/Usage/Usage.Api/Usage.Api.csproj \
     -c Release \
-    -o /app/publish \
-    --no-restore
+    -o /app/publish
 
 # Runtime stage
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 WORKDIR /app
+
+# curl is used by the Docker Compose healthcheck to probe /health
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Non-root user for security
 RUN groupadd --system appgroup && useradd --system --gid appgroup appuser

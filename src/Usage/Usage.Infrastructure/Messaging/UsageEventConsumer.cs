@@ -18,6 +18,7 @@ namespace Usage.Infrastructure.Messaging;
 public sealed class UsageEventConsumer(
     IOptions<KafkaConsumerOptions> options,
     IServiceScopeFactory scopeFactory,
+    ConsumerHeartbeat heartbeat,
     ILogger<UsageEventConsumer> logger) : BackgroundService
 {
     private static readonly TimeSpan ConsumePollTimeout = TimeSpan.FromMilliseconds(200);
@@ -61,6 +62,10 @@ public sealed class UsageEventConsumer(
         {
             while (!stoppingToken.IsCancellationRequested)
             {
+                // Mark the consume thread alive each iteration (~every poll timeout), so the
+                // Kafka consumer health check can detect a stuck/dead consumer as Degraded.
+                heartbeat.Beat();
+
                 ResumeDrainedPartitions(consumer);
                 CommitCompletedOffsets(consumer);
 

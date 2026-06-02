@@ -876,9 +876,24 @@
 - Docker Compose health-based startup ordering
 
 **Acceptance criteria:**
-- [ ] Each health endpoint returns Healthy/Degraded/Unhealthy
-- [ ] Compose starts services in dependency order
-- [ ] Stale Kafka consumer reported as Degraded
+- [x] Each health endpoint returns Healthy/Degraded/Unhealthy
+- [x] Compose starts services in dependency order
+- [x] Stale Kafka consumer reported as Degraded
+
+**Resolution:** custom `IHealthCheck`s (no new NuGet) behind `MapHealthChecks("/health")` with a
+JSON writer (overall + per-check status). Plans: DB. Enforcement: DB (Unhealthy) + Redis
+(Degraded) + Plans HTTP probe (Degraded) — severities follow the #55 degradation design.
+Usage: DB + Kafka consumer staleness via a `ConsumerHeartbeat` the consume loop ticks each
+poll; the check reports Degraded past a 30s threshold (stuck/dead thread, not idleness;
+unit-tested). The 3 app services were added to `docker-compose.yml` with `depends_on …
+service_healthy` (enforcement also waits on plans-api) and a curl `/health` container probe;
+verified all three reach `healthy` with ordering respected. Also added a Redpanda INTERNAL
+listener (`redpanda:29092`) so in-cluster Kafka clients resolve correctly.
+
+> Two incidental fixes were required to boot the services in Compose: Enforcement crashed on
+> startup when Redis was not instantly connectable (`AbortOnConnectFail=true`) — set to false so
+> it boots and the health check can report Redis as Degraded; and the Dockerfiles' publish step
+> dropped `--no-restore` to avoid a transitive analyzer restore gap (NETSDK1064).
 
 ---
 
@@ -1137,6 +1152,31 @@ until the service was actually started.
 
 ---
 
+### #67 — Enforcement crashes on startup when Redis is not instantly connectable
+**Labels:** `enforcement`, `caching`, `reliability`, `bug`
+
+Discovered while running Enforcement in Docker Compose for #54. The Redis multiplexer was
+built with `ConnectionMultiplexer.Connect(connectionString)`, which defaults to
+`AbortOnConnectFail=true` — it throws if the first connect attempt does not immediately
+succeed. A singleton resolves it during host startup, so any blip (or Redis simply not ready
+yet) crash-loops the whole service. This also defeats the #54 health design: Enforcement is
+supposed to stay up and report Redis as Degraded (the hot path degrades to direct Plans
+calls), not die.
+
+- **Enforcement.Infrastructure** — parse the connection string into `ConfigurationOptions`,
+  set `AbortOnConnectFail = false`, and connect with that, so the multiplexer connects in the
+  background and keeps retrying instead of throwing at startup
+
+**Acceptance criteria:**
+- [x] Enforcement boots with Redis unavailable
+- [x] `/health` reports Redis as Degraded (not a crash) while Redis is down
+- [x] Multiplexer reconnects automatically once Redis returns
+
+> Fixed in the #54 branch (required for the service to boot in Compose and for the Redis health
+> check to function as designed).
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -1147,5 +1187,5 @@ until the service was actually started.
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| Cross-service follow-ups           | #62–#66  | 5     |
-| **Total**                          |          | **66** |
+| Cross-service follow-ups           | #62–#67  | 6     |
+| **Total**                          |          | **67** |

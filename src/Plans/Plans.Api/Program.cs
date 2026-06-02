@@ -2,9 +2,11 @@ using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Plans.Api.Auth;
 using Plans.Api.Endpoints;
 using Plans.Api.Exceptions;
+using Plans.Api.Health;
 using Plans.Api.Observability;
 using Plans.Application;
 using Plans.Infrastructure;
@@ -49,6 +51,9 @@ builder.Services
 
 builder.Services.AddObservability(builder.Configuration);
 
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database");
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
@@ -59,6 +64,11 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync,
+}).AllowAnonymous();
 
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();

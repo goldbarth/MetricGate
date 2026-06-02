@@ -33,7 +33,15 @@ public static class DependencyInjection
             options.UseNpgsql(configuration.GetConnectionString("EnforcementDb")));
 
         services.AddSingleton<IConnectionMultiplexer>(_ =>
-            ConnectionMultiplexer.Connect(configuration.GetConnectionString("Redis")!));
+        {
+            // AbortOnConnectFail=false: connect in the background and keep retrying instead
+            // of throwing at startup when Redis is briefly unavailable. The service must boot
+            // even with Redis down so the health check can report it as Degraded (and the
+            // hot path degrades to direct Plans calls) rather than crash-looping.
+            var options = ConfigurationOptions.Parse(configuration.GetConnectionString("Redis")!);
+            options.AbortOnConnectFail = false;
+            return ConnectionMultiplexer.Connect(options);
+        });
 
         services.AddSingleton<InternalJwtGenerator>();
 

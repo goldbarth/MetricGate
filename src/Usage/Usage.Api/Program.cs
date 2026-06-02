@@ -1,9 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Usage.Api.Auth;
 using Usage.Api.Endpoints;
 using Usage.Api.Exceptions;
+using Usage.Api.Health;
 using Usage.Api.Observability;
 using Usage.Application;
 using Usage.Infrastructure;
@@ -31,6 +33,10 @@ builder.Services
 
 builder.Services.AddObservability(builder.Configuration);
 
+builder.Services.AddHealthChecks()
+    .AddCheck<DatabaseHealthCheck>("database")
+    .AddTypeActivatedCheck<KafkaConsumerHealthCheck>("kafka-consumer", TimeSpan.FromSeconds(30));
+
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddExceptionHandler<DomainExceptionHandler>();
@@ -41,6 +47,11 @@ app.UseExceptionHandler();
 app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
+
+app.MapHealthChecks("/health", new HealthCheckOptions
+{
+    ResponseWriter = HealthCheckResponseWriter.WriteAsync,
+}).AllowAnonymous();
 
 app.MapReportEndpoints();
 
