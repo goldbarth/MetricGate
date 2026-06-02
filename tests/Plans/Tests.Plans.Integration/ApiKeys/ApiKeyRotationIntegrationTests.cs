@@ -1,7 +1,12 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Application.ApiKeys;
+using Plans.Application.Plans;
+using Plans.Application.Resolution;
 using Plans.Application.Tenants;
 using Plans.Contracts.ApiKeys;
+using Plans.Contracts.Plans;
 using Plans.Contracts.Tenants;
 using Plans.Domain.ApiKeys;
 using Plans.Domain.Tenants;
@@ -99,4 +104,32 @@ public sealed class ApiKeyRotationIntegrationTests(PlansWebApplicationFactory fa
         oldKey!.RevokedAt.ShouldNotBeNull();
         newKey!.RevokedAt.ShouldNotBeNull();
     }
+
+    // ── Resolve path: both hashes authorize an in-flight request during grace ─────
+
+    [Fact]
+    public async Task RotateAsync_OldAndNewKeyHash_BothResolveActiveDuringGrace()
+    {
+        // The "active request" view of rotation: a request already holding the old key must keep
+        // resolving while the new key is rolled out. Resolution needs an active plan on the tenant.
+        var tenantId = await CreateTenantAsync();
+        var planId = (await Sut<PlanService>().CreateAsync(
+            new CreatePlanRequest(tenantId, $"Plan-{Guid.NewGuid():N}", 1_000, 100, 10))).Id;
+        await Sut<PlanAssignmentService>().AssignAsync(tenantId, new AssignPlanRequest(planId));
+
+        var (keyId, oldPlaintext) = await CreateKeyAsync(tenantId);
+        var rotated = await Sut<ApiKeyService>().RotateAsync(new ApiKeyId(keyId));
+
+        var resolver = Sut<ApiKeyResolutionService>();
+        var oldResolution = await resolver.ResolveAsync(Hash(oldPlaintext));
+        var newResolution = await resolver.ResolveAsync(Hash(rotated.PlaintextKey));
+
+        oldResolution.ShouldNotBeNull();
+        oldResolution.IsRevoked.ShouldBeFalse();
+        newResolution.ShouldNotBeNull();
+        newResolution.IsRevoked.ShouldBeFalse();
+    }
+
+    private static string Hash(string plaintext) =>
+        Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(plaintext)));
 }

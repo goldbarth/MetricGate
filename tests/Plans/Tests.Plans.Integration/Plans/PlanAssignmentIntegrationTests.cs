@@ -4,6 +4,8 @@ using Plans.Application.Tenants;
 using Plans.Contracts.Plans;
 using Plans.Contracts.Tenants;
 using Plans.Domain.Exceptions;
+using Plans.Domain.Plans;
+using Plans.Domain.Tenants;
 using Shouldly;
 using Tests.Plans.Integration.Infrastructure;
 
@@ -70,5 +72,41 @@ public sealed class PlanAssignmentIntegrationTests(PlansWebApplicationFactory fa
         var response = await Sut<PlanAssignmentService>().AssignAsync(customer2.Id, new AssignPlanRequest(c2PlanId));
 
         response.Warning.ShouldNotBeNullOrEmpty();
+    }
+
+    // ── Concurrency: parallel assignment to siblings ──────────────────────────
+
+    [Fact]
+    public async Task AssignPlan_ConcurrentSiblings_BothSucceedAndPersist()
+    {
+        // Two siblings assigned in parallel. Each plan is within the parent ceiling on its own,
+        // but together they overbook the parent. Overbooking is allowed (warning, not rejection),
+        // so neither assignment may fail and both must persist regardless of interleaving.
+        var (_, resellerId, _) = await CreateHierarchyAsync();
+        var tenants = Sut<TenantService>();
+        var customer1 = await tenants.CreateAsync(new CreateTenantRequest("CustomerCC-1", "Customer", resellerId));
+        var customer2 = await tenants.CreateAsync(new CreateTenantRequest("CustomerCC-2", "Customer", resellerId));
+
+        var resellerPlanId = await CreatePlanAsync(resellerId, quota: 1_000, rateLimit: 100);
+        var c1PlanId = await CreatePlanAsync(resellerId, quota: 700, rateLimit: 50);
+        var c2PlanId = await CreatePlanAsync(resellerId, quota: 700, rateLimit: 50);
+
+        await Sut<PlanAssignmentService>().AssignAsync(resellerId, new AssignPlanRequest(resellerPlanId));
+
+        // Each call resolves its own scope (separate DbContext), so the two assignments run
+        // concurrently the way two parallel API requests would.
+        var assign1 = Sut<PlanAssignmentService>().AssignAsync(customer1.Id, new AssignPlanRequest(c1PlanId));
+        var assign2 = Sut<PlanAssignmentService>().AssignAsync(customer2.Id, new AssignPlanRequest(c2PlanId));
+
+        await Should.NotThrowAsync(() => Task.WhenAll(assign1, assign2));
+
+        var assignments = Sut<ITenantPlanAssignmentRepository>();
+        var current1 = await assignments.GetCurrentAssignmentAsync(new TenantId(customer1.Id));
+        var current2 = await assignments.GetCurrentAssignmentAsync(new TenantId(customer2.Id));
+
+        current1.ShouldNotBeNull();
+        current1.PlanId.Value.ShouldBe(c1PlanId);
+        current2.ShouldNotBeNull();
+        current2.PlanId.Value.ShouldBe(c2PlanId);
     }
 }
