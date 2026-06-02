@@ -1103,11 +1103,34 @@ boundary). The bridge belongs in Enforcement:
   (Kafka partition key is already `tenantId`)
 
 **Acceptance criteria:**
-- [ ] A real Plans plan/key/hierarchy change evicts the matching Enforcement cache
+- [x] A real Plans plan/key/hierarchy change evicts the matching Enforcement cache
   entries end-to-end (Kafka → Redis → handler), not just via TTL
-- [ ] Kafka consumer uses a dedicated consumer group and survives redelivery
-- [ ] #42's "Plan change propagation via Pub/Sub" is re-tested against the real bridge,
+- [x] Kafka consumer uses a dedicated consumer group and survives redelivery
+- [x] #42's "Plan change propagation via Pub/Sub" is re-tested against the real bridge,
   not an in-test hand-rolled Redis publish
+
+**Resolution:** added `PlansChangesInvalidationBridge` (Enforcement.Infrastructure) — a
+`plans.changes` Kafka consumer on its own group (`enforcement-plans-changes`) that maps each
+cache-relevant event to the existing `InvalidationMessage` contract and republishes it to the
+Redis `metricgate:invalidations` channel, where `InvalidationSubscriber` (#31) evicts
+unchanged. Commits only after a successful Redis publish and seeks back on failure, so an
+invalidation is never silently dropped; eviction is idempotent and per-tenant ordering is kept
+via the Kafka partition key (`tenantId`), so redelivery is safe. Mapping is a pure, unit-tested
+`PlansChangeInvalidationMapper`; the consumer continues the producer trace on receive, giving
+#63 a publish site to stamp.
+
+Closing the bridge surfaced two upstream gaps that meant the key/plan paths carried nothing to
+evict by — both fixed in Plans (the Kafka outbox stays Plans' clean boundary, no Redis
+dependency):
+- `ApiKeyRevokedEvent` now carries `KeyHash` (Enforcement evicts by `plan:resolution:{hash}`,
+  but the event previously held only `KeyId`).
+- `PlanService.UpdateAsync` now emits `PlanUpdatedEvent` on the outbox (it changed plan limits
+  but published nothing).
+
+Verified end-to-end against real Redpanda + Redis (`PlansChangesBridgeTests`): a produced
+`PlanUpdatedEvent` evicts the tagged cache entry through Kafka → Redis → handler; the three
+mappings republish to the channel and unrelated events do not. `PlansChangeInvalidationMapper`
+unit tests cover the mapping in isolation.
 
 > Surfaced while scoping #53. #42's matching acceptance box was checked against a test
 > that published to Redis directly, so the missing production publisher went unnoticed.

@@ -84,6 +84,10 @@ public static class DependencyInjection
         services.AddSingleton<IInvalidationHandler, TenantHierarchyChangedHandler>();
         services.AddHostedService<InvalidationSubscriber>();
 
+        services.AddOptions<PlansChangesOptions>()
+            .Bind(configuration.GetSection("PlansChanges"));
+        services.AddHostedService<PlansChangesInvalidationBridge>();
+
         return services;
     }
 }
