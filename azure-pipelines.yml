@@ -32,17 +32,20 @@ stages:
             displayName: Login to ghcr.io
 
           - script: |
-              docker build \
+              docker buildx create --name metricgate --driver docker-container --use \
+                || docker buildx use metricgate
+            displayName: Set up Buildx (docker-container driver for registry cache)
+
+          - script: |
+              docker buildx build \
                 -f src/Plans/Plans.Api/Dockerfile \
                 -t $(REGISTRY)/plans-api:$(Build.BuildId) \
                 -t $(REGISTRY)/plans-api:latest \
+                --cache-from type=registry,ref=$(REGISTRY)/plans-api:buildcache \
+                --cache-to type=registry,ref=$(REGISTRY)/plans-api:buildcache,mode=max \
+                --push \
                 .
-            displayName: Build Plans image
-
-          - script: |
-              docker push $(REGISTRY)/plans-api:$(Build.BuildId)
-              docker push $(REGISTRY)/plans-api:latest
-            displayName: Push Plans image
+            displayName: Build & push Plans image (registry layer cache)
 
       - job: BuildEnforcement
         displayName: Enforcement API
@@ -55,17 +58,20 @@ stages:
             displayName: Login to ghcr.io
 
           - script: |
-              docker build \
+              docker buildx create --name metricgate --driver docker-container --use \
+                || docker buildx use metricgate
+            displayName: Set up Buildx (docker-container driver for registry cache)
+
+          - script: |
+              docker buildx build \
                 -f src/Enforcement/Enforcement.Api/Dockerfile \
                 -t $(REGISTRY)/enforcement-api:$(Build.BuildId) \
                 -t $(REGISTRY)/enforcement-api:latest \
+                --cache-from type=registry,ref=$(REGISTRY)/enforcement-api:buildcache \
+                --cache-to type=registry,ref=$(REGISTRY)/enforcement-api:buildcache,mode=max \
+                --push \
                 .
-            displayName: Build Enforcement image
-
-          - script: |
-              docker push $(REGISTRY)/enforcement-api:$(Build.BuildId)
-              docker push $(REGISTRY)/enforcement-api:latest
-            displayName: Push Enforcement image
+            displayName: Build & push Enforcement image (registry layer cache)
 
   # ─────────────────────────────────────────────
   # STAGE 2: Deploy to Azure Container Apps
