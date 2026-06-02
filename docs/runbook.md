@@ -51,6 +51,93 @@ via `PlansChangesInvalidationBridge` → `InvalidationSubscriber` ([ADR-003](adr
 
 ---
 
+## Demo Notes
+
+### Suggested demo flow
+
+1. `cp .env.example .env && docker compose up -d --build` — builds and starts the full stack (3 services +
+   PostgreSQL ×3, Redis, Keycloak, Redpanda, Jaeger). Wait for `docker compose ps` to report all
+   services healthy before continuing.
+2. Open the API references: Plans `http://localhost:5000/scalar`, Enforcement
+   `http://localhost:5001/scalar`, Usage `http://localhost:5002/scalar`.
+3. **Get a bearer token.** Every Plans, Enforcement, and Usage endpoint requires authentication —
+   without a token each call returns `401` with an empty body. Tokens come from the seeded Keycloak
+   realm `metricgate`.
+
+   > **Issuer trap — read this first.** The services validate the token issuer against
+   > `http://keycloak:8080/realms/metricgate` (the in-network hostname). If you request the token via
+   > `localhost:8080`, Keycloak stamps the issuer as `http://localhost:8080/...`, the services reject
+   > it with `401 invalid_token … issuer is invalid`, and the empty body surfaces as a confusing
+   > JSON-decode error in your shell. Fix: fetch the token so the issuer reads `keycloak:8080`, either
+   > with `curl --resolve` (below) or by adding `127.0.0.1 keycloak` to `/etc/hosts` and using
+   > `http://keycloak:8080/...` directly.
+
+   Seeded users (`infra/keycloak/realm-export.json`) — `root-admin` satisfies every policy and is the
+   simplest choice for the demo:
+
+   | Username | Password | Role | Can do |
+      |---|---|---|---|
+   | `root-admin` | `root_admin_secret` | `root-admin` | everything (create tenants, plans, assign, keys) |
+   | `reseller-acme` | `reseller_secret` | `reseller-admin` | assign plans + keys within its subtree |
+   | `customer-beta` | `customer_secret` | `customer-admin` | read + mint keys within its tenant |
+
+   ```bash
+   TOKEN=$(curl -s --resolve keycloak:8080:127.0.0.1 \
+     http://keycloak:8080/realms/metricgate/protocol/openid-connect/token \
+     -d grant_type=password \
+     -d client_id=metricgate-admin \
+     -d client_secret=metricgate-admin-secret \
+     -d username=root-admin \
+     -d password=root_admin_secret \
+     | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+   echo "len: ${#TOKEN}"   # ~1100+, not 0
+   ```
+
+   The token expires after 5 minutes — re-run this if a later call starts returning `401`. In the
+   Scalar UI, paste the token under **Authorize** instead of the `curl` header. When debugging, use
+   `curl -i` so you see the status code and `WWW-Authenticate` header instead of an opaque empty body.
+4. **Create a tenant subtree → a plan → assign it → mint an API key.** `Type` must be one of
+   `Root | Reseller | SubReseller | Customer`; `Root` takes no `parentId`. Capture each returned `id`:
+
+   ```bash
+   # Root tenant
+   ROOT=$(curl -s -X POST http://localhost:5000/api/tenants \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"name":"Acme Root","type":"Root","parentId":null}' \
+     | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+
+   # Customer under the root
+   CUST=$(curl -s -X POST http://localhost:5000/api/tenants \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d "{\"name\":\"Beta Customer\",\"type\":\"Customer\",\"parentId\":\"$ROOT\"}" \
+     | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+
+   # Plan (low rate limit so the deny path is easy to trigger in step 5)
+   PLAN=$(curl -s -X POST http://localhost:5000/api/plans \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d "{\"ownerTenantId\":\"$ROOT\",\"name\":\"Starter\",\"monthlyQuota\":1000,\"rateLimitCapacity\":10,\"refillRatePerSecond\":1}" \
+     | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+
+   # Assign the plan to the customer
+   curl -s -X POST http://localhost:5000/api/tenants/$CUST/plan \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d "{\"planId\":\"$PLAN\"}"
+
+   # Mint an API key — the response field `plaintextKey` is shown ONCE; copy it now
+   curl -s -X POST http://localhost:5000/api/tenants/$CUST/api-keys \
+     -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+     -d '{"scopes":null,"expiresAt":null}'
+   ```
+5. Call `POST http://localhost:5001/check` with header `X-Api-Key: <plaintextKey>` → `allow` with the
+   resolved plan. Keep calling to exhaust the quota / rate limit → `deny` with reason
+   `quota_exceeded` / `rate_limited`.
+6. Change the plan's limits in Plans (`PATCH http://localhost:5000/api/plans/$PLAN`) → the next
+   `/check` reflects it within the invalidation window (Kafka → Redis), not just at TTL expiry.
+7. Open Jaeger `http://localhost:16686` (service `enforcement`): a single trace spans
+   `POST /check` → `GET /internal/resolve` (Plans) → `usage.events` publish → Usage `INSERT`.
+
+---
+
 ## 1. Investigate stuck enforcement decisions
 
 **Symptom:** `POST /check` keeps returning a stale answer — a revoked key still returns
