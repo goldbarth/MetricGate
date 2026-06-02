@@ -1070,6 +1070,39 @@ boundary). The bridge belongs in Enforcement:
 
 ---
 
+### #65 — Plans admin API returns 401: realm token missing `aud` claim
+**Labels:** `plans`, `auth`, `setup`
+
+Cross-service follow-up surfaced by #53. Tokens issued by the Keycloak dev realm
+carry no `aud` claim, so the Plans admin API's JWT bearer validation rejects them
+with 401. This blocks any flow that drives Plans through the admin API with a realm
+token. Independent of trace propagation — it just surfaced while exercising the path.
+
+Scope is the admin API only:
+
+- **`/check` path** is unaffected (no Keycloak; API-key auth)
+- **Enforcement → Plans internal resolve hop** (`/internal/resolve/{hash}`, #62) is
+  unaffected — it uses the internal HS256 scheme, not realm JWTs
+
+Fix options (pick one):
+
+- **Keycloak** — add an audience mapper to the realm client so issued tokens carry the
+  expected `aud` (preferred; keeps validation strict)
+- **Plans.Api** — relax JWT bearer config (`ValidAudience` / `ValidateAudience`) to match
+  what the realm actually issues
+
+**Workaround used in #53:** seeded the Plans DB directly to bypass the admin API.
+
+**Acceptance criteria:**
+- [ ] Valid realm token is accepted by the Plans admin API (no 401)
+- [ ] Audience validation behavior documented (mapper added, or relaxed config justified)
+- [ ] `/check` and internal resolve paths remain unchanged
+
+> Surfaced while working #53. Bypassed there via direct DB seeding; tracked here so the
+> admin-API auth path is fixed properly rather than left as a hidden workaround.
+
+---
+
 ## Summary
 
 | Milestone                          | Issues   | Count |
@@ -1080,5 +1113,5 @@ boundary). The bridge belongs in Enforcement:
 | M4: Counters & Rate Limits         | #36–#42  | 7     |
 | M5: Usage Service                  | #43–#52  | 10    |
 | M6: Hardening & Documentation      | #53–#61  | 9     |
-| Cross-service follow-ups           | #62–#64  | 3     |
-| **Total**                          |          | **64** |
+| Cross-service follow-ups           | #62–#65  | 4     |
+| **Total**                          |          | **65** |
