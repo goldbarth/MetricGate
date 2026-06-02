@@ -1094,12 +1094,20 @@ Fix options (pick one):
 **Workaround used in #53:** seeded the Plans DB directly to bypass the admin API.
 
 **Acceptance criteria:**
-- [ ] Valid realm token is accepted by the Plans admin API (no 401)
-- [ ] Audience validation behavior documented (mapper added, or relaxed config justified)
-- [ ] `/check` and internal resolve paths remain unchanged
+- [x] Valid realm token is accepted by the Plans admin API (no 401)
+- [x] Audience validation behavior documented (mapper added, or relaxed config justified)
+- [x] `/check` and internal resolve paths remain unchanged
 
-> Surfaced while working #53. Bypassed there via direct DB seeding; tracked here so the
-> admin-API auth path is fixed properly rather than left as a hidden workaround.
+**Resolution:** chose the strict option — added two `oidc-audience-mapper`s (`audience-plans` →
+`metricgate-admin`, `audience-usage` → `metricgate-usage`) to the `metricgate-admin` client in
+`infra/keycloak/realm-export.json`, so access tokens now carry `aud: [metricgate-admin,
+metricgate-usage]`. JWT bearer validation stays strict on all services. This also unblocks the
+Usage admin API (same `aud` gap). Verified live: `root-admin` password-grant token →
+`POST /api/tenants` returns **201** (was 401). `/check` (API-key) and the internal HS256 resolve
+hop were not touched.
+
+> Surfaced while working #53. Bypassed there via direct DB seeding; now fixed properly via the
+> audience mapper rather than left as a hidden workaround.
 
 ---
 
