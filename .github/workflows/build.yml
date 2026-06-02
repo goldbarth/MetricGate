@@ -1,11 +1,16 @@
-name: Deploy
+name: Build
+
+# Manually triggered on demand (not on every merge). Fires the ADO build
+# pipeline (azure-pipelines.yml) which builds and pushes the images to ghcr.io.
+# Deployment is intentionally separate: run azure-pipelines-deploy.yml from the
+# ADO UI when a deploy target exists.
 
 on:
   workflow_dispatch:
 
 jobs:
   trigger-ado:
-    name: Trigger Azure DevOps Pipeline
+    name: Trigger Azure DevOps Build Pipeline
     runs-on: ubuntu-latest
 
     steps:
