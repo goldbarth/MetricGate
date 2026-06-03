@@ -37,11 +37,16 @@ jobs:
         uses: dorny/paths-filter@v3
         id: filter
         with:
-          # backend: anything that is NOT exclusively under src/Bff — a
-          # BFF-only change leaves this empty and skips the backend suites.
+          # backend: only the backend services, their tests, and shared build
+          # files. Docs/infra/BFF changes no longer drag in the full suite.
           filters: |
             backend:
-              - '!src/Bff/**'
+              - 'src/Plans/**'
+              - 'src/Enforcement/**'
+              - 'src/Usage/**'
+              - 'tests/**'
+              - 'MetricGate.slnx'
+              - '.github/workflows/ci.yml'
             bff:
               - 'src/Bff/**'
               - '.github/workflows/ci.yml'
