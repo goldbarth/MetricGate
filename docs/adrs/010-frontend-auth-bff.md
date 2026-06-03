@@ -59,6 +59,16 @@ The BFF is the opposite case. Session management, silent token refresh, RP-initi
 
 **Service calls.** When the BFF calls Plans (and later Usage), it uses the Internal-JWT pattern from [ADR-009](009-service-to-service-auth.md) with its own issuer (`bff`) and the appropriate audience. The session cookie authenticates browser → BFF; the Internal JWT authenticates BFF → service. The two trust domains stay separate, as they do for the Enforcement → Plans edge.
 
+### Login flow as realized (#164)
+
+The authorization-code-with-PKCE flow is wired with ASP.NET Core's OIDC handler against the existing confidential Keycloak client `metricgate-admin`; the cookie scheme is the default, OIDC the default challenge and sign-out scheme. Three concrete decisions go beyond the high-level "Session" sketch above — two that sharpen the *tokens-server-side-only* guarantee, and one forced by an external constraint.
+
+- **Server-side sessions, not token-in-cookie.** Duende's server-side session store (`AddServerSideSessions`) keeps the access and refresh tokens in a server-side store; the browser cookie carries only an opaque session key. This makes *no token material reaches the browser* literally true rather than a claim resting on cookie encryption — even the encrypted-cookie (`SaveTokens` only) form places token bytes in the browser. The store is in-memory in development; a persistent store (EF/Redis) is required in production so sessions survive restarts and span instances.
+
+- **Session cookie hardening implies HTTPS in development.** The cookie is `httpOnly`, `Secure`, `SameSite=Strict`. `Secure` plus the OIDC handler's `SameSite=None` correlation/nonce cookies (which must survive the cross-site round trip to Keycloak) require the BFF to run over HTTPS — so local development runs over HTTPS too, not only production.
+
+- **Pushed Authorization Requests force exact redirect URIs.** .NET 10's OIDC handler defaults to `PushedAuthorizationBehavior.UseIfAvailable`, and Keycloak 26 advertises PAR, so the authorization request is pushed on the back channel and only a `request_uri` travels through the browser. Keycloak validates `redirect_uri` at the PAR endpoint and **rejects wildcard redirect URIs there** — including the `http://localhost:*/*` wildcard inherited from the V1 realm seed. The seed therefore registers the BFF's **exact** callbacks (`/signin-oidc`, `/signout-callback-oidc`). The alternative — disabling PAR (`PushedAuthorizationBehavior.Disable`) to keep wildcard redirects — was rejected: PAR is the more secure default (no authorization parameters or redirect target exposed in the browser URL) and exact redirect URIs remove the wildcard open-redirect surface. The cost is that the realm seed is now coupled to the BFF's host and port; any new BFF origin must register its own exact callbacks.
+
 ---
 
 ## Consequences
