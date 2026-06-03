@@ -275,6 +275,23 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  bff:
+    build:
+      context: .
+      dockerfile: src/Bff/Dockerfile
+    container_name: metricgate-bff
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+    ports:
+      - "${BFF_PORT}:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
 volumes:
   postgres-plans-data:
   postgres-enforcement-data:

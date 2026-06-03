@@ -7,6 +7,9 @@
     <Project Path="src/Plans/Plans.Domain/Plans.Domain.csproj" />
     <Project Path="src/Plans/Plans.Infrastructure/Plans.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Bff/">
+    <Project Path="src/Bff/Bff.csproj" />
+  </Folder>
   <Folder Name="/src/Enforcement/">
     <Project Path="src/Enforcement/Enforcement.Api/Enforcement.Api.csproj" />
     <Project Path="src/Enforcement/Enforcement.Application/Enforcement.Application.csproj" />
