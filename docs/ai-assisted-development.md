@@ -50,6 +50,14 @@ The honesty problem is specific: an AI-assisted timeline looks implausibly fast 
 83 commits total. Raw span sum ≈ 40 h; honest focused total **≈ 38 h** (the 05-21 and
 06-02 long days include breaks).
 
+**Plus upfront planning, not in the commit deltas: ≈ 2–3 days.** Before the first commit,
+scope was evaluated and the ~60 issues were written and sequenced (`scope-v1-*.md`,
+`metricgate-issues.md`). This is design/decomposition work that leaves no commit-timestamp
+trace, so it sits outside the table above. Counted for a complete effort picture: **≈ 38 h
+implementation + ~2–3 days planning**. The planning step is also where the without-AI baseline
+gap is *smallest* — scoping and issue-writing are judgement work the assistant accelerates far
+less than wiring-level implementation.
+
 ### Comparison
 
 | | Estimate | Basis |
