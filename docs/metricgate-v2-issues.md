@@ -30,7 +30,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## M7: BFF Foundation
 
-### #62 — Initialize BFF project (ASP.NET Core)
+### #162 — Initialize BFF project (ASP.NET Core)
 **Labels:** `setup`, `bff`
 
 - Create `src/Bff` ASP.NET Core project
@@ -45,7 +45,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #63 — Integrate Duende.BFF
+### #163 — Integrate Duende.BFF
 **Labels:** `bff`, `auth`
 
 - Add Duende.BFF package
@@ -59,7 +59,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #64 — Implement OIDC login flow through BFF against Keycloak
+### #164 — Implement OIDC login flow through BFF against Keycloak
 **Labels:** `bff`, `auth`
 
 - Authorization code flow with PKCE, server-side
@@ -74,7 +74,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #65 — Implement logout with server-side session invalidation
+### #165 — Implement logout with server-side session invalidation
 **Labels:** `bff`, `auth`
 
 - Logout endpoint clears server session
@@ -88,7 +88,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #66 — Implement silent token refresh server-side
+### #166 — Implement silent token refresh server-side
 **Labels:** `bff`, `auth`
 
 - Refresh tokens managed in the BFF, transparent to the browser
@@ -102,7 +102,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #67 — Implement CSRF / antiforgery protection
+### #167 — Implement CSRF / antiforgery protection
 **Labels:** `bff`, `auth`
 
 - Antiforgery on all state-changing requests
@@ -116,7 +116,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #68 — Implement internal-JWT forwarding BFF → Plans
+### #168 — Implement internal-JWT forwarding BFF → Plans
 **Labels:** `bff`, `auth`
 
 - Reuse the V1 internal-JWT service-to-service pattern
@@ -130,7 +130,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #69 — Configure same-origin serving of the Angular bundle
+### #169 — Configure same-origin serving of the Angular bundle
 **Labels:** `bff`, `setup`
 
 - Serve static assets from the Angular `dist/` output
@@ -144,7 +144,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #70 — Write ADR-010: Frontend Authentication via BFF Pattern
+### #170 — Write ADR-010: Frontend Authentication via BFF Pattern
 **Labels:** `documentation`
 
 - Document BFF over SPA-with-token rationale (XSS attack surface)
@@ -160,7 +160,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## M8: Angular Scaffold & Hierarchy
 
-### #71 — Scaffold Angular 21 app (zoneless, signal-first)
+### #171 — Scaffold Angular 21 app (zoneless, signal-first)
 **Labels:** `frontend`, `angular`, `setup`
 
 - `ng new` with Angular 21
@@ -175,7 +175,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #72 — Implement auth guard against BFF session
+### #172 — Implement auth guard against BFF session
 **Labels:** `frontend`, `angular`, `auth`
 
 - Route guard checks BFF session state
@@ -189,7 +189,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #73 — Implement login/logout wiring
+### #173 — Implement login/logout wiring
 **Labels:** `frontend`, `angular`, `auth`
 
 - Login triggers BFF redirect flow
@@ -203,7 +203,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #74 — Load tenant subtree via httpResource
+### #174 — Load tenant subtree via httpResource
 **Labels:** `frontend`, `angular`, `api`
 
 - `httpResource` keyed on the selected tenant signal
@@ -217,7 +217,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #75 — Implement subtree navigation UI
+### #175 — Implement subtree navigation UI
 **Labels:** `frontend`, `angular`
 
 - Tree/breadcrumb navigation across max 3 levels
@@ -231,7 +231,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #76 — Implement tenant creation with hierarchy validation
+### #176 — Implement tenant creation with hierarchy validation
 **Labels:** `frontend`, `angular`, `api`
 
 - Create-tenant form with parent selection
@@ -247,7 +247,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## M9: Move & Plans
 
-### #77 — Implement tenant move operation in the UI
+### #177 — Implement tenant move operation in the UI
 **Labels:** `frontend`, `angular`, `api`
 
 - Move action (re-parent a tenant)
@@ -261,7 +261,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #78 — Implement plan definition create/edit
+### #178 — Implement plan definition create/edit
 **Labels:** `frontend`, `angular`, `api`
 
 - Form for limits, rate-limit capacity, refill rate
@@ -275,7 +275,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #79 — Implement plan assignment with ceiling check
+### #179 — Implement plan assignment with ceiling check
 **Labels:** `frontend`, `angular`, `api`
 
 - Assign a plan to a tenant
@@ -289,7 +289,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #80 — Render overbooking warning as non-blocking notice
+### #180 — Render overbooking warning as non-blocking notice
 **Labels:** `frontend`, `angular`
 
 - Detect the overbooking warning in the assignment response
@@ -303,7 +303,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #81 — Visualize plan inheritance along the hierarchy
+### #181 — Visualize plan inheritance along the hierarchy
 **Labels:** `frontend`, `angular`
 
 - Show effective plan and where limits derive from the parent
@@ -318,7 +318,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## M10: Check-Path Demo Widget
 
-### #82 — Extend Keycloak realm seed with a demo API key
+### #182 — Extend Keycloak realm seed with a demo API key
 **Labels:** `setup`, `enforcement`
 
 - Add a pre-seeded demo API key to `infra/keycloak/realm-export.json` (or seed path)
@@ -332,7 +332,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #83 — Ensure /check returns counter remaining state
+### #183 — Ensure /check returns counter remaining state
 **Labels:** `enforcement`, `api`
 
 - Verify whether `/check` already returns remaining tokens / quota
@@ -346,7 +346,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #84 — Implement demo widget against /check
+### #184 — Implement demo widget against /check
 **Labels:** `frontend`, `angular`, `enforcement`
 
 - Widget sends requests to `/check` via the BFF using the demo key
@@ -360,7 +360,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #85 — Implement live history over requests (RxJS stream)
+### #185 — Implement live history over requests (RxJS stream)
 **Labels:** `frontend`, `angular`
 
 - Accumulate request results as a stream over time
@@ -376,7 +376,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## M11: Hardening & Documentation
 
-### #86 — Integration tests for the auth flow through the BFF
+### #186 — Integration tests for the auth flow through the BFF
 **Labels:** `bff`, `testing`
 
 - Login, callback, session, logout
@@ -390,7 +390,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #87 — UI error-path coverage
+### #187 — UI error-path coverage
 **Labels:** `frontend`, `testing`
 
 - Backend down, 401, 403, 409, 422 handled in the UI
@@ -404,7 +404,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #88 — README and documentation update
+### #188 — README and documentation update
 **Labels:** `documentation`
 
 - Add V2 section to README (BFF, frontend, demo widget)
@@ -421,11 +421,11 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ## Summary
 
-| Milestone                          | Issues   | Count |
-|------------------------------------|----------|-------|
-| M7: BFF Foundation                 | #62–#70  | 9     |
-| M8: Angular Scaffold & Hierarchy   | #71–#76  | 6     |
-| M9: Move & Plans                   | #77–#81  | 5     |
-| M10: Check-Path Demo Widget        | #82–#85  | 4     |
-| M11: Hardening & Documentation     | #86–#88  | 3     |
-| **Total**                          |          | **27** |
+| Milestone                          | Issues    | Count |
+|------------------------------------|-----------|-------|
+| M7: BFF Foundation                 | #162–#170 | 9     |
+| M8: Angular Scaffold & Hierarchy   | #171–#176 | 6     |
+| M9: Move & Plans                   | #177–#181 | 5     |
+| M10: Check-Path Demo Widget        | #182–#185 | 4     |
+| M11: Hardening & Documentation     | #186–#188 | 3     |
+| **Total**                          |           | **27** |
