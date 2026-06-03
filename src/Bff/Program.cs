@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
+using Duende.AccessTokenManagement.OpenIdConnect;
 using Duende.Bff;
 using Bff.Health;
 
@@ -24,6 +25,20 @@ builder.Services
         options.RevokeRefreshTokenOnLogout = true;
     })
     .AddServerSideSessions();
+
+// ── Silent token refresh (#166) ──────────────────────────────────────────────
+// Duende's user-token management (bundled with the BFF) refreshes the access token
+// on demand from the server-side refresh token, transparent to the browser: the
+// renewed token never touches the browser, and the refresh token stays in the
+// server-side session (ADR-010). The threshold is made explicit here — refresh once
+// the access token is within a minute of expiry (Duende's default) — so a token is
+// renewed just-in-time before it is used to forward a request to a backend service
+// (#168). A refresh that fails (e.g. the refresh token is revoked or the SSO session
+// ended) surfaces as a 401 to the frontend, which then re-initiates login.
+builder.Services.Configure<UserTokenManagementOptions>(options =>
+{
+    options.RefreshBeforeExpiration = TimeSpan.FromMinutes(1);
+});
 
 builder.Services
     .AddAuthentication(options =>

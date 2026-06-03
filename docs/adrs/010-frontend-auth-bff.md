@@ -81,6 +81,18 @@ Logout is the Duende.BFF management endpoint `/bff/logout`, auto-mapped by the v
 
 - **Logout-CSRF guard.** Duende's logout endpoint requires the session id as a `?sid=` query parameter — surfaced to the frontend through the `bff:logout_url` claim on `/bff/user` — so a third-party page cannot force a logout by linking to `/bff/logout`.
 
+### Token refresh as realized (#166)
+
+Silent refresh is provided by Duende's user-token management (`Duende.AccessTokenManagement`, bundled with the BFF) on top of the server-side session from #164. The mechanism and, importantly, its boundary:
+
+- **On-demand, at token use.** The access token is refreshed when it is *consumed* — when the BFF forwards a request to a backend service and asks the session for a user access token. `UserTokenManagementOptions.RefreshBeforeExpiration` (set explicitly to one minute, Duende's default) refreshes the token once it is within that window of expiry, using the refresh token held in the server-side session. The renewed token is written back to the session; the browser is never involved and never sees a token. There is no proactive background refresh — loading the session for a non-forwarding request (e.g. `/bff/user`) does not refresh, which was confirmed empirically.
+
+- **The trigger lives with forwarding (#168).** Because refresh happens at the point a token is used, the only production trigger is the backend forward introduced in #168. The end-to-end "expired token refreshed before forwarding" and "refresh failure → 401" paths are exercised there, and covered by the auth-flow integration tests in #186. What #166 settles is the configuration and the guarantee, not a new trigger.
+
+- **Refresh failure forces re-login.** When the refresh token is rejected — revoked on logout (#165) or the Keycloak SSO session has ended — the token request fails and the forwarded call returns a clean 401 to the frontend, which re-initiates the login flow. No partial or stale token is forwarded.
+
+- **The refresh token never reaches the browser.** It lives only in the server-side session store — verified in #164 (the cookie is an opaque DataProtection blob). This is the property that makes server-side refresh meaningful: a browser-held refresh token would defeat the BFF pattern entirely.
+
 ---
 
 ## Consequences
