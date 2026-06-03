@@ -14,7 +14,7 @@
 A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
 
 > **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
-> **V2 (planned):** Angular + TypeScript admin frontend, separate effort.
+> **V2 (in development):** ASP.NET Core BFF + Angular/TypeScript admin frontend — see [Scope V2](docs/scope-v2-en.md) ([Deutsch](docs/scope-v2-de.md)) and the [V2 issues & milestones](docs/metricgate-v2-issues.md).
 
 ---
 
@@ -152,7 +152,7 @@ All ADRs are in [`docs/adrs/`](docs/adrs/).
 - Schema registry for Kafka events — JSON, versioning by convention
 - Webhook notifications — reports are pulled
 - Full observability stack — OpenTelemetry to Jaeger only (Prometheus/Grafana already demonstrated in [Ingestor](https://github.com/goldbarth/Ingestor))
-- Admin frontend — planned as V2 in Angular + TypeScript
+- Admin frontend — moved to V2, now in development (BFF + Angular/TypeScript); see [Scope V2](docs/scope-v2-en.md)
 
 ---
 
@@ -247,6 +247,9 @@ Full evaluation, per-session measurement, and trade-off rationale: [Engineering 
 
 - [Scope V1 (English)](docs/scope-v1-en.md)
 - [Scope V1 (Deutsch)](docs/scope-v1-de.md)
+- [Scope V2 (English)](docs/scope-v2-en.md) — in development
+- [Scope V2 (Deutsch)](docs/scope-v2-de.md) — in Entwicklung
+- [V2 Issues & Milestones](docs/metricgate-v2-issues.md)
 - [Architecture Decision Records](docs/adrs/)
 - [Benchmark results](docs/benchmarks.md)
 - [Operational runbook](docs/runbook.md)
