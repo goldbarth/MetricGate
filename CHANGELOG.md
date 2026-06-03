@@ -3,6 +3,28 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-06-03
+
+### Bug fixes
+
+- **fix(plans):** Exempt OpenAPI and Scalar routes from auth fallback policy ([#158](https://github.com/goldbarth/MetricGate/pull/158))
+    - `/openapi/v1.json` and `/scalar` returned `401` in browser
+    - Global `FallbackPolicy` (`RequireAuthenticatedUser`) covered all routes without an explicit policy, including docs/OpenAPI endpoints
+    - Added `.AllowAnonymous()` to `MapOpenApi()` and `MapScalarApiReference()`, matching the `/health` pattern and the Enforcement/Usage services
+
+### Other changes
+
+- CI: Split build and deploy into separate pipelines; add Usage API pipelines ([#153](https://github.com/goldbarth/MetricGate/pull/153) [#154](https://github.com/goldbarth/MetricGate/pull/154) [#155](https://github.com/goldbarth/MetricGate/pull/155) [#156](https://github.com/goldbarth/MetricGate/pull/156) [#157](https://github.com/goldbarth/MetricGate/pull/157))
+- Docs: Add demo runbook instructions and AI-assisted development notes ([#160](https://github.com/goldbarth/MetricGate/pull/160) [#161](https://github.com/goldbarth/MetricGate/pull/161))
+
+### Links
+
+- [README](README.md)
+- [Architecture Decision Records](docs/adrs)
+- [Operational runbook](docs/runbook.md)
+
+[1.0.1]: https://github.com/goldbarth/MetricGate/releases/tag/v1.0.1
+
 ## [1.0.0] — 2026-06-02
 
 ### Summary
