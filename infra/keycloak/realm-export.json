@@ -19,10 +19,11 @@
       "directAccessGrantsEnabled": true,
       "serviceAccountsEnabled": true,
       "redirectUris": [
-        "http://localhost:*/*"
+        "https://localhost:7003/signin-oidc",
+        "https://localhost:7003/signout-callback-oidc"
       ],
       "webOrigins": [
-        "http://localhost:*"
+        "https://localhost:7003"
       ],
       "defaultClientScopes": [
         "web-origins",
