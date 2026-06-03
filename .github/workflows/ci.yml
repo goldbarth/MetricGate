@@ -17,8 +17,39 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
+  # Detect which tier changed so we only run the relevant suites. The workflow
+  # itself always runs (no path filter on the trigger), so the gate job below
+  # always reports a status — the single required check for branch protection.
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+      contents: read
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      bff: ${{ steps.filter.outputs.bff }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Filter changed paths
+        uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # backend: anything that is NOT exclusively under src/Bff — a
+          # BFF-only change leaves this empty and skips the backend suites.
+          filters: |
+            backend:
+              - '!src/Bff/**'
+            bff:
+              - 'src/Bff/**'
+              - '.github/workflows/ci.yml'
+
   unit-tests:
     name: Unit & Architecture Tests
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     permissions:
       checks: write
@@ -74,6 +105,8 @@ jobs:
 
   integration-tests:
     name: Integration Tests
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     permissions:
       checks: write
@@ -125,3 +158,86 @@ jobs:
           name: Integration Test Results
           path: test-results/*.trx
           reporter: dotnet-trx
+
+  bff:
+    name: BFF Build & Test
+    needs: changes
+    if: needs.changes.outputs.bff == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      checks: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-bff-${{ hashFiles('src/Bff/**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-bff-
+            ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore src/Bff/Bff.csproj
+
+      - name: Build
+        run: dotnet build src/Bff/Bff.csproj -c Release --no-restore
+
+      - name: Run BFF tests
+        run: |
+          # Run any BFF test projects under tests/Bff. No test project exists
+          # yet (only the health endpoint); this step is a no-op until one lands.
+          shopt -s nullglob
+          projects=(tests/Bff/**/*.csproj)
+          if [ ${#projects[@]} -eq 0 ]; then
+            echo "No BFF test projects found — skipping."
+            exit 0
+          fi
+          status=0
+          for proj in "${projects[@]}"; do
+            name=$(basename "$proj" .csproj)
+            dotnet test "$proj" -c Release \
+              --logger "trx;LogFileName=$name.trx" \
+              --results-directory ./test-results || status=1
+          done
+          exit $status
+
+      - name: Publish test results
+        uses: dorny/test-reporter@v1
+        if: always() && hashFiles('test-results/*.trx') != ''
+        with:
+          name: BFF Test Results
+          path: test-results/*.trx
+          reporter: dotnet-trx
+
+  # Single required status check. Always runs so branch protection never gets
+  # stuck pending on a path-filtered skip; fails only if a job that actually
+  # ran did not succeed. Skipped jobs (wrong tier) are treated as passing.
+  ci-gate:
+    name: CI Gate
+    needs: [unit-tests, integration-tests, bff]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify tier jobs
+        run: |
+          unit='${{ needs.unit-tests.result }}'
+          integration='${{ needs.integration-tests.result }}'
+          bff='${{ needs.bff.result }}'
+          echo "unit-tests=$unit integration-tests=$integration bff=$bff"
+          for r in "$unit" "$integration" "$bff"; do
+            if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then
+              echo "A tier job did not succeed."
+              exit 1
+            fi
+          done
+          echo "All jobs that ran succeeded (skipped tiers ignored)."
