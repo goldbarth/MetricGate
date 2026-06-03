@@ -69,6 +69,18 @@ The authorization-code-with-PKCE flow is wired with ASP.NET Core's OIDC handler 
 
 - **Pushed Authorization Requests force exact redirect URIs.** .NET 10's OIDC handler defaults to `PushedAuthorizationBehavior.UseIfAvailable`, and Keycloak 26 advertises PAR, so the authorization request is pushed on the back channel and only a `request_uri` travels through the browser. Keycloak validates `redirect_uri` at the PAR endpoint and **rejects wildcard redirect URIs there** — including the `http://localhost:*/*` wildcard inherited from the V1 realm seed. The seed therefore registers the BFF's **exact** callbacks (`/signin-oidc`, `/signout-callback-oidc`). The alternative — disabling PAR (`PushedAuthorizationBehavior.Disable`) to keep wildcard redirects — was rejected: PAR is the more secure default (no authorization parameters or redirect target exposed in the browser URL) and exact redirect URIs remove the wildcard open-redirect surface. The cost is that the realm seed is now coupled to the BFF's host and port; any new BFF origin must register its own exact callbacks.
 
+### Logout flow as realized (#165)
+
+Logout is the Duende.BFF management endpoint `/bff/logout`, auto-mapped by the v4 middleware — no endpoint code of our own. The login wiring (#164) already carries it; the work here was to make the guarantees explicit and verify them. Four behaviors together ensure a logout actually ends the session everywhere, not just in the browser.
+
+- **Server-side invalidation, not just cookie clearing.** Because the session is server-side, logout deletes the session-store entry. Verified by replay: a session cookie captured before logout returns `401` when reused afterwards — the cookie is still a valid DataProtection blob, but the server no longer recognizes the session. The response additionally clears the cookie (`Set-Cookie` with a 1970 expiry).
+
+- **Refresh-token revocation at Keycloak.** `BffOptions.RevokeRefreshTokenOnLogout` (Duende's default, set explicitly to keep the guarantee visible) sends a request to Keycloak's `revoke` endpoint on sign-out, so the session's long-lived credential cannot be reused after logout. Invalidation reaches the IdP, not only the local store.
+
+- **RP-initiated end-session.** With `DefaultSignOutScheme = oidc`, `/bff/logout` redirects to Keycloak's `end_session_endpoint` with an `id_token_hint` and `post_logout_redirect_uri`, terminating the Keycloak SSO session, then returns via `/signout-callback-oidc`. The post-logout target reuses the client's exact redirect URIs (`post.logout.redirect.uris = +`), so the same exact-URI constraint from the login flow applies.
+
+- **Logout-CSRF guard.** Duende's logout endpoint requires the session id as a `?sid=` query parameter — surfaced to the frontend through the `bff:logout_url` claim on `/bff/user` — so a third-party page cannot force a logout by linking to `/bff/logout`.
+
 ---
 
 ## Consequences

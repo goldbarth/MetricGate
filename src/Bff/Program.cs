@@ -14,7 +14,16 @@ var oidc = builder.Configuration.GetSection("Oidc");
 // cookie carries only a session key, never token material (ADR-010, src/Bff/CLAUDE.md).
 // In-memory store for development — a persistent store (EF/Redis) is required in
 // production so sessions survive restarts and span instances.
-builder.Services.AddBff().AddServerSideSessions();
+builder.Services
+    .AddBff(options =>
+    {
+        // On logout, revoke the refresh token at Keycloak so the session's long-lived
+        // credential cannot be reused after sign-out — server-side invalidation extends
+        // to the IdP, not just the local session store. Duende's default is already true;
+        // set explicitly to make the logout guarantee visible in the security pipeline (#165).
+        options.RevokeRefreshTokenOnLogout = true;
+    })
+    .AddServerSideSessions();
 
 builder.Services
     .AddAuthentication(options =>
