@@ -1,7 +1,10 @@
 <header>
   <h1>{{ title() }}</h1>
-  @if (auth.name(); as name) {
-    <span>{{ name }}</span>
+  @if (auth.isAuthenticated()) {
+    <span>{{ auth.name() }}</span>
+    <button type="button" (click)="auth.logout()">Sign out</button>
+  } @else {
+    <button type="button" (click)="auth.login()">Sign in</button>
   }
 </header>
 <main>

@@ -34,6 +34,28 @@ export class Auth {
     return lookup('name') ?? lookup('preferred_username') ?? lookup('sub') ?? null;
   });
 
+  /**
+   * The session-bound logout URL. Duende's `/bff/logout` requires the session id as a `?sid=`
+   * query parameter (a logout-CSRF guard, ADR-010 #165); it is surfaced as the `bff:logout_url`
+   * claim on `/bff/user`, so logout must use this value rather than a hand-built `/bff/logout`.
+   */
+  readonly logoutUrl = computed(
+    () => (this.userSig()?.find((c) => c.type === 'bff:logout_url')?.value as string | undefined) ?? null,
+  );
+
+  /** Starts the BFF server-side OIDC login (full-page navigation), returning to `returnUrl` after. */
+  login(returnUrl = '/'): void {
+    window.location.assign(`/bff/login?returnUrl=${encodeURIComponent(returnUrl)}`);
+  }
+
+  /** Ends the session via the BFF's session-bound logout URL (full-page navigation). */
+  logout(): void {
+    const url = this.logoutUrl();
+    if (url) {
+      window.location.assign(url);
+    }
+  }
+
   private sessionLoad?: Promise<boolean>;
 
   /**

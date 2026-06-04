@@ -7,6 +7,7 @@ import { Auth } from './auth';
 describe('Auth', () => {
   let service: Auth;
   let httpMock: HttpTestingController;
+  let assign: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -14,9 +15,15 @@ describe('Auth', () => {
     });
     service = TestBed.inject(Auth);
     httpMock = TestBed.inject(HttpTestingController);
+    // jsdom's window.location is non-configurable; replace it for navigation assertions.
+    assign = vi.fn();
+    vi.stubGlobal('location', { assign });
   });
 
-  afterEach(() => httpMock.verify());
+  afterEach(() => {
+    httpMock.verify();
+    vi.unstubAllGlobals();
+  });
 
   it('should be created', () => {
     expect(service).toBeTruthy();
@@ -56,5 +63,31 @@ describe('Auth', () => {
     await Promise.all([first, second]);
     expect(service.name()).toBe('bob');
     // expectOne above already asserts a single outstanding request; verify() in afterEach confirms no more.
+  });
+
+  it('login navigates to the BFF login with an encoded returnUrl', () => {
+    service.login('/tenants/123');
+    expect(assign).toHaveBeenCalledWith('/bff/login?returnUrl=%2Ftenants%2F123');
+  });
+
+  it('login defaults the returnUrl to the root', () => {
+    service.login();
+    expect(assign).toHaveBeenCalledWith('/bff/login?returnUrl=%2F');
+  });
+
+  it('logout navigates to the session-bound bff:logout_url claim', async () => {
+    const promise = service.ensureLoaded();
+    httpMock
+      .expectOne('/bff/user')
+      .flush([{ type: 'bff:logout_url', value: '/bff/logout?sid=xyz' }]);
+    await promise;
+
+    service.logout();
+    expect(assign).toHaveBeenCalledWith('/bff/logout?sid=xyz');
+  });
+
+  it('logout does nothing without a session', () => {
+    service.logout();
+    expect(assign).not.toHaveBeenCalled();
   });
 });
