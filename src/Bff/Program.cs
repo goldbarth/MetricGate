@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Duende.AccessTokenManagement.OpenIdConnect;
 using Duende.Bff;
 using Bff.Health;
+using Bff.Plans;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -106,6 +107,22 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddHealthChecks();
 
+// ── BFF → Plans edge (#168) ───────────────────────────────────────────────────
+// Service-to-service authentication only: the named "Plans" client attaches a freshly
+// minted Internal JWT (issuer "bff", audience "plans") to every outbound request via the
+// DelegatingHandler. Plans validates it under its Internal scheme (ADR-009/ADR-010). This
+// wiring carries no executing forward of user operations — the first such endpoint, with
+// the BFF authorization layer in front of it, is M8 work.
+builder.Services.Configure<PlansClientOptions>(
+    builder.Configuration.GetSection(PlansClientOptions.SectionName));
+builder.Services.AddSingleton<InternalJwtGenerator>();
+builder.Services.AddTransient<InternalJwtHandler>();
+builder.Services
+    .AddHttpClient(PlansClientOptions.HttpClientName, client =>
+        client.BaseAddress = new Uri(builder.Configuration[$"{PlansClientOptions.SectionName}:BaseUrl"]
+            ?? throw new InvalidOperationException("PlansClient:BaseUrl is not configured.")))
+    .AddHttpMessageHandler<InternalJwtHandler>();
+
 var app = builder.Build();
 
 app.UseAuthentication();
@@ -115,6 +132,8 @@ app.UseAuthorization();
 // Duende.BFF v4 auto-maps the management endpoints (/bff/login, /bff/logout,
 // /bff/user, …) via AutomaticallyRegisterBffMiddleware; an explicit
 // MapBffManagementEndpoints() call would be ignored.
+
+app.MapPlansEdgeEndpoints();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
