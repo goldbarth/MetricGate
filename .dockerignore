@@ -4,6 +4,12 @@
 **/out/
 **/publish/
 
+# Node / Angular: deps are restored inside the client build stage and the bundle is built
+# there. Never copy local node_modules, caches, or stale wwwroot output into the image.
+**/node_modules/
+**/.angular/
+src/Bff/wwwroot/
+
 # Version control & CI
 .git/
 .gitignore
