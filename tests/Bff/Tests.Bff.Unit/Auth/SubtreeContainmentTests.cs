@@ -63,4 +63,10 @@ public sealed class SubtreeContainmentTests
     [Fact]
     public void UnknownTarget_FromForeignTree_IsNotContained() =>
         SubtreeContainment.Contains(BranchSubtree, Branch, Guid.NewGuid()).ShouldBeFalse();
+
+    [Fact]
+    public void EmptyHierarchy_TargetEqualsRoot_IsNotContained() =>
+        // A target absent from the hierarchy (here: empty) is never contained, even when it equals
+        // root — the caller's own tenant not existing in Plans must not be a false positive.
+        SubtreeContainment.Contains([], Branch, Branch).ShouldBeFalse();
 }

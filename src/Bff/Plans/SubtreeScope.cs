@@ -17,8 +17,17 @@ public static class SubtreeScope
         Guid callerRoot,
         Guid requestedRoot)
     {
-        if (!SubtreeContainment.Contains(hierarchy, callerRoot, requestedRoot))
+        // Re-rooting at a different node requires that node to be within the caller's subtree;
+        // otherwise it is a cross-tenant read (null → 403). Reading the caller's own root needs no
+        // containment check — it is theirs by definition.
+        if (requestedRoot != callerRoot && !SubtreeContainment.Contains(hierarchy, callerRoot, requestedRoot))
             return null;
+
+        // The requested root may be absent from the fetched data — e.g. the caller's own tenant is
+        // not provisioned in Plans, so the hierarchy is empty. That is an empty subtree, not an error
+        // and not a 403; serve nothing rather than dereferencing a missing root node.
+        if (hierarchy.All(n => n.Id != requestedRoot))
+            return [];
 
         return RootedAt(hierarchy, requestedRoot);
     }
