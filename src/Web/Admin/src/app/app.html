@@ -1,5 +1,8 @@
 <header>
   <h1>{{ title() }}</h1>
+  @if (auth.name(); as name) {
+    <span>{{ name }}</span>
+  }
 </header>
 <main>
   <router-outlet />
