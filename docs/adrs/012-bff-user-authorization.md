@@ -62,6 +62,8 @@ The BFF holds the session and therefore knows the logged-in user's roles and ten
 
 **Failure is a clean 403.** A user attempting an operation outside their role or subtree is rejected by the BFF with a 403 before any Plans call is made. The unauthorized action never reaches Plans.
 
+**How Plans accepts the writes.** Plans exposes parallel Internal-scheme write endpoints (`POST /internal/tenants`, …) under `Policies.Internal`, mirroring the read side (`/internal/tenants/{id}/subtree`). The whole BFF → Plans edge — read and write — runs over the one `/internal/*` pattern, a single trust domain with a single scheme. The V1 user-facing admin routes (`/api/tenants`, …) with their Keycloak role policies are **deliberately retained, not removed** — they become clientless but stay intact. Retention is the cheap, reversible choice: it keeps the V1 authorization tests green (they still exercise a real route), avoids a breaking change to V1 semantics, and — most importantly — preserves Plans' own user-authorization logic as a reactivation path for the revisit conditions below. Removing the Keycloak routes would make the single-enforcement trade-off irreversible: the second line of defense would be deleted, not merely dormant. The redundancy is documented rather than eliminated.
+
 ---
 
 ## Consequences
@@ -84,6 +86,6 @@ The BFF holds the session and therefore knows the logged-in user's roles and ten
 
 ### When to revisit
 
-- **A direct-to-Plans admin path appears.** If tooling, a migration job, or a second client ever needs Plans' admin endpoints without going through the BFF, single enforcement at the BFF is no longer sufficient — Plans must re-acquire user authorization (Option B becomes necessary), because the "only via BFF" premise is broken.
-- **Defense in depth becomes a requirement.** If a security review or compliance mandate requires that no single component's failure can bypass tenant isolation, enforcement must exist at both the BFF and Plans, which means giving Plans user context (Option B) in addition to the BFF check.
+- **A direct-to-Plans admin path appears.** If tooling, a migration job, or a second client ever needs Plans' admin endpoints without going through the BFF, single enforcement at the BFF is no longer sufficient — Plans must re-acquire user authorization (Option B becomes necessary), because the "only via BFF" premise is broken. The retained `/api/*` Keycloak routes are the reactivation path: they are re-enabled rather than rebuilt.
+- **Defense in depth becomes a requirement.** If a security review or compliance mandate requires that no single component's failure can bypass tenant isolation, enforcement must exist at both the BFF and Plans, which means giving Plans user context (Option B) in addition to the BFF check. Again, the dormant `/api/*` routes make this a reactivation, not a rewrite.
 - **The BFF authorization and the Plans V1 handler drift.** If the two encodings of the subtree rule diverge in behavior, consolidate to one authoritative implementation shared across tiers rather than maintaining two.
