@@ -1,9 +1,16 @@
-import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
+import {
+  ApplicationConfig,
+  inject,
+  provideAppInitializer,
+  provideBrowserGlobalErrorListeners,
+  provideZonelessChangeDetection,
+} from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { csrfInterceptor } from './csrf.interceptor';
+import { Auth } from './auth/auth';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -16,5 +23,9 @@ export const appConfig: ApplicationConfig = {
     // withFetch enables the fetch-based HttpClient that httpResource builds on; the CSRF
     // interceptor attaches the BFF's X-CSRF header to mutating requests (ADR-010).
     provideHttpClient(withFetch(), withInterceptors([csrfInterceptor])),
+    // Resolve the BFF session once before the app renders (#172) so the shell and components
+    // have the user context immediately and the auth guard reads a settled signal. The load
+    // never rejects (no session → unauthenticated), so it cannot block bootstrap.
+    provideAppInitializer(() => inject(Auth).ensureLoaded()),
   ]
 };
