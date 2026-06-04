@@ -1,27 +1,78 @@
-import { Injectable, signal } from '@angular/core';
+import { computed, Injectable, signal } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 
 import { TenantNode } from './tenant';
 
 /**
- * Tenant subtree state for the admin slice (#174), signal-first per src/Bff/CLAUDE.md. The subtree
- * is an httpResource keyed on the selected-tenant signal: the loader re-runs automatically whenever
- * the selection changes, fetching the subtree rooted at that node (or the caller's own root when no
- * node is selected). The BFF scopes every response to the logged-in admin's subtree (ADR-012).
+ * Tenant subtree state for the admin slice (#174/#175), signal-first per src/Bff/CLAUDE.md.
+ *
+ * The subtree is an httpResource keyed on the {@link viewRoot} signal: the loader re-runs
+ * automatically whenever the viewed root changes, fetching the subtree rooted there (or the
+ * caller's own root when null). The BFF scopes every response to the logged-in admin's subtree
+ * (ADR-012).
+ *
+ * Node {@link selectedTenantId selection} is deliberately separate from the resource key: selecting
+ * a node highlights it and drives the dependent views, but does not re-fetch — the whole subtree
+ * (max three levels, small) is already loaded, so navigation is client-side over the adjacency list.
  */
 @Injectable({ providedIn: 'root' })
 export class Tenants {
-  /** The selected node that roots the loaded subtree; null means the caller's own root. */
+  /** Root of the loaded subtree; null = the caller's own root. Changing it re-runs the loader. */
+  readonly viewRoot = signal<string | null>(null);
+
+  /** The selected node — drives the breadcrumb highlight and dependent views; no re-fetch. */
   readonly selectedTenantId = signal<string | null>(null);
 
   readonly subtree = httpResource<TenantNode[]>(
     () => {
-      const id = this.selectedTenantId();
+      const id = this.viewRoot();
       const params: Record<string, string> = id ? { tenantId: id } : {};
       return { url: '/api/subtree', params };
     },
     { defaultValue: [] },
   );
+
+  /** Flat node list as loaded (adjacency via parentId). */
+  readonly nodes = computed(() => this.subtree.value());
+
+  private readonly byId = computed(() => new Map(this.nodes().map((n) => [n.id, n])));
+
+  /** Children grouped by parent id, for the recursive tree rendering. */
+  readonly childrenByParent = computed(() => {
+    const map = new Map<string, TenantNode[]>();
+    for (const node of this.nodes()) {
+      if (node.parentId !== null) {
+        (map.get(node.parentId) ?? map.set(node.parentId, []).get(node.parentId)!).push(node);
+      }
+    }
+    return map;
+  });
+
+  /** Top-level nodes of the loaded subtree: no parent, or a parent outside the loaded set. */
+  readonly roots = computed(() => {
+    const ids = new Set(this.nodes().map((n) => n.id));
+    return this.nodes().filter((n) => n.parentId === null || !ids.has(n.parentId));
+  });
+
+  /** Path from the loaded root down to the selected node (inclusive), for the breadcrumb. */
+  readonly breadcrumb = computed<TenantNode[]>(() => {
+    const selected = this.selectedTenantId();
+    if (selected === null) {
+      return [];
+    }
+    const map = this.byId();
+    const path: TenantNode[] = [];
+    let current = map.get(selected);
+    while (current) {
+      path.unshift(current);
+      current = current.parentId !== null ? map.get(current.parentId) : undefined;
+    }
+    return path;
+  });
+
+  childrenOf(id: string): TenantNode[] {
+    return this.childrenByParent().get(id) ?? [];
+  }
 
   select(id: string | null): void {
     this.selectedTenantId.set(id);

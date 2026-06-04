@@ -1,0 +1,44 @@
+@if (tenants.subtree.isLoading()) {
+  <p>Loading subtree…</p>
+} @else if (tenants.subtree.error()) {
+  <p role="alert">Could not load the tenant subtree.</p>
+} @else {
+  @if (tenants.breadcrumb().length) {
+    <nav aria-label="Breadcrumb">
+      <ol>
+        @for (crumb of tenants.breadcrumb(); track crumb.id) {
+          <li>
+            <button type="button" (click)="tenants.select(crumb.id)">{{ crumb.name }}</button>
+          </li>
+        }
+      </ol>
+    </nav>
+  }
+
+  <!-- Recursive tree over the adjacency list; the template re-enters itself per child level. -->
+  <ng-template #branch let-nodes>
+    <ul>
+      @for (node of nodes; track node.id) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="tenants.selectedTenantId() === node.id ? 'true' : null"
+            (click)="tenants.select(node.id)"
+          >
+            {{ node.name }} <small>{{ node.type }}</small>
+          </button>
+          @if (tenants.childrenOf(node.id).length) {
+            <ng-container
+              [ngTemplateOutlet]="branch"
+              [ngTemplateOutletContext]="{ $implicit: tenants.childrenOf(node.id) }"
+            />
+          }
+        </li>
+      } @empty {
+        <li>No tenants in scope.</li>
+      }
+    </ul>
+  </ng-template>
+
+  <ng-container [ngTemplateOutlet]="branch" [ngTemplateOutletContext]="{ $implicit: tenants.roots() }" />
+}
