@@ -95,6 +95,40 @@ Silent refresh is provided by Duende's user-token management (`Duende.AccessToke
 
 - **The refresh token never reaches the browser.** It lives only in the server-side session store — verified in #164 (the cookie is an opaque DataProtection blob). This is the property that makes server-side refresh meaningful: a browser-held refresh token would defeat the BFF pattern entirely.
 
+### CSRF protection as realized (#167)
+
+The CSRF sub-decision above (Duende's static custom-header check over ASP.NET antiforgery) was made concrete with no new mechanism — only the contract made explicit and the convention fixed.
+
+- **The anti-forgery contract is explicit in `AddBff` options.** Duende's anti-forgery middleware is auto-registered with `UseBff()`; the header name (`X-CSRF`) and value (`1`) are set explicitly in `Program.cs` — Duende's defaults, pinned so the contract is visible in the security pipeline and stable for the Angular client. `DisableAntiForgeryCheck` is a typed wrapper left at its enabled default.
+
+- **The check applies only to endpoints carrying BFF API metadata.** Duende attaches the anti-forgery requirement to BFF API endpoints (remote `MapRemoteBffApiEndpoint`, local `.AsBffApiEndpoint()`); safe methods (GET/HEAD/OPTIONS) and the management endpoints (`/bff/login`, `/bff/user`) are exempt. The defence is the custom-header requirement plus the `SameSite=Strict` session cookie — a cross-site caller can set neither.
+
+- **The convention is a standing constraint, documented in `src/Bff/CLAUDE.md`.** Every mutating route is registered as a BFF API endpoint so the check is attached automatically; skipping it requires the deliberate, reviewed opt-out `IBffApiSkipAntiForgery`, never the default. The Angular side sends the static `X-CSRF: 1` via a default-header interceptor (it is not a cookie-derived token); that client wiring is deferred to the scaffold (#171).
+
+### Internal-JWT edge as realized (#168)
+
+The BFF → Plans edge auth was built **on its own**, deliberately without an executing forward endpoint and without a generic `/api/{**path}` pass-through. The rationale: until user authorization (roles + subtree) is enforced at the BFF, a session-gated pass-through is an authorization gap — any logged-in user could trigger arbitrary Plans `/api` operations carrying an Internal JWT that Plans executes on service trust. The mechanism must not exist without its control.
+
+- **Service identity only, mirroring Enforcement.** `InternalJwtGenerator` mints an HS256 token (issuer `bff`, audience `plans`, subject `bff-service`, 5-minute lifetime) over the shared secret, exactly as Enforcement does ([ADR-009](009-service-to-service-auth.md)). It carries no user, tenant, or role claims, so it can never satisfy Plans' user-facing policies — user authorization stays the BFF's job.
+
+- **Per-request token attachment.** The token is attached by a `DelegatingHandler` on a named `HttpClient` ("Plans"), not by mutating `HttpClient.DefaultRequestHeaders` — the client is reused across concurrent requests, and each call gets its own fresh, short-lived token in isolation.
+
+- **Plans admits the BFF as a second Internal-scheme caller.** Plans' Internal `JwtBearer` scheme now validates `ValidIssuers` `["enforcement", "bff"]`; `MapInboundClaims` is disabled so raw JWT claim names are kept and `sub` identifies the calling service. The Keycloak user scheme and the Internal scheme stay mutually exclusive, as for the Enforcement edge.
+
+- **The edge is verified against an Internal-scheme endpoint.** A dedicated, side-effect-free `/internal/ping` on Plans sits behind `Policies.Internal` (never anonymous — an anonymous ping would verify nothing) and echoes the caller's subject. The BFF exposes a session-gated `GET /diagnostics/plans-edge` (`RequireAuthorization` + `AsBffApiEndpoint`, so an unauthenticated session is rejected with 401 rather than redirected) that calls it and reports which service identity was admitted. This is a fixed verification call, not a forward of user operations.
+
+- **The executing forward is M8 work.** The first executing forward endpoint, the BFF authorization layer, and the first concrete admin route (tenant creation) land together in M8; the end-to-end auth-flow integration tests are #186.
+
+### Same-origin serving as realized (#169)
+
+The same-origin topology was wired so the API and the SPA share one origin, with the SPA shell loading anonymously.
+
+- **Static assets are served before authentication.** `UseStaticFiles()` runs ahead of the auth middleware so the SPA shell and its assets load anonymously; the app then calls `/bff/user`, gets a 401 when no session exists, and drives the login flow itself. Requiring auth on the shell would redirect to OIDC before the SPA could ever load.
+
+- **A SPA fallback resolves deep links.** `MapFallbackToFile("index.html")` runs last and only when no other endpoint matched, so client-side deep links (e.g. `/tenants/123`) survive a browser refresh instead of 404-ing, while the API surface (`/bff/*`, `/signin-oidc`, `/diagnostics/*`, `/health`) keeps matching first. A placeholder `index.html` is served until the real Angular 21 build output replaces it (#171); the serving plumbing is unchanged by that swap.
+
+- **Verified at runtime.** `/` and deep links return the bundle (`text/html`), `/health` stays JSON, and `/bff/user` and `/diagnostics/plans-edge` stay 401 — confirming static and API coexist on one origin.
+
 ---
 
 ## Consequences
