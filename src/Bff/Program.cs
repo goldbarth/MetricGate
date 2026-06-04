@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Duende.AccessTokenManagement.OpenIdConnect;
+using Microsoft.AspNetCore.Authentication;
 using Duende.Bff;
+using Bff.Auth;
 using Bff.Health;
 using Bff.Plans;
 
@@ -107,6 +109,10 @@ builder.Services
 builder.Services.AddAuthorization();
 builder.Services.AddHealthChecks();
 
+// Project Keycloak realm roles onto role claims so the admin authorization layer can gate on them
+// (ADR-012, #176a) — mirrors the Plans transformation so both tiers read the same source.
+builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
+
 // ── BFF → Plans edge (#168) ───────────────────────────────────────────────────
 // Service-to-service authentication only: the named "Plans" client attaches a freshly
 // minted Internal JWT (issuer "bff", audience "plans") to every outbound request via the
@@ -122,6 +128,12 @@ builder.Services
         client.BaseAddress = new Uri(builder.Configuration[$"{PlansClientOptions.SectionName}:BaseUrl"]
             ?? throw new InvalidOperationException("PlansClient:BaseUrl is not configured.")))
     .AddHttpMessageHandler<InternalJwtHandler>();
+
+// Subtree data acquisition + admin authorization (#174/#176a, ADR-012). SubtreeResolver fetches
+// hierarchy from Plans; AdminAuthorizationService applies the role gate and the shared containment
+// rule before any mutating admin action is forwarded.
+builder.Services.AddScoped<SubtreeResolver>();
+builder.Services.AddScoped<AdminAuthorizationService>();
 
 var app = builder.Build();
 
