@@ -8,24 +8,16 @@ describe('authGuard', () => {
   const executeGuard: CanActivateFn = (...params) =>
     TestBed.runInInjectionContext(() => authGuard(...params));
 
+  let login: ReturnType<typeof vi.fn>;
+
   function configure(authenticated: boolean) {
+    login = vi.fn();
     TestBed.configureTestingModule({
-      providers: [{ provide: Auth, useValue: { ensureLoaded: async () => authenticated } }],
+      providers: [{ provide: Auth, useValue: { ensureLoaded: async () => authenticated, login } }],
     });
   }
 
   const stateFor = (url: string) => ({ url }) as RouterStateSnapshot;
-
-  let assign: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    // jsdom's window.location is non-configurable, so spyOn cannot redefine assign; replace
-    // the whole location global for the duration of the test instead.
-    assign = vi.fn();
-    vi.stubGlobal('location', { assign });
-  });
-
-  afterEach(() => vi.unstubAllGlobals());
 
   it('allows navigation when a session exists', async () => {
     configure(true);
@@ -33,15 +25,15 @@ describe('authGuard', () => {
     const result = await executeGuard({} as never, stateFor('/'));
 
     expect(result).toBe(true);
-    expect(assign).not.toHaveBeenCalled();
+    expect(login).not.toHaveBeenCalled();
   });
 
-  it('redirects to BFF login (preserving returnUrl) when there is no session', async () => {
+  it('starts BFF login (preserving the attempted URL) when there is no session', async () => {
     configure(false);
 
     const result = await executeGuard({} as never, stateFor('/tenants/123'));
 
     expect(result).toBe(false);
-    expect(assign).toHaveBeenCalledWith('/bff/login?returnUrl=%2Ftenants%2F123');
+    expect(login).toHaveBeenCalledWith('/tenants/123');
   });
 });

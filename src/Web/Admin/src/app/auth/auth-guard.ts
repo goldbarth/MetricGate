@@ -17,6 +17,6 @@ export const authGuard: CanActivateFn = async (_route, state) => {
     return true;
   }
 
-  window.location.assign(`/bff/login?returnUrl=${encodeURIComponent(state.url)}`);
+  auth.login(state.url);
   return false;
 };
