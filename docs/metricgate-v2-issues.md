@@ -106,12 +106,12 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 **Labels:** `bff`, `auth`
 
 - Antiforgery on all state-changing requests
-- XSRF cookie readable by Angular `HttpClient`
-- Header validation on the BFF
+- X-CSRF header required on mutating requests
+- BFF rejects requests without the header
 
 **Acceptance criteria:**
 - [ ] State-changing request without valid antiforgery token is rejected
-- [ ] Angular `HttpClient` sends the header automatically from the cookie
+- [ ] The Angular interceptor sets Duende's X-CSRF header on mutating requests; BFF rejects requests without the header
 - [ ] GET requests unaffected
 
 ---
