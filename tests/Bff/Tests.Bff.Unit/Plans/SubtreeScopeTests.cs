@@ -45,4 +45,15 @@ public sealed class SubtreeScopeTests
         scoped.Select(n => n.Id).ShouldBe(new[] { Child, Grandchild }, ignoreOrder: true);
         scoped.ShouldNotContain(n => n.Id == Caller); // ancestor not served
     }
+
+    [Fact]
+    public void CallerOwnRoot_EmptyHierarchy_ReturnsEmpty_NotError()
+    {
+        // Caller's own tenant not provisioned in Plans → empty hierarchy. Reading their own root must
+        // yield an empty subtree, not a 403 (null) and not a crash (formerly First() on an empty set).
+        var scoped = SubtreeScope.Scoped([], Caller, Caller);
+
+        scoped.ShouldNotBeNull();
+        scoped.ShouldBeEmpty();
+    }
 }
