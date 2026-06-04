@@ -1,7 +1,16 @@
-import { computed, Injectable, signal } from '@angular/core';
-import { httpResource } from '@angular/common/http';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 import { TenantNode } from './tenant';
+import { ProblemDetails, toUiError, UiError } from '../problem-details';
+
+/** A create-tenant request submitted to the BFF (`POST /api/tenants`). */
+export interface CreateTenantRequest {
+  name: string;
+  type: string;
+  parentId: string;
+}
 
 /**
  * Tenant subtree state for the admin slice (#174/#175), signal-first per src/Bff/CLAUDE.md.
@@ -17,6 +26,8 @@ import { TenantNode } from './tenant';
  */
 @Injectable({ providedIn: 'root' })
 export class Tenants {
+  private readonly http = inject(HttpClient);
+
   /** Root of the loaded subtree; null = the caller's own root. Changing it re-runs the loader. */
   readonly viewRoot = signal<string | null>(null);
 
@@ -76,5 +87,21 @@ export class Tenants {
 
   select(id: string | null): void {
     this.selectedTenantId.set(id);
+  }
+
+  /**
+   * Creates a tenant via the BFF (#176b). Returns null on success (and reloads the subtree so the
+   * new tenant appears), or a mapped {@link UiError} the form renders. The BFF enforces authorization
+   * and relays Plans' ProblemDetails; the X-CSRF header is added by the global interceptor.
+   */
+  async create(request: CreateTenantRequest): Promise<UiError | null> {
+    try {
+      await firstValueFrom(this.http.post('/api/tenants', request));
+      this.subtree.reload();
+      return null;
+    } catch (error) {
+      const response = error as HttpErrorResponse;
+      return toUiError(response.status, response.error as ProblemDetails | null);
+    }
   }
 }

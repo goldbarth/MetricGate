@@ -66,6 +66,18 @@ public sealed class AdminAuthorizationServiceTests
         result.ShouldBeFalse();
     }
 
+    // Parity with the V1 Plans handler test (#15): a reseller cannot act on a tenant outside its
+    // subtree. For tenant creation (#176b) the target is the chosen parent, so a foreign parent is
+    // denied — the create never reaches Plans.
+    [Fact]
+    public async Task Reseller_CannotCreateUnderForeignParent_Denies()
+    {
+        var (sut, _) = Build();
+        var foreignParent = Foreign;
+        var result = await sut.IsAuthorizedAsync(User(["reseller-admin"], Caller), ResellerOrAbove, foreignParent);
+        result.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task InsufficientRole_Denies_WithoutCallingPlans()
     {
