@@ -471,6 +471,45 @@ authorization layer and the first concrete admin route (tenant creation).
 
 ---
 
+### #189 — Make the containerized BFF functional in Docker Compose (not just /health)
+**Labels:** `bff`, `setup`, `infra`
+
+#162 only required the BFF to start in Compose and answer `/health` — which it does. But the
+`bff` Compose service is **not wired for the actual flow**: it sets no `Oidc__Authority` or
+`PlansClient__BaseUrl`, so inside the container those fall back to `localhost` (the BFF itself,
+not `keycloak` / `plans-api`), and it runs HTTP-only, which breaks the OIDC `Secure` /
+`SameSite=None` correlation cookies. Today the login flow only works with the BFF run **locally**
+on HTTPS `:7003`; the container cannot complete a login.
+
+- Set `Oidc__Authority` (→ `http://keycloak:8080/realms/metricgate`), `Oidc__ClientId/ClientSecret`,
+  and `PlansClient__BaseUrl` (→ `http://plans-api:8080`) on the `bff` service, matching the other services
+- Terminate TLS for the BFF (dev cert in-container or a reverse proxy) so the OIDC cookies work; the
+  Keycloak realm redirect URIs must match the BFF's external origin
+- Verify a full browser login against the Compose stack, not only `/health`
+
+**Acceptance criteria:**
+- [ ] The `bff` Compose service reaches Keycloak and Plans by service name (no `localhost` fallback)
+- [ ] A login completes end-to-end against `docker compose up` (cookies survive the round trip)
+- [ ] The realm redirect URIs match the containerized BFF origin
+
+---
+
+### #190 — Local-run ergonomics: Plans port alignment, EF migration step, dev tenant seed
+**Labels:** `setup`, `infra`, `documentation`
+
+Friction found while doing a first local overview, worth removing so the stack is runnable without tribal knowledge:
+
+- **Port mismatch.** The BFF expects Plans at `:5000` (the Compose `plans-api` host port, per `appsettings.Development.json` `PlansClient:BaseUrl`), but a locally-run Plans uses `:5202` (its `launchSettings`). Align them — e.g. set the Plans local http profile to `5000`, or document the `PlansClient__BaseUrl=http://localhost:5202` override.
+- **No auto-migrate.** `Plans.Api` does not apply EF migrations on startup; the DB must be migrated manually (`dotnet ef database update …`). Either auto-migrate in Development or document it as a required first step.
+- **No dev tenant seed + fixed realm GUIDs.** There is no Plans seed, and the realm pins `tenant_id` values (`…0001` reseller-acme, `…0002` customer-beta) that the create API cannot reproduce (it generates new GUIDs). Provide a dev seed (SQL or a seeder) that creates a small hierarchy matching those GUIDs so the subtree and create flow are demonstrable.
+
+**Acceptance criteria:**
+- [ ] Plans' local port and the BFF's expected `PlansClient:BaseUrl` agree (or the override is documented)
+- [ ] Applying the schema for a local run is automatic or clearly documented
+- [ ] A documented dev seed yields a visible subtree for the seeded admin users
+
+---
+
 ## Summary
 
 | Milestone                          | Issues    | Count |
@@ -479,5 +518,5 @@ authorization layer and the first concrete admin route (tenant creation).
 | M8: Angular Scaffold & Hierarchy   | #171–#176 | 6     |
 | M9: Move & Plans                   | #177–#181 | 5     |
 | M10: Check-Path Demo Widget        | #182–#185 | 4     |
-| M11: Hardening & Documentation     | #186–#188 | 3     |
-| **Total**                          |           | **27** |
+| M11: Hardening & Documentation     | #186–#190 | 5     |
+| **Total**                          |           | **29** |
