@@ -55,7 +55,9 @@ The BFF is the opposite case. Session management, silent token refresh, RP-initi
 
 **Session.** The OIDC authorization-code-with-PKCE flow runs server-side in the BFF against Keycloak. On success the BFF establishes a server-side session and sets an httpOnly, Secure, SameSite cookie. Access and refresh tokens are held server-side only; silent refresh happens in the BFF, transparent to the browser. Logout invalidates the server session, clears the cookie, and optionally performs RP-initiated logout against Keycloak.
 
-**CSRF.** All state-changing requests through the BFF require a valid antiforgery token. Duende's antiforgery handling sets an XSRF cookie that Angular's `HttpClient` reads and echoes as a header automatically; the BFF validates the header on mutating requests. Read-only requests are exempt.
+**CSRF.** We use Duende.BFF's built-in CSRF defense — a static custom request header (`X-CSRF: 1`) required on all state-changing requests — rather than a separate ASP.NET antiforgery token. The mechanism rests on the fact that a cross-origin attacker cannot set a custom request header without a CORS grant, so the header's presence alone proves a same-origin caller. Angular attaches it via an `HttpInterceptor` on mutating requests; the BFF rejects state-changing requests that lack it. Read-only requests are exempt.
+
+This is the coherent choice given the decision to adopt Duende.BFF: the same layer that holds the session and runs the OIDC flow also answers the CSRF problem that cookie auth reintroduces. Standing up ASP.NET antiforgery alongside Duende would mean two mechanisms for one concern. The trade-off is a small, explicit Angular interceptor instead of Angular's automatic `XSRF-TOKEN`-cookie handling. If a future iteration introduces state-changing endpoints **outside** Duende's proxy/forward path, this single-mechanism assumption is the point to revisit.
 
 **Service calls.** When the BFF calls Plans (and later Usage), it uses the Internal-JWT pattern from [ADR-009](009-service-to-service-auth.md) with its own issuer (`bff`) and the appropriate audience. The session cookie authenticates browser → BFF; the Internal JWT authenticates BFF → service. The two trust domains stay separate, as they do for the Enforcement → Plans edge.
 
@@ -111,7 +113,7 @@ Silent refresh is provided by Duende's user-token management (`Duende.AccessToke
 
 - **An additional service to operate.** The BFF is a new process in Docker Compose with its own lifecycle, configuration, and failure mode. If the BFF is down, the frontend is down — it is a hard dependency for all admin traffic, not a degradable one.
 
-- **CSRF is now in scope.** Cookie auth reintroduces CSRF, absent under bearer-token auth. It is handled with antiforgery tokens, but every new state-changing endpoint must honor the pattern; a mutating route without antiforgery is a defect. This is a standing implementation constraint, not a one-time setup.
+- **CSRF is now in scope.** Cookie auth reintroduces CSRF, absent under bearer-token auth. It is handled with Duende's static custom-header check (`X-CSRF: 1`), but every state-changing route must honor it; a mutating route reachable without the header is a defect. This is a standing implementation constraint, not a one-time setup — and it assumes all mutating traffic flows through Duende's proxy/forward path.
 
 - **A second synchronous edge to Plans.** [ADR-009](009-service-to-service-auth.md) named "a second synchronous edge appears" as a trigger to revisit mTLS. The BFF → Plans edge is exactly that. For now the shared-secret Internal JWT remains acceptable — the deployment context (no mesh, small team) is unchanged — but the synchronous surface is now two edges, not one, and the case for transport-level identity has grown by that increment.
 

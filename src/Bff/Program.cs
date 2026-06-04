@@ -23,6 +23,20 @@ builder.Services
         // to the IdP, not just the local session store. Duende's default is already true;
         // set explicitly to make the logout guarantee visible in the security pipeline (#165).
         options.RevokeRefreshTokenOnLogout = true;
+
+        // CSRF / antiforgery protection (#167). Duende's BFF anti-forgery middleware is
+        // registered automatically and rejects any state-changing request to a BFF API
+        // endpoint that lacks the static header below. The defence is the custom-header
+        // requirement combined with the SameSite=Strict session cookie: a cross-site
+        // attacker can neither set a custom header (it triggers a CORS preflight the BFF
+        // never approves) nor have the browser attach the session cookie. The values are
+        // Duende's defaults; set explicitly so the antiforgery contract is visible in the
+        // security pipeline and stays stable for the Angular client and the Plans proxy.
+        // The check applies only to endpoints carrying BFF API metadata, so GET/read and
+        // management endpoints (/bff/login, /bff/user) are unaffected. The check is enabled
+        // by default (DisableAntiForgeryCheck is off) and is deliberately left at that default.
+        options.AntiForgeryHeaderName = "X-CSRF";
+        options.AntiForgeryHeaderValue = "1";
     })
     .AddServerSideSessions();
 
