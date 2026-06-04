@@ -68,11 +68,9 @@ export class Auth {
 
   private async loadSession(): Promise<boolean> {
     try {
-      // /bff/user is a Duende management endpoint and requires the static anti-forgery header
-      // even on this GET; without it Duende returns 401 regardless of session state (#167).
-      const claims = await firstValueFrom(
-        this.http.get<UserClaim[]>('/bff/user', { headers: { 'X-CSRF': '1' } }),
-      );
+      // /bff/user requires the static anti-forgery header even on this GET; it is attached
+      // globally by the csrfInterceptor, so no per-call header is needed here (#167).
+      const claims = await firstValueFrom(this.http.get<UserClaim[]>('/bff/user'));
       this.userSig.set(claims);
       return true;
     } catch {

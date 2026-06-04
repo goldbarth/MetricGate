@@ -87,5 +87,6 @@ app.MapPlanEndpoints();
 app.MapApiKeyEndpoints();
 app.MapResolutionEndpoints();
 app.MapInternalPingEndpoints();
+app.MapInternalTenantEndpoints();
 
 app.Run();

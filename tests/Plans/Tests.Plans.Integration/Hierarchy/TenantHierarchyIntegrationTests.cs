@@ -87,4 +87,32 @@ public sealed class TenantHierarchyIntegrationTests(PlansWebApplicationFactory f
             () => moveSut.MoveAsync(reseller.Id, new MoveTenantRequest(sub.Id)));
         ex.Code.ShouldBe("tenant.cycle");
     }
+
+    // ── Subtree (recursive descendant CTE, #174) ──────────────────────────────
+
+    [Fact]
+    public async Task GetSubtree_ReturnsRootAndAllDescendantsOnly()
+    {
+        var sut = CreateSut();
+        var root = await sut.CreateAsync(new CreateTenantRequest("Root-H-7", "Root", null));
+        var branch = await sut.CreateAsync(new CreateTenantRequest("Reseller-H-7a", "Reseller", root.Id));
+        var sibling = await sut.CreateAsync(new CreateTenantRequest("Reseller-H-7b", "Reseller", root.Id));
+        var sub = await sut.CreateAsync(new CreateTenantRequest("SubReseller-H-7", "SubReseller", branch.Id));
+        var customer = await sut.CreateAsync(new CreateTenantRequest("Customer-H-7", "Customer", sub.Id));
+
+        var subtree = await sut.GetSubtreeAsync(branch.Id);
+
+        var ids = subtree.Select(t => t.Id).ToList();
+        ids.ShouldBe(new[] { branch.Id, sub.Id, customer.Id }, ignoreOrder: true);
+        ids.ShouldNotContain(root.Id);    // ancestor excluded
+        ids.ShouldNotContain(sibling.Id); // sibling branch excluded
+    }
+
+    [Fact]
+    public async Task GetSubtree_NonexistentRoot_ReturnsEmpty()
+    {
+        var sut = CreateSut();
+        var subtree = await sut.GetSubtreeAsync(Guid.NewGuid());
+        subtree.ShouldBeEmpty();
+    }
 }

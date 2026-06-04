@@ -43,6 +43,27 @@ internal sealed class TenantRepository(PlansDbContext db) : ITenantRepository
         return await query.OrderBy(t => t.Name).ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Tenant>> GetSubtreeAsync(TenantId root, CancellationToken ct = default)
+    {
+        var rootId = root.Value;
+
+        // Walk downward from 'root' to every descendant. The hierarchy is capped at three levels
+        // under a root (TenantHierarchyService.MaxHierarchyDepth), so the result set is small.
+        // Executed without further LINQ composition so EF runs the CTE as-is (no subquery wrap).
+        return await db.Tenants
+            .FromSqlInterpolated($"""
+                WITH RECURSIVE subtree AS (
+                    SELECT * FROM "Tenants" WHERE "Id" = {rootId}
+                    UNION ALL
+                    SELECT t.* FROM "Tenants" t
+                    INNER JOIN subtree s ON t."ParentId" = s."Id"
+                )
+                SELECT * FROM subtree ORDER BY "Name"
+                """)
+            .AsNoTracking()
+            .ToListAsync(ct);
+    }
+
     public async Task AddAsync(Tenant tenant, CancellationToken ct = default)
     {
         await db.Tenants.AddAsync(tenant, ct);
