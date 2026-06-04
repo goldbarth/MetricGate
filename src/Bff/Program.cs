@@ -140,6 +140,7 @@ app.UseAuthorization();
 // MapBffManagementEndpoints() call would be ignored.
 
 app.MapPlansEdgeEndpoints();
+app.MapSubtreeEndpoints();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {

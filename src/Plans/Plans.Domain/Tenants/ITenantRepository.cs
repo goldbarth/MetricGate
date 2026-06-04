@@ -12,6 +12,12 @@ public interface ITenantRepository
 
     Task<IReadOnlyList<Tenant>> ListAsync(TenantId? parentId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Returns the subtree rooted at the given tenant (the tenant itself plus all descendants),
+    /// ordered by name. Returns an empty list when the tenant does not exist.
+    /// </summary>
+    Task<IReadOnlyList<Tenant>> GetSubtreeAsync(TenantId root, CancellationToken ct = default);
+
     Task AddAsync(Tenant tenant, CancellationToken ct = default);
 
     Task DeleteAsync(TenantId id, CancellationToken ct = default);

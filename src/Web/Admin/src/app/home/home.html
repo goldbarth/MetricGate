@@ -3,4 +3,25 @@
   @if (auth.name(); as name) {
     <p>Signed in as {{ name }}.</p>
   }
+
+  <h3>Tenant subtree</h3>
+  @if (tenants.subtree.isLoading()) {
+    <p>Loading subtree…</p>
+  } @else if (tenants.subtree.error()) {
+    <p role="alert">Could not load the tenant subtree.</p>
+  } @else {
+    @if (tenants.selectedTenantId()) {
+      <button type="button" (click)="tenants.select(null)">Back to my root</button>
+    }
+    <ul>
+      @for (node of tenants.subtree.value(); track node.id) {
+        <li>
+          <button type="button" (click)="tenants.select(node.id)">{{ node.name }}</button>
+          <small>{{ node.type }}</small>
+        </li>
+      } @empty {
+        <li>No tenants in scope.</li>
+      }
+    </ul>
+  }
 </section>

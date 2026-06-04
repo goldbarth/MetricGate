@@ -64,6 +64,12 @@ public sealed class TenantService(
         return tenants.Select(ToResponse).ToList();
     }
 
+    public async Task<IReadOnlyList<TenantResponse>> GetSubtreeAsync(Guid rootId, CancellationToken ct = default)
+    {
+        var tenants = await repository.GetSubtreeAsync(new TenantId(rootId), ct);
+        return tenants.Select(ToResponse).ToList();
+    }
+
     public async Task DeleteAsync(Guid id, CancellationToken ct = default)
     {
         var tenantId = new TenantId(id);

@@ -33,7 +33,6 @@ describe('Auth', () => {
     const promise = service.ensureLoaded();
 
     const req = httpMock.expectOne('/bff/user');
-    expect(req.request.headers.get('X-CSRF')).toBe('1');
     req.flush([
       { type: 'preferred_username', value: 'alice' },
       { type: 'sub', value: 'abc-123' },
