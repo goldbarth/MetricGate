@@ -27,12 +27,17 @@ builder.Services
     })
     .AddJwtBearer(AuthSchemes.Internal, options =>
     {
-        // Validates the shared HS256 token minted by Enforcement's InternalJwtGenerator
-        // (issuer "enforcement", audience "plans"). Symmetric key, no metadata/authority.
+        // Validates the shared HS256 token minted by a trusted internal service. Two callers
+        // hold the secret: Enforcement (issuer "enforcement", #64/ADR-009) for the cache-miss
+        // resolve path, and the BFF (issuer "bff", #168/ADR-010) for its edge to Plans. Both
+        // are legitimate Internal-scheme callers; the issuer is validated against that set.
+        // Symmetric key, no metadata/authority. Raw JWT claim names are kept so "sub"
+        // identifies which service called.
+        options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
-            ValidIssuer = "enforcement",
+            ValidIssuers = ["enforcement", "bff"],
             ValidateAudience = true,
             ValidAudience = "plans",
             ValidateIssuerSigningKey = true,
@@ -81,5 +86,6 @@ app.MapTenantEndpoints();
 app.MapPlanEndpoints();
 app.MapApiKeyEndpoints();
 app.MapResolutionEndpoints();
+app.MapInternalPingEndpoints();
 
 app.Run();

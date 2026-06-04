@@ -116,17 +116,35 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #168 — Implement internal-JWT forwarding BFF → Plans
+### #168 — Establish internal-JWT edge auth BFF → Plans (no executing proxy yet)
 **Labels:** `bff`, `auth`
 
-- Reuse the V1 internal-JWT service-to-service pattern
-- BFF exchanges session for an internal JWT when calling Plans
-- Proxy/forward endpoint for Plans admin API
+Builds the BFF → Plans edge authentication only. Does NOT add an executing
+forward endpoint, and explicitly does NOT add a generic pass-through proxy
+(e.g. `/api/plans/{**path}`). Rationale: until user authorization (roles +
+subtree, ADR-012) is enforced at the BFF, a session-gated pass-through is an
+authorization gap — any logged-in user could trigger arbitrary Plans `/api`
+operations carrying an Internal JWT that Plans executes on service trust.
+The mechanism (Internal JWT) must not exist without its control (BFF authz).
+
+The first executing forward endpoint is built in M8, together with the BFF
+authorization layer and the first concrete admin route (tenant creation).
+
+- Reuse the V1 internal-JWT service-to-service pattern (issuer `bff`, audience `plans`)
+- BFF mints an internal JWT for the Plans call; mint + handler + typed client
+- Plans accepts the BFF as a legitimate Internal-scheme caller
+- Verify the edge against an Internal-scheme-protected endpoint — preferably
+  `/internal/resolve` (ADR-009) if usable as a verification call without side
+  effects, otherwise a minimal dedicated Internal echo/health endpoint behind
+  the Internal scheme
 
 **Acceptance criteria:**
-- [ ] BFF calls Plans with a valid internal JWT
-- [ ] Plans accepts the BFF as a legitimate caller
-- [ ] Unauthenticated session cannot reach Plans through the BFF
+- [ ] BFF mints a valid internal JWT (issuer `bff`, audience `plans`)
+- [ ] Plans accepts the BFF call under the Internal scheme
+- [ ] Call without a logged-in session is rejected
+- [ ] No generic Plans `/api` proxy in this issue (explicitly out of scope)
+- [ ] Edge is verified against an Internal-scheme-protected endpoint, not an unprotected admin route
+- [ ] Executing forward endpoint noted as M8 work (alongside BFF authz)
 
 ---
 
@@ -231,17 +249,39 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 
 ---
 
-### #176 — Implement tenant creation with hierarchy validation
+### #176a — Implement BFF user-authorization layer (roles + subtree)
+**Labels:** `bff`, `auth`, `frontend`
+
+- Resolve the logged-in user's roles and tenant from the BFF session
+- Resolve the caller's subtree (authoritative source is Plans; via internal endpoint or cached resolution — implementation detail per ADR-012)
+- Provide a reusable check applied before forwarding any mutating admin action: role gate + subtree containment of the target resource
+- A failed check returns 403 at the BFF; no Plans call is made
+- This is the single enforcement point for admin operations (ADR-012) — harden and test to the V1 Plans-handler standard (#15)
+  
+**Acceptance criteria:**
+- [ ] BFF resolves caller roles and subtree from the session
+- [ ] Reusable authorization check available to proxy routes
+- [ ] Role-gate and subtree-containment both enforced
+- [ ] Failed check returns 403 without calling Plans
+- [ ] Integration tests cover: in-subtree allow, out-of-subtree 403, insufficient-role 403
+
+### #176b — Implement tenant creation with hierarchy validation
 **Labels:** `frontend`, `angular`, `api`
 
 - Create-tenant form with parent selection
 - Submit to BFF → Plans
 - Parse ProblemDetails (RFC 9457) for depth/cycle/type errors into clear UI messages
+- BFF enforces user authorization before forwarding: the logged-in user's role (`ResellerOrAbove`) and subtree are checked at the BFF; the chosen parent must lie within the caller's subtree (ADR-012)
+- Only after the BFF authorization check passes is Plans called with a pure Internal JWT (issuer `bff`, no user claims)
 
 **Acceptance criteria:**
 - [ ] Valid creation succeeds and refreshes the subtree
 - [ ] Depth-exceeded / cycle / type errors shown as comprehensible messages
 - [ ] Form-level and field-level errors distinguished
+- [ ] BFF rejects a creation whose parent is outside the caller's subtree with 403, before any Plans call
+- [ ] BFF rejects a caller lacking the required role with 403
+- [ ] Authorized creation forwards to Plans with the Internal JWT and succeeds
+- [ ] Integration test: reseller cannot create a tenant under a foreign subtree (403) — parity with V1 Plans test (#15)
 
 ---
 
@@ -253,11 +293,17 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Move action (re-parent a tenant)
 - Submit to BFF → Plans with re-validation
 - UI makes the affected subtree relocation visible
+- BFF enforces authorization on **both** ends of the move: the moved tenant and the target parent must both lie within the caller's subtree (ADR-012). A move that would pull a tenant out of, or into, a foreign subtree is rejected at the BFF
+- Plans is called with a pure Internal JWT only after the BFF check passes
 
 **Acceptance criteria:**
 - [ ] Valid move succeeds and re-renders the tree
 - [ ] Invalid move (depth/cycle) shows a clear error
 - [ ] Affected subtree visibly relocated
+- [ ] BFF rejects a move where the moved tenant is outside the caller's subtree with 403
+- [ ] BFF rejects a move whose target parent is outside the caller's subtree with 403
+- [ ] Authorized move forwards to Plans and re-renders the tree
+- [ ] Integration test: reseller cannot move a tenant across subtree boundaries (403)
 
 ---
 
@@ -281,11 +327,16 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Assign a plan to a tenant
 - Surface the per-tenant ceiling check result
 - Reject on ceiling violation with a clear message
+- BFF enforces authorization before forwarding: the target tenant must lie within the caller's subtree, and the caller must hold the assigning role (ADR-012)
+- The per-tenant ceiling check remains Plans' responsibility (domain rule); the BFF authorization check (may this user assign to this tenant at all?) is distinct from and precedes it
 
 **Acceptance criteria:**
 - [ ] Valid assignment succeeds
 - [ ] Ceiling violation rejected with a clear message
 - [ ] Assignment reflected in the tenant view
+- [ ] BFF rejects assignment to a tenant outside the caller's subtree with 403, before any Plans call
+- [ ] Authorized assignment forwards to Plans; ceiling violation is then surfaced from Plans as before
+- [ ] Integration test: reseller cannot assign a plan to a foreign tenant (403)
 
 ---
 
@@ -387,6 +438,7 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - [ ] Happy-path auth flow tested
 - [ ] CSRF rejection tested
 - [ ] Refresh failure tested
+- [ ] Subtree-isolation 403 cases covered at the BFF (parity with V1 Plans tests #15)
 
 ---
 
