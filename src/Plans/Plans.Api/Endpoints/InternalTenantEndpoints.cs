@@ -1,5 +1,6 @@
 using Plans.Api.Auth;
 using Plans.Application.Tenants;
+using Plans.Contracts.Tenants;
 
 namespace Plans.Api.Endpoints;
 
@@ -17,6 +18,19 @@ internal static class InternalTenantEndpoints
             {
                 var subtree = await service.GetSubtreeAsync(id, ct);
                 return Results.Ok(subtree);
+            })
+            .RequireAuthorization(Policies.Internal);
+
+        // Internal-only: creates a tenant for a trusted service caller (the BFF, #176b). User
+        // authorization — the caller's role and that the chosen parent lies within the caller's
+        // subtree — is already enforced at the BFF before this is called (ADR-012); Plans executes
+        // on service identity and re-validates only the domain rules (depth, cycle, type), which
+        // surface as ProblemDetails via the domain exception handler. Internal scheme only.
+        app.MapPost("/internal/tenants",
+            async (CreateTenantRequest request, TenantService service, CancellationToken ct) =>
+            {
+                var response = await service.CreateAsync(request, ct);
+                return Results.Created($"/api/tenants/{response.Id}", response);
             })
             .RequireAuthorization(Policies.Internal);
 

@@ -1,0 +1,42 @@
+<form (submit)="$event.preventDefault(); submit()">
+  <h3>Create tenant</h3>
+
+  @if (error()?.formError; as formError) {
+    <p role="alert">{{ formError }}</p>
+  }
+
+  <label>
+    Name
+    <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" required />
+  </label>
+  @if (error()?.fieldErrors?.name; as nameError) {
+    <small role="alert">{{ nameError }}</small>
+  }
+
+  <label>
+    Type
+    <select [value]="type()" (change)="type.set($any($event.target).value)">
+      @for (t of types; track t) {
+        <option [value]="t">{{ t }}</option>
+      }
+    </select>
+  </label>
+  @if (error()?.fieldErrors?.type; as typeError) {
+    <small role="alert">{{ typeError }}</small>
+  }
+
+  <label>
+    Parent
+    <select [value]="parentId()" (change)="parentId.set($any($event.target).value)">
+      <option value="">— select a parent —</option>
+      @for (node of tenants.nodes(); track node.id) {
+        <option [value]="node.id">{{ node.name }}</option>
+      }
+    </select>
+  </label>
+  @if (error()?.fieldErrors?.parent; as parentError) {
+    <small role="alert">{{ parentError }}</small>
+  }
+
+  <button type="submit" [disabled]="submitting()">Create</button>
+</form>

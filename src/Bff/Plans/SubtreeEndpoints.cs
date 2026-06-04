@@ -1,5 +1,4 @@
 using System.Security.Claims;
-using Bff.Auth;
 using Duende.Bff;
 
 namespace Bff.Plans;
@@ -37,12 +36,12 @@ internal static class SubtreeEndpoints
                 }
 
                 var nodes = await subtreeResolver.GetSubtreeAsync(callerTenantId, ct);
-
                 var effectiveRoot = tenantId ?? callerTenantId;
 
-                // Containment via the shared rule: the requested root must lie within the caller's own
-                // subtree (the set just fetched). Anything else is a cross-tenant read attempt.
-                if (!SubtreeContainment.Contains(nodes, callerTenantId, effectiveRoot))
+                // Apply the shared containment rule for the read path: a requested root outside the
+                // caller's own subtree yields null → a 403; a cross-tenant read is never served.
+                var scoped = SubtreeScope.Scoped(nodes, callerTenantId, effectiveRoot);
+                if (scoped is null)
                 {
                     logger.LogWarning(
                         "Subtree read denied: caller tenant {Caller} requested {Requested} outside its subtree.",
@@ -52,34 +51,11 @@ internal static class SubtreeEndpoints
                         title: "Requested tenant is outside your subtree.");
                 }
 
-                return Results.Ok(RootedAt(nodes, effectiveRoot));
+                return Results.Ok(scoped);
             })
             .RequireAuthorization()
             .AsBffApiEndpoint();
 
         return app;
-    }
-
-    // The subtree rooted at 'root' from the caller-subtree node set, walked by ParentId adjacency.
-    private static List<TenantNode> RootedAt(IReadOnlyList<TenantNode> nodes, Guid root)
-    {
-        var childrenByParent = nodes
-            .Where(n => n.ParentId is not null)
-            .ToLookup(n => n.ParentId!.Value);
-
-        var result = new List<TenantNode> { nodes.First(n => n.Id == root) };
-        var queue = new Queue<Guid>();
-        queue.Enqueue(root);
-
-        while (queue.Count > 0)
-        {
-            foreach (var child in childrenByParent[queue.Dequeue()])
-            {
-                result.Add(child);
-                queue.Enqueue(child.Id);
-            }
-        }
-
-        return result;
     }
 }
