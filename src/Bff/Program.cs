@@ -125,6 +125,12 @@ builder.Services
 
 var app = builder.Build();
 
+// Serve the Angular bundle from the same origin as the API (#169). Static assets are served
+// before authentication so the SPA shell and its assets load anonymously — the app then calls
+// /bff/user, gets 401 when no session exists, and starts the login flow. Requiring auth here
+// would redirect to OIDC before the SPA could ever load.
+app.UseStaticFiles();
+
 app.UseAuthentication();
 app.UseBff();
 app.UseAuthorization();
@@ -139,5 +145,11 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = HealthCheckResponseWriter.WriteAsync,
 });
+
+// SPA fallback (#169): any unmatched GET that is not a static file resolves to index.html, so
+// client-side deep links (e.g. /tenants/123) survive a browser refresh instead of 404-ing.
+// As a fallback it runs last and only when no other endpoint matched, so the API surface
+// (/bff/*, /signin-oidc, /diagnostics/*, /health) is untouched — API and static share one origin.
+app.MapFallbackToFile("index.html");
 
 app.Run();
