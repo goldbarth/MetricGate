@@ -14,12 +14,36 @@ export interface UiError {
 }
 
 /**
- * Maps an HTTP status + ProblemDetails to comprehensible UI state, distinguishing form-level from
- * field-level errors (#176b). Depth/cycle are form-level; type/parent-type are field-level.
+ * Operation-specific wording for the two cases where the message depends on what the caller was doing:
+ * a 403 (authorization) and the generic fallback. The domain-code cases (depth/cycle/type) are shared
+ * across tenant operations and worded once below.
  */
-export function toUiError(status: number, problem: ProblemDetails | null): UiError {
+export interface UiErrorMessages {
+  forbidden: string;
+  fallback: string;
+}
+
+const createMessages: UiErrorMessages = {
+  forbidden: 'You are not allowed to create a tenant here.',
+  fallback: 'Could not create the tenant.',
+};
+
+/**
+ * Maps an HTTP status + ProblemDetails to comprehensible UI state, distinguishing form-level from
+ * field-level errors (#176b). Depth/cycle are form-level; type/parent-type are field-level. The
+ * shared domain-code mapping is reused across tenant operations; {@link messages} supplies the
+ * operation-specific 403 and fallback wording (defaults to the create-tenant phrasing).
+ */
+export function toUiError(
+  status: number,
+  problem: ProblemDetails | null,
+  messages: UiErrorMessages = createMessages,
+): UiError {
   if (status === 403) {
-    return { formError: 'You are not allowed to create a tenant here.' };
+    // Prefer the backend's specific 403 title when present — the BFF distinguishes which end of an
+    // operation failed (e.g. the moved tenant vs the target parent) — and fall back to the
+    // operation-specific default otherwise.
+    return { formError: problem?.title ?? messages.forbidden };
   }
 
   const detail = problem?.detail;
@@ -40,5 +64,11 @@ export function toUiError(status: number, problem: ProblemDetails | null): UiErr
     return { fieldErrors: { parent: problem?.title ?? 'A parent tenant must be selected.' } };
   }
 
-  return { formError: detail ?? problem?.title ?? 'Could not create the tenant.' };
+  return { formError: detail ?? problem?.title ?? messages.fallback };
 }
+
+/** Move-tenant wording for {@link toUiError} (#177). */
+export const moveTenantMessages: UiErrorMessages = {
+  forbidden: 'You are not allowed to move this tenant here.',
+  fallback: 'Could not move the tenant.',
+};

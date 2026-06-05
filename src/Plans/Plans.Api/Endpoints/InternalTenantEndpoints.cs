@@ -34,6 +34,18 @@ internal static class InternalTenantEndpoints
             })
             .RequireAuthorization(Policies.Internal);
 
+        // Internal-only: moves a tenant to a new parent for a trusted service caller (the BFF,
+        // #177). The BFF has already verified that both the moved tenant and the new parent lie
+        // within the caller's subtree (ADR-012). Plans executes on service identity and enforces
+        // only the domain rules (depth, cycle, type-compatibility) via TenantMoveService.
+        app.MapPatch("/internal/tenants/{id:guid}/parent",
+            async (Guid id, MoveTenantRequest request, TenantMoveService service, CancellationToken ct) =>
+            {
+                await service.MoveAsync(id, request, ct);
+                return Results.NoContent();
+            })
+            .RequireAuthorization(Policies.Internal);
+
         return app;
     }
 }

@@ -45,11 +45,49 @@ internal static class TenantEndpoints
                 var client = httpClientFactory.CreateClient(PlansClientOptions.HttpClientName);
                 var response = await client.PostAsJsonAsync("/internal/tenants", request, ct);
 
-                // Relay Plans' status and body verbatim — success (201 + created tenant) or a domain
-                // ProblemDetails (422/409/404 with a `code`) the frontend maps to a UI message.
-                var body = await response.Content.ReadAsStringAsync(ct);
-                var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
-                return Results.Content(body, contentType, statusCode: (int)response.StatusCode);
+                return await RelayAsync(response, ct);
+            })
+            .RequireAuthorization()
+            .AsBffApiEndpoint();
+
+        // Move a tenant to a new parent (#177). The BFF is the single user-authorization point
+        // (ADR-012) and enforces containment on BOTH ends of the move: the moved tenant and the
+        // target parent must each lie within the caller's subtree. A move that would pull a tenant
+        // out of, or into, a foreign subtree is rejected here with 403 — no Plans call is made. The
+        // two checks are distinct so the rejection names which end failed. Only on success is Plans
+        // called with a pure Internal JWT at the internal parent endpoint; Plans re-validates the
+        // domain rules (depth/cycle/type) and its ProblemDetails are relayed verbatim. AsBffApiEndpoint
+        // enforces the anti-forgery header (#167) on this mutating call.
+        app.MapPatch("/api/tenants/{id:guid}/parent",
+            async (
+                Guid id,
+                MoveTenantRequest request,
+                ClaimsPrincipal user,
+                AdminAuthorizationService authorization,
+                IHttpClientFactory httpClientFactory,
+                CancellationToken ct) =>
+            {
+                // The moved tenant must lie within the caller's subtree (role gate + containment).
+                if (!await authorization.IsAuthorizedAsync(user, Roles.ResellerOrAbove, id, ct))
+                {
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status403Forbidden,
+                        title: "You are not allowed to move this tenant.");
+                }
+
+                // The target parent must also lie within the caller's subtree — a move cannot push a
+                // tenant into a foreign subtree.
+                if (!await authorization.IsAuthorizedAsync(user, Roles.ResellerOrAbove, request.NewParentId, ct))
+                {
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status403Forbidden,
+                        title: "You are not allowed to move a tenant under this parent.");
+                }
+
+                var client = httpClientFactory.CreateClient(PlansClientOptions.HttpClientName);
+                var response = await client.PatchAsJsonAsync($"/internal/tenants/{id}/parent", request, ct);
+
+                return await RelayAsync(response, ct);
             })
             .RequireAuthorization()
             .AsBffApiEndpoint();
@@ -57,5 +95,21 @@ internal static class TenantEndpoints
         return app;
     }
 
+    // Relays Plans' response to the frontend verbatim — same status, same body. A success carries the
+    // created/updated resource or is empty (e.g. 204 No Content); a domain failure carries a
+    // ProblemDetails (422/409/404 with a `code`) the frontend maps to a UI message. An empty body
+    // relays status only, so a 204 is not turned into an empty 200 with a content type.
+    private static async Task<IResult> RelayAsync(HttpResponseMessage response, CancellationToken ct)
+    {
+        var body = await response.Content.ReadAsStringAsync(ct);
+        if (string.IsNullOrEmpty(body))
+            return Results.StatusCode((int)response.StatusCode);
+
+        var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
+        return Results.Content(body, contentType, statusCode: (int)response.StatusCode);
+    }
+
     private sealed record CreateTenantRequest(string Name, string Type, Guid? ParentId);
+
+    private sealed record MoveTenantRequest(Guid NewParentId);
 }

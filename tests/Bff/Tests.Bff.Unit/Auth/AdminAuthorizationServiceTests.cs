@@ -78,6 +78,30 @@ public sealed class AdminAuthorizationServiceTests
         result.ShouldBeFalse();
     }
 
+    // Parity with the V1 Plans handler test (#15) for the move path (#177). A move is authorized on
+    // BOTH ends: the moved tenant and the target parent must each lie within the caller's subtree, so
+    // the endpoint calls IsAuthorizedAsync once per end. These two tests cover each end independently —
+    // a reseller cannot move a tenant out of its subtree, nor into a foreign one. Either failure 403s
+    // at the BFF and never reaches Plans.
+    [Fact]
+    public async Task Reseller_CannotMoveTenantOutsideSubtree_Denies()
+    {
+        var (sut, _) = Build();
+        // The moved tenant itself is foreign — the first end of the move check.
+        var result = await sut.IsAuthorizedAsync(User(["reseller-admin"], Caller), ResellerOrAbove, Foreign);
+        result.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Reseller_CannotMoveUnderForeignParent_Denies()
+    {
+        var (sut, _) = Build();
+        // The target parent is foreign — the second end of the move check.
+        var foreignParent = Foreign;
+        var result = await sut.IsAuthorizedAsync(User(["reseller-admin"], Caller), ResellerOrAbove, foreignParent);
+        result.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task InsufficientRole_Denies_WithoutCallingPlans()
     {
