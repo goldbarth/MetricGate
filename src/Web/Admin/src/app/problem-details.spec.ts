@@ -5,6 +5,11 @@ describe('toUiError', () => {
     expect(toUiError(403, null).formError).toContain('not allowed');
   });
 
+  it('prefers the backend 403 title over the default (so per-end move messages surface)', () => {
+    const ui = toUiError(403, { title: 'You are not allowed to move a tenant under this parent.' });
+    expect(ui.formError).toBe('You are not allowed to move a tenant under this parent.');
+  });
+
   it('maps depth_exceeded and cycle to form-level errors', () => {
     expect(toUiError(422, { code: 'tenant.depth_exceeded' }).formError).toBeTruthy();
     expect(toUiError(422, { code: 'tenant.cycle' }).formError).toBeTruthy();

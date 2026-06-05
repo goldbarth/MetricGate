@@ -3,11 +3,12 @@ import { Component, inject } from '@angular/core';
 import { Auth } from '../auth/auth';
 import { TenantNav } from '../tenants/tenant-nav/tenant-nav';
 import { TenantCreate } from '../tenants/tenant-create/tenant-create';
+import { TenantMove } from '../tenants/tenant-move/tenant-move';
 
 /** Protected landing route. Reachable only past the auth guard, so it can assume a session. */
 @Component({
   selector: 'app-home',
-  imports: [TenantNav, TenantCreate],
+  imports: [TenantNav, TenantCreate, TenantMove],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

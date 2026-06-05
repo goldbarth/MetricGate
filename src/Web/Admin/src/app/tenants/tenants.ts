@@ -3,13 +3,18 @@ import { HttpClient, HttpErrorResponse, httpResource } from '@angular/common/htt
 import { firstValueFrom } from 'rxjs';
 
 import { TenantNode } from './tenant';
-import { ProblemDetails, toUiError, UiError } from '../problem-details';
+import { moveTenantMessages, ProblemDetails, toUiError, UiError } from '../problem-details';
 
 /** A create-tenant request submitted to the BFF (`POST /api/tenants`). */
 export interface CreateTenantRequest {
   name: string;
   type: string;
   parentId: string;
+}
+
+/** A move-tenant request submitted to the BFF (`PATCH /api/tenants/{id}/parent`). */
+export interface MoveTenantRequest {
+  newParentId: string;
 }
 
 /**
@@ -102,6 +107,24 @@ export class Tenants {
     } catch (error) {
       const response = error as HttpErrorResponse;
       return toUiError(response.status, response.error as ProblemDetails | null);
+    }
+  }
+
+  /**
+   * Moves a tenant to a new parent via the BFF (#177). Returns null on success (and reloads the
+   * subtree so the relocated tenant and its descendants re-render under the new parent), or a mapped
+   * {@link UiError} the form renders. The BFF enforces authorization on both ends of the move (the
+   * moved tenant and the target parent must each lie within the caller's subtree) and relays Plans'
+   * ProblemDetails (depth/cycle/type); the X-CSRF header is added by the global interceptor.
+   */
+  async move(tenantId: string, request: MoveTenantRequest): Promise<UiError | null> {
+    try {
+      await firstValueFrom(this.http.patch(`/api/tenants/${tenantId}/parent`, request));
+      this.subtree.reload();
+      return null;
+    } catch (error) {
+      const response = error as HttpErrorResponse;
+      return toUiError(response.status, response.error as ProblemDetails | null, moveTenantMessages);
     }
   }
 }

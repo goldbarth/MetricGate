@@ -1,0 +1,34 @@
+@if (moved(); as moved) {
+  <form (submit)="$event.preventDefault(); submit()">
+    <h3>Move tenant</h3>
+
+    <p>
+      Moving <strong>{{ moved.name }}</strong>
+      @if (moved.parentId !== null) {
+        from its current parent
+      }
+      to a new parent.
+    </p>
+
+    @if (error()?.formError; as formError) {
+      <p role="alert">{{ formError }}</p>
+    }
+
+    <label>
+      New parent
+      <select [value]="newParentId()" (change)="newParentId.set($any($event.target).value)">
+        <option value="">— select a new parent —</option>
+        @for (node of candidates(); track node.id) {
+          <option [value]="node.id">{{ node.name }}</option>
+        }
+      </select>
+    </label>
+    @if (error()?.fieldErrors?.parent; as parentError) {
+      <small role="alert">{{ parentError }}</small>
+    }
+
+    <button type="submit" [disabled]="submitting() || newParentId() === ''">Move</button>
+  </form>
+} @else {
+  <p>Select a tenant to move it.</p>
+}

@@ -167,3 +167,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+// Exposed so the integration test host (Tests.Bff.Integration) can boot the real BFF pipeline via
+// WebApplicationFactory<Program>. Top-level statements otherwise compile to an internal Program.
+public partial class Program;
