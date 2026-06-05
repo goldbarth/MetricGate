@@ -88,6 +88,27 @@ describe('PlanAssign', () => {
     expect(status?.textContent).toContain('Gold');
   });
 
+  it('renders an overbooking warning as a non-blocking notice, not an error (#180)', async () => {
+    const fixture = setup();
+    assign.mockResolvedValue({
+      kind: 'success',
+      assignment: { planId: 'p1', validFrom: 'now', warning: 'Aggregate sibling plan limits exceed the parent plan limits.' },
+    });
+    fixture.detectChanges();
+
+    const el = fixture.nativeElement as HTMLElement;
+    selectPlan(el, 'p1');
+    fixture.detectChanges();
+    el.querySelector('form')!.dispatchEvent(new Event('submit'));
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    // Success state is shown, the warning rides as a distinct non-blocking notice, and nothing is an error.
+    expect(el.querySelectorAll('[role="status"]').length).toBeGreaterThanOrEqual(2); // success line + warning
+    expect(el.querySelector('.warning')?.textContent).toContain('exceed');
+    expect(el.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it('surfaces a ceiling violation as a form-level error', async () => {
     const fixture = setup();
     assign.mockResolvedValue({
