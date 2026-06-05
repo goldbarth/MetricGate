@@ -1,0 +1,79 @@
+<section>
+  <h3>Plan definitions</h3>
+
+  @if (plans.plans.error()) {
+    <p role="alert">Could not load plans for this tenant.</p>
+  } @else if (plans.plans.isLoading()) {
+    <p>Loading plans…</p>
+  } @else if (plans.plans.value().length === 0) {
+    <p>No plans for this tenant yet.</p>
+  } @else {
+    <ul>
+      @for (plan of plans.plans.value(); track plan.id) {
+        <li>
+          <strong>{{ plan.name }}</strong> — quota {{ plan.monthlyQuota }}, capacity
+          {{ plan.rateLimitCapacity }}, refill {{ plan.refillRatePerSecond }}/s
+          <button type="button" (click)="startEdit(plan)">Edit</button>
+        </li>
+      }
+    </ul>
+  }
+
+  <form (submit)="$event.preventDefault(); submit()">
+    <h4>{{ isEditing() ? 'Edit plan limits' : 'New plan' }}</h4>
+
+    @if (error()?.formError; as formError) {
+      <p role="alert">{{ formError }}</p>
+    }
+
+    @if (isEditing()) {
+      <p>Editing <strong>{{ name() }}</strong> (limits only).</p>
+    } @else {
+      <label>
+        Name
+        <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" required />
+      </label>
+    }
+
+    <label>
+      Monthly quota
+      <input
+        type="number"
+        [value]="monthlyQuota()"
+        (input)="monthlyQuota.set(+$any($event.target).value)"
+      />
+    </label>
+    @if (error()?.fieldErrors?.monthlyQuota; as quotaError) {
+      <small role="alert">{{ quotaError }}</small>
+    }
+
+    <label>
+      Rate-limit capacity
+      <input
+        type="number"
+        [value]="rateLimitCapacity()"
+        (input)="rateLimitCapacity.set(+$any($event.target).value)"
+      />
+    </label>
+    @if (error()?.fieldErrors?.rateLimitCapacity; as capacityError) {
+      <small role="alert">{{ capacityError }}</small>
+    }
+
+    <label>
+      Refill rate (per second)
+      <input
+        type="number"
+        [value]="refillRatePerSecond()"
+        (input)="refillRatePerSecond.set(+$any($event.target).value)"
+      />
+    </label>
+    @if (error()?.fieldErrors?.refillRatePerSecond; as refillError) {
+      <small role="alert">{{ refillError }}</small>
+    }
+
+    <button type="submit" [disabled]="submitting()">{{ isEditing() ? 'Save' : 'Create' }}</button>
+    @if (isEditing()) {
+      <button type="button" (click)="startCreate()">Cancel</button>
+    }
+  </form>
+</section>

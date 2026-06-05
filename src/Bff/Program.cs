@@ -154,6 +154,7 @@ app.UseAuthorization();
 app.MapPlansEdgeEndpoints();
 app.MapSubtreeEndpoints();
 app.MapTenantEndpoints();
+app.MapPlanEndpoints();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {

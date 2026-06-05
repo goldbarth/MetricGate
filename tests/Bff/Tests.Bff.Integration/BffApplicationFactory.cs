@@ -38,22 +38,36 @@ internal static class Hierarchy
 }
 
 /// <summary>
-/// Boots the real BFF pipeline (auth, Duende.BFF anti-forgery, the move endpoint, the
+/// The identity the <see cref="TestAuthHandler"/> signs each request in as. Defaults to the reseller
+/// caller; a test can flip the role (e.g. to <c>root-admin</c>) before issuing a request to drive a
+/// different authorization outcome. Resolved as a singleton so the handler and the test share one instance.
+/// </summary>
+internal sealed class TestUser
+{
+    public List<string> Roles { get; set; } = ["reseller-admin"];
+    public Guid TenantId { get; set; } = Hierarchy.Caller;
+}
+
+/// <summary>
+/// Boots the real BFF pipeline (auth, Duende.BFF anti-forgery, the forwarding endpoints, the
 /// AdminAuthorizationService) in-memory, with two seams replaced:
 /// <list type="bullet">
-/// <item>Authentication: a <see cref="TestAuthHandler"/> signs every request in as the fixed reseller
-/// caller (role <c>reseller-admin</c>, <c>tenant_id</c> = <see cref="Hierarchy.Caller"/>), so tests
-/// exercise authorization without standing up Keycloak/OIDC.</item>
+/// <item>Authentication: a <see cref="TestAuthHandler"/> signs every request in as the configured
+/// <see cref="User"/> (default: role <c>reseller-admin</c>, <c>tenant_id</c> = <see cref="Hierarchy.Caller"/>),
+/// so tests exercise authorization without standing up Keycloak/OIDC.</item>
 /// <item>The Plans edge: the named <c>Plans</c> HttpClient's network handler is stubbed
-/// (<see cref="StubPlansHandler"/>) to serve the caller's subtree and accept the forwarded move, so no
+/// (<see cref="StubPlansHandler"/>) to serve the caller's subtree and accept the forwarded write, so no
 /// real Plans service is needed. The InternalJwtHandler stays in the pipeline — the stub just ignores
 /// the bearer token.</item>
 /// </list>
 /// </summary>
 internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
 {
-    /// <summary>Records the requests that reached the stubbed Plans edge, so tests can assert a move was (or was not) forwarded.</summary>
+    /// <summary>Records the requests that reached the stubbed Plans edge, so tests can assert a write was (or was not) forwarded.</summary>
     public StubPlansHandler PlansHandler { get; } = new();
+
+    /// <summary>The identity each request is signed in as; mutate before issuing a request to change role/tenant.</summary>
+    public TestUser User { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -77,7 +91,10 @@ internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
 
         builder.ConfigureTestServices(services =>
         {
-            // Make the Test scheme the default so `.RequireAuthorization()` authenticates the fixed caller.
+            // Share the configured identity with the auth handler.
+            services.AddSingleton(User);
+
+            // Make the Test scheme the default so `.RequireAuthorization()` authenticates the caller.
             services.AddAuthentication(TestAuthHandler.SchemeName)
                 .AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
             services.PostConfigure<AuthenticationOptions>(options =>
@@ -95,22 +112,21 @@ internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
     }
 }
 
-/// <summary>Signs every request in as the fixed reseller caller (role + tenant_id claim).</summary>
+/// <summary>Signs every request in as the configured <see cref="TestUser"/> (role + tenant_id claims).</summary>
 internal sealed class TestAuthHandler(
     IOptionsMonitor<AuthenticationSchemeOptions> options,
     ILoggerFactory logger,
-    UrlEncoder encoder)
+    UrlEncoder encoder,
+    TestUser user)
     : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 {
     public const string SchemeName = "Test";
 
     protected override Task<AuthenticateResult> HandleAuthenticateAsync()
     {
-        var claims = new[]
-        {
-            new Claim(ClaimTypes.Role, "reseller-admin"),
-            new Claim("tenant_id", Hierarchy.Caller.ToString()),
-        };
+        var claims = user.Roles.Select(role => new Claim(ClaimTypes.Role, role)).ToList();
+        claims.Add(new Claim("tenant_id", user.TenantId.ToString()));
+
         var identity = new ClaimsIdentity(claims, SchemeName);
         var ticket = new AuthenticationTicket(new ClaimsPrincipal(identity), SchemeName);
         return Task.FromResult(AuthenticateResult.Success(ticket));
@@ -146,10 +162,38 @@ internal sealed class StubPlansHandler : HttpMessageHandler
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NoContent));
         }
 
+        // Forwarded plan-definition create — Plans answers 201 Created with the new plan.
+        if (request.Method == HttpMethod.Post && path.Equals("/internal/plans", StringComparison.Ordinal))
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Created) { Content = JsonContent.Create(SamplePlan) });
+        }
+
+        // Forwarded plan-definition edit — Plans answers 200 OK with the updated plan.
+        if (request.Method == HttpMethod.Patch && path.StartsWith("/internal/plans/", StringComparison.Ordinal))
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(SamplePlan) });
+        }
+
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
     }
+
+    private static readonly object SamplePlan = new
+    {
+        id = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+        ownerTenantId = Hierarchy.Caller,
+        name = "Sample",
+        monthlyQuota = 1000,
+        rateLimitCapacity = 10,
+        refillRatePerSecond = 1m,
+    };
 
     /// <summary>True if a move was forwarded to Plans (a PATCH to an internal /parent endpoint).</summary>
     public bool ForwardedMove =>
         Requests.Exists(r => r.Method == HttpMethod.Patch && r.Path.EndsWith("/parent", StringComparison.Ordinal));
+
+    /// <summary>True if a plan-definition create or edit was forwarded to Plans (a POST/PATCH to /internal/plans).</summary>
+    public bool ForwardedPlanWrite =>
+        Requests.Exists(r =>
+            (r.Method == HttpMethod.Post || r.Method == HttpMethod.Patch) &&
+            r.Path.StartsWith("/internal/plans", StringComparison.Ordinal));
 }
