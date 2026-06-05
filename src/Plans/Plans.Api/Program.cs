@@ -1,8 +1,10 @@
 using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Plans.Api;
 using Plans.Api.Auth;
 using Plans.Api.Endpoints;
 using Plans.Api.Exceptions;
@@ -10,6 +12,7 @@ using Plans.Api.Health;
 using Plans.Api.Observability;
 using Plans.Application;
 using Plans.Infrastructure;
+using Plans.Infrastructure.Persistence;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -67,6 +70,17 @@ builder.Services.AddExceptionHandler<DomainExceptionHandler>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// In Development, apply EF migrations on startup so `docker compose up` / a local run yields a ready
+// schema without a manual `dotnet ef database update` (#190). Production keeps schema changes an
+// explicit, reviewed deployment step — never an implicit app-startup side effect.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<PlansDbContext>();
+    await db.Database.MigrateAsync();
+    await DevDataSeeder.EnsureSeededAsync(db);
+}
 
 app.UseExceptionHandler();
 app.UseHttpsRedirection();
