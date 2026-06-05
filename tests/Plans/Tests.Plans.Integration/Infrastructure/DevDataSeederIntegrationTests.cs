@@ -1,6 +1,9 @@
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Plans.Api;
+using Plans.Domain.Plans;
 using Plans.Domain.Tenants;
 using Plans.Infrastructure.Persistence;
 using Shouldly;
@@ -51,5 +54,28 @@ public sealed class DevDataSeederIntegrationTests(PlansWebApplicationFactory fac
         (await db.Tenants.CountAsync(t => t.Id == RootId)).ShouldBe(1);
         (await db.Tenants.CountAsync(t => t.Id == AcmeId)).ShouldBe(1);
         (await db.Tenants.CountAsync(t => t.Id == BetaId)).ShouldBe(1);
+    }
+
+    // The demo API key (#182): Beta has a current assignment to the demo plan, and the stored key hash is
+    // the SHA-256 of the documented plaintext — so the Enforcement check API resolves the demo key like
+    // any real one. Resolution is own-current-assignment, so a current assignment is what makes it work.
+    [Fact]
+    public async Task Seed_CreatesDemoApiKey_ResolvableForBeta()
+    {
+        await DevDataSeeder.EnsureSeededAsync(NewDbContext());
+
+        var db = NewDbContext();
+        var expectedHash = Convert.ToHexStringLower(
+            SHA256.HashData(Encoding.UTF8.GetBytes(DevDataSeeder.DemoApiKeyPlaintext)));
+
+        var key = await db.ApiKeys.SingleAsync(k => k.KeyHash == expectedHash);
+        key.TenantId.ShouldBe(BetaId);
+        key.ExpiresAt.ShouldBeNull();
+
+        var assignment = await db.TenantPlanAssignments.SingleAsync(a => a.TenantId == BetaId);
+        assignment.ValidUntil.ShouldBeNull(); // current assignment
+
+        var plan = await db.Plans.SingleAsync(p => p.Id == assignment.PlanId);
+        plan.Name.ShouldBe("Demo Plan");
     }
 }
