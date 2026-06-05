@@ -1,0 +1,56 @@
+@if (selected(); as selected) {
+  <section>
+    <h3>Plan inheritance</h3>
+
+    @if (effectivePlans.entries.error()) {
+      <p role="alert">Could not load effective plans.</p>
+    } @else if (effectivePlans.entries.isLoading()) {
+      <p>Loading effective plans…</p>
+    } @else {
+      @if (ownPlan(); as own) {
+        <p>
+          Effective plan for <strong>{{ selected.name }}</strong>: <strong>{{ own.name }}</strong> (own
+          assignment).
+        </p>
+      } @else {
+        <p>
+          <strong>{{ selected.name }}</strong> has <strong>no plan assigned</strong> — it has no
+          effective plan (limits are not inherited from the parent).
+        </p>
+      }
+
+      <table>
+        <thead>
+          <tr>
+            <th>Limit</th>
+            <th class="own">This tenant (own)</th>
+            <th class="inherited">Parent ceiling</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Monthly quota</td>
+            <td class="own">{{ ownPlan()?.monthlyQuota ?? '—' }}</td>
+            <td class="inherited">{{ parentPlan()?.monthlyQuota ?? '—' }}</td>
+          </tr>
+          <tr>
+            <td>Rate-limit capacity</td>
+            <td class="own">{{ ownPlan()?.rateLimitCapacity ?? '—' }}</td>
+            <td class="inherited">{{ parentPlan()?.rateLimitCapacity ?? '—' }}</td>
+          </tr>
+          <tr>
+            <td>Refill rate (per second)</td>
+            <td class="own">{{ ownPlan()?.refillRatePerSecond ?? '—' }}</td>
+            <td class="inherited">{{ parentPlan()?.refillRatePerSecond ?? '—' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      @if (parentPlan() === null) {
+        <p class="muted">No parent ceiling — this is a root tenant or the parent has no effective plan.</p>
+      }
+    }
+  </section>
+} @else {
+  <p>Select a tenant to see its plan inheritance.</p>
+}

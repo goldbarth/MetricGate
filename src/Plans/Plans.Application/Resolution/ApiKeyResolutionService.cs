@@ -1,6 +1,5 @@
 using Plans.Contracts.Resolution;
 using Plans.Domain.ApiKeys;
-using Plans.Domain.Plans;
 
 namespace Plans.Application.Resolution;
 
@@ -8,11 +7,13 @@ namespace Plans.Application.Resolution;
 /// Resolves an API key hash to its tenant, effective plan limits, and revocation
 /// status for the Enforcement service's cache-miss path. Returns null when the key
 /// is unknown or the tenant has no active plan, which the endpoint surfaces as 404.
+/// The effective plan comes from the shared <see cref="TenantEffectivePlanResolver"/> —
+/// the single definition reused by the admin inheritance view (#181), so the hot path
+/// and the admin read never drift on what "effective plan" means.
 /// </summary>
 public sealed class ApiKeyResolutionService(
     IApiKeyRepository apiKeyRepository,
-    ITenantPlanAssignmentRepository assignmentRepository,
-    IPlanRepository planRepository)
+    TenantEffectivePlanResolver effectivePlanResolver)
 {
     public async Task<KeyResolutionResponse?> ResolveAsync(string keyHash, CancellationToken ct = default)
     {
@@ -20,11 +21,7 @@ public sealed class ApiKeyResolutionService(
         if (apiKey is null)
             return null;
 
-        var assignment = await assignmentRepository.GetCurrentAssignmentAsync(apiKey.TenantId, ct);
-        if (assignment is null)
-            return null;
-
-        var plan = await planRepository.FindAsync(assignment.PlanId, ct);
+        var plan = await effectivePlanResolver.ResolveAsync(apiKey.TenantId, ct);
         if (plan is null)
             return null;
 
