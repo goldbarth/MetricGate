@@ -280,10 +280,36 @@ services:
       context: .
       dockerfile: src/Bff/Dockerfile
     container_name: metricgate-bff
+    # V2-only: the V1 stack (`docker compose up -d`) runs without the BFF. Start it with
+    # `docker compose --profile v2 up -d`, which also brings up the no-profile services it depends on.
+    profiles: ["v2"]
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      # Reach Keycloak and Plans by service name — not the localhost fallback (#189). The OIDC issuer
+      # the BFF validates is http://keycloak:8080/realms/metricgate; the browser must reach Keycloak at
+      # the same host (map `127.0.0.1 keycloak` in /etc/hosts) so the front- and back-channel issuers
+      # agree (Keycloak derives the issuer from the request host; it pins no fixed frontend URL).
+      Oidc__Authority: "http://keycloak:8080/realms/metricgate"
+      PlansClient__BaseUrl: "http://plans-api:8080"
+      # Serve HTTPS (8443) so the Secure/SameSite session cookies work, plus plain HTTP (8080) for the
+      # in-container health probe. TLS terminates here via the mounted ASP.NET dev cert — no reverse
+      # proxy: the BFF is already the same-origin aggregation point, so a proxy in front would only add
+      # forwarded-header plumbing and a second place for TLS/origin config.
+      ASPNETCORE_URLS: "https://+:8443;http://+:8080"
+      ASPNETCORE_Kestrel__Certificates__Default__Path: "/https/aspnetapp.pfx"
+      ASPNETCORE_Kestrel__Certificates__Default__Password: "${BFF_HTTPS_CERT_PASSWORD}"
+    volumes:
+      # The host's ASP.NET dev cert, generated once by the reviewer (see README). Read-only; the pfx
+      # must be world-readable so the container's non-root user can load it (chmod 644).
+      - "${HOME}/.aspnet/https:/https:ro"
     ports:
-      - "${BFF_PORT}:8080"
+      # Host 7003 (the realm's redirect origin) → container HTTPS 8443.
+      - "${BFF_PORT}:8443"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      plans-api:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
       interval: 10s

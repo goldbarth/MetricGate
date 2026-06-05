@@ -188,6 +188,48 @@ A seeded demo realm provides one root admin, one reseller, and two customer tena
 
 ---
 
+## Running the BFF + frontend (V2)
+
+The V1 stack above runs without any of this. The steps here are only needed to exercise the **V2 admin frontend and its login flow** — the BFF, Keycloak OIDC, and the Angular client. They are **one-time local setup** for a reviewer; after the first run they are not repeated.
+
+The BFF holds the OIDC tokens server-side and issues the browser an httpOnly session cookie ([ADR-010](docs/adrs/010-frontend-auth-bff.md)). Two consequences of that design require local setup: the session cookies are `Secure`, so the BFF must be reached over HTTPS even in development; and the OIDC issuer must be identical as seen by the browser and by the BFF container, or token validation fails on an `iss` mismatch.
+
+**One-time setup:**
+
+| # | Step | Why |
+|---|---|---|
+| 1 | Export and trust a dev cert the container can load (commands below) | The BFF serves HTTPS on `:7003`; without a trusted cert the browser rejects it and the `Secure` session cookies never persist |
+| 2 | Add `127.0.0.1 keycloak` to your hosts file (`/etc/hosts`, or `C:\Windows\System32\drivers\etc\hosts`) | The browser and the BFF container must resolve Keycloak under the **same** name (`keycloak:8080`) so the token's `iss` matches what the BFF validates |
+
+Step 1 — export the dev cert to the mounted path, trust it, and make it readable by the container's
+non-root user:
+
+```bash
+dotnet dev-certs https -ep ~/.aspnet/https/aspnetapp.pfx -p devcert
+dotnet dev-certs https --trust
+chmod 644 ~/.aspnet/https/aspnetapp.pfx
+```
+
+In your `.env`, set `BFF_HTTPS_CERT_PASSWORD=devcert` (matching the password above) and `BFF_PORT=7003`
+(it must match the realm's redirect origin — see `.env.example`).
+
+**Then:**
+
+```bash
+docker compose --profile v2 up -d   # starts the V1 stack plus the BFF
+```
+
+| Surface | URL |
+|---|---|
+| Admin frontend (via BFF) | https://localhost:7003 |
+| BFF health | https://localhost:7003/health |
+
+**Verify the login round-trip:** open `https://localhost:7003`, log in as the seeded reseller against Keycloak, and confirm you land back in the admin shell authenticated. If the browser returns to the login page instead, the session cookie did not survive — check that step 1's cert is trusted and that you reached the BFF over **https**, not http.
+
+> **Two address worlds, kept separate.** Host ports (`:7003` BFF, `:5000`–`:5002` services, `:8080` Keycloak) are for the browser and for running a service from source via `dotnet run`. Service names (`plans-api:8080`, `keycloak:8080`) are for container-to-container traffic inside Compose. The BFF's external origin (`:7003`) governs cookie scope and the Keycloak redirect URIs; the Keycloak issuer (`keycloak:8080`) governs token validation. These are different addresses for different purposes — do not collapse them.
+
+---
+
 ## Testing
 
 | Project | Scope | Approach |
