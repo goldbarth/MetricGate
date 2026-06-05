@@ -62,6 +62,19 @@ internal static class InternalTenantEndpoints
             })
             .RequireAuthorization(Policies.Internal);
 
+        // Internal-only: returns the effective plan of every tenant in the subtree rooted at {id} for a
+        // trusted service caller (the BFF, #181). Each tenant's effective plan is its own current
+        // assignment (no ancestor inheritance), resolved through the same shared resolver the
+        // Enforcement-facing key resolution uses, so the admin inheritance view cannot drift from it.
+        // User authorization is enforced at the BFF (ADR-012). Internal scheme only.
+        app.MapGet("/internal/tenants/{id:guid}/effective-plans",
+            async (Guid id, EffectivePlanService service, CancellationToken ct) =>
+            {
+                var plans = await service.GetSubtreeAsync(id, ct);
+                return Results.Ok(plans);
+            })
+            .RequireAuthorization(Policies.Internal);
+
         return app;
     }
 }

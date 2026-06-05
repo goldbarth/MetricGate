@@ -20,7 +20,9 @@ public static class DependencyInjection
         services.AddScoped<TenantMoveService>();
         services.AddScoped<PlanService>();
         services.AddScoped<PlanAssignmentService>();
+        services.AddScoped<EffectivePlanService>();
         services.AddScoped<ApiKeyService>();
+        services.AddScoped<TenantEffectivePlanResolver>();
         services.AddScoped<ApiKeyResolutionService>();
 
         services.AddScoped<OutboxPublisher>();

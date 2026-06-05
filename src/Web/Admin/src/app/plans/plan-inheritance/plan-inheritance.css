@@ -1,0 +1,25 @@
+/* Distinguish a tenant's own limits from the inherited parent ceiling (#181), so the derivation is
+   legible at a glance: own values are solid, the parent ceiling is muted/italic. */
+.own {
+  font-weight: 600;
+}
+
+.inherited {
+  color: #5f6368;
+  font-style: italic;
+}
+
+.muted {
+  color: #5f6368;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  border: 1px solid #dadce0;
+  padding: 0.25rem 0.75rem;
+  text-align: left;
+}
