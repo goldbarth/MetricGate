@@ -10,6 +10,12 @@
 
     @if (assignment(); as assignment) {
       <p role="status">Assigned <strong>{{ assignedPlanName() }}</strong>, active from {{ assignment.validFrom }}.</p>
+      <!-- Overbooking is not an error (banking model, ADR-002): the assignment succeeded and is
+           persisted. Render the warning as a non-blocking notice, visually distinct from the
+           role="alert" error above (#180). -->
+      @if (assignment.warning; as warning) {
+        <p class="warning" role="status">{{ warning }}</p>
+      }
     }
 
     <label>

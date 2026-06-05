@@ -1,0 +1,15 @@
+/* Overbooking notice (#180): amber, non-blocking — deliberately distinct from the red error alert
+   below it, so a succeeded-with-overbooking assignment never reads as a failure (ADR-002). */
+.warning {
+  background: #fff8e1;
+  border-left: 4px solid #f5a623;
+  padding: 0.5rem 0.75rem;
+  color: #6b4e00;
+}
+
+[role='alert'] {
+  background: #fdecea;
+  border-left: 4px solid #d93025;
+  padding: 0.5rem 0.75rem;
+  color: #842029;
+}
