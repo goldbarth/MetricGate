@@ -318,6 +318,8 @@ authorization layer and the first concrete admin route (tenant creation).
 - [ ] Plan create succeeds
 - [ ] Plan edit updates limits
 - [ ] Backend validation errors shown
+- [ ] BFF enforces `RootAdminOnly` before forwarding plan-definition create/edit; a non-root caller is rejected with 403 before any Plans call
+- [ ] Integration test: a reseller (non-root) cannot create or edit a plan definition (403)
 
 ---
 

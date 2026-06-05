@@ -10,7 +10,16 @@ export interface ProblemDetails {
 /** A backend error mapped to UI state: a form-level message and/or per-field messages. */
 export interface UiError {
   formError?: string;
-  fieldErrors?: { name?: string; type?: string; parent?: string };
+  fieldErrors?: {
+    // Tenant fields (#176b/#177).
+    name?: string;
+    type?: string;
+    parent?: string;
+    // Plan-definition fields (#178).
+    monthlyQuota?: string;
+    rateLimitCapacity?: string;
+    refillRatePerSecond?: string;
+  };
 }
 
 /**
@@ -29,6 +38,19 @@ const createMessages: UiErrorMessages = {
 };
 
 /**
+ * The 403 form-level error, shared across operations: prefer the backend's specific title (the BFF
+ * distinguishes which end of an operation failed) and fall back to the operation-specific default.
+ */
+function forbiddenError(problem: ProblemDetails | null, messages: UiErrorMessages): UiError {
+  return { formError: problem?.title ?? messages.forbidden };
+}
+
+/** The generic non-domain fallback form-level error, shared across operations. */
+function fallbackError(problem: ProblemDetails | null, messages: UiErrorMessages): UiError {
+  return { formError: problem?.detail ?? problem?.title ?? messages.fallback };
+}
+
+/**
  * Maps an HTTP status + ProblemDetails to comprehensible UI state, distinguishing form-level from
  * field-level errors (#176b). Depth/cycle are form-level; type/parent-type are field-level. The
  * shared domain-code mapping is reused across tenant operations; {@link messages} supplies the
@@ -40,10 +62,7 @@ export function toUiError(
   messages: UiErrorMessages = createMessages,
 ): UiError {
   if (status === 403) {
-    // Prefer the backend's specific 403 title when present — the BFF distinguishes which end of an
-    // operation failed (e.g. the moved tenant vs the target parent) — and fall back to the
-    // operation-specific default otherwise.
-    return { formError: problem?.title ?? messages.forbidden };
+    return forbiddenError(problem, messages);
   }
 
   const detail = problem?.detail;
@@ -64,7 +83,7 @@ export function toUiError(
     return { fieldErrors: { parent: problem?.title ?? 'A parent tenant must be selected.' } };
   }
 
-  return { formError: detail ?? problem?.title ?? messages.fallback };
+  return fallbackError(problem, messages);
 }
 
 /** Move-tenant wording for {@link toUiError} (#177). */
@@ -72,3 +91,43 @@ export const moveTenantMessages: UiErrorMessages = {
   forbidden: 'You are not allowed to move this tenant here.',
   fallback: 'Could not move the tenant.',
 };
+
+const createPlanMessages: UiErrorMessages = {
+  forbidden: 'You are not allowed to create plan definitions.',
+  fallback: 'Could not save the plan.',
+};
+
+/** Edit-plan wording for {@link toPlanUiError} (#178). */
+export const editPlanMessages: UiErrorMessages = {
+  forbidden: 'You are not allowed to edit plan definitions.',
+  fallback: 'Could not save the plan.',
+};
+
+/**
+ * Maps an HTTP status + ProblemDetails to UI state for plan-definition create/edit (#178). Mirrors
+ * {@link toUiError} for tenants but over the plan domain codes: the limit-validation errors are
+ * surfaced as per-field messages on the offending limit, so the form can mark the exact field. As
+ * with tenants, {@link messages} supplies the operation-specific 403 and fallback wording (defaults
+ * to the create-plan phrasing).
+ */
+export function toPlanUiError(
+  status: number,
+  problem: ProblemDetails | null,
+  messages: UiErrorMessages = createPlanMessages,
+): UiError {
+  if (status === 403) {
+    return forbiddenError(problem, messages);
+  }
+
+  const detail = problem?.detail;
+  switch (problem?.code) {
+    case 'plan.invalid_quota':
+      return { fieldErrors: { monthlyQuota: detail ?? 'Monthly quota must be greater than zero.' } };
+    case 'plan.invalid_capacity':
+      return { fieldErrors: { rateLimitCapacity: detail ?? 'Rate-limit capacity must be greater than zero.' } };
+    case 'plan.invalid_refill_rate':
+      return { fieldErrors: { refillRatePerSecond: detail ?? 'Refill rate must be greater than zero.' } };
+  }
+
+  return fallbackError(problem, messages);
+}

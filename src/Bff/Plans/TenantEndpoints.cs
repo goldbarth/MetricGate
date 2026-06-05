@@ -45,7 +45,7 @@ internal static class TenantEndpoints
                 var client = httpClientFactory.CreateClient(PlansClientOptions.HttpClientName);
                 var response = await client.PostAsJsonAsync("/internal/tenants", request, ct);
 
-                return await RelayAsync(response, ct);
+                return await PlansEdgeRelay.RelayAsync(response, ct);
             })
             .RequireAuthorization()
             .AsBffApiEndpoint();
@@ -87,26 +87,12 @@ internal static class TenantEndpoints
                 var client = httpClientFactory.CreateClient(PlansClientOptions.HttpClientName);
                 var response = await client.PatchAsJsonAsync($"/internal/tenants/{id}/parent", request, ct);
 
-                return await RelayAsync(response, ct);
+                return await PlansEdgeRelay.RelayAsync(response, ct);
             })
             .RequireAuthorization()
             .AsBffApiEndpoint();
 
         return app;
-    }
-
-    // Relays Plans' response to the frontend verbatim — same status, same body. A success carries the
-    // created/updated resource or is empty (e.g. 204 No Content); a domain failure carries a
-    // ProblemDetails (422/409/404 with a `code`) the frontend maps to a UI message. An empty body
-    // relays status only, so a 204 is not turned into an empty 200 with a content type.
-    private static async Task<IResult> RelayAsync(HttpResponseMessage response, CancellationToken ct)
-    {
-        var body = await response.Content.ReadAsStringAsync(ct);
-        if (string.IsNullOrEmpty(body))
-            return Results.StatusCode((int)response.StatusCode);
-
-        var contentType = response.Content.Headers.ContentType?.ToString() ?? "application/json";
-        return Results.Content(body, contentType, statusCode: (int)response.StatusCode);
     }
 
     private sealed record CreateTenantRequest(string Name, string Type, Guid? ParentId);
