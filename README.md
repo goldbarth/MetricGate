@@ -186,6 +186,21 @@ deploy step and never seeds.
 
 A seeded demo realm provides one root admin, one reseller, and two customer tenants for end-to-end manual testing.
 
+### Demo API key (check path)
+
+In **Development**, the Plans seed also provisions a demo plan assigned to the `Beta` customer tenant and
+a **demo API key** for it, so the Enforcement check path works out of the box (it lives in the Plans DB,
+not the Keycloak realm — API keys are a Plans domain concept). Only the key's SHA-256 hash is stored, as
+for any real key. Send it in the `X-Api-Key` header:
+
+```bash
+curl -X POST http://localhost:5001/check -H "X-Api-Key: demo-metricgate-key"
+# → {"decision":"allow", ... ,"plan":{"name":"Demo Plan", ...}}
+```
+
+> **Dev-only.** `demo-metricgate-key` is a known, seeded credential and is never created outside
+> Development — production neither seeds nor ships it.
+
 ---
 
 ## Running the BFF + frontend (V2)
