@@ -92,10 +92,44 @@ internal static class TenantEndpoints
             .RequireAuthorization()
             .AsBffApiEndpoint();
 
+        // Assign a plan to a tenant (#179). The BFF is the single user-authorization point (ADR-012):
+        // it gates the caller's role (ResellerOrAbove) and checks that the target tenant lies within the
+        // caller's subtree BEFORE any Plans call — a failed check is a 403 here and Plans is never
+        // touched. This authorization (may this user assign to this tenant at all?) is distinct from and
+        // precedes the per-tenant ceiling check, which remains Plans' domain rule: on an authorized
+        // assignment Plans either succeeds (200, with an optional overbooking Warning) or rejects with a
+        // ceiling ProblemDetails (plan.exceeds_parent_limit). Both are relayed verbatim. AsBffApiEndpoint
+        // enforces the anti-forgery header (#167).
+        app.MapPost("/api/tenants/{id:guid}/plan",
+            async (
+                Guid id,
+                AssignPlanRequest request,
+                ClaimsPrincipal user,
+                AdminAuthorizationService authorization,
+                IHttpClientFactory httpClientFactory,
+                CancellationToken ct) =>
+            {
+                if (!await authorization.IsAuthorizedAsync(user, Roles.ResellerOrAbove, id, ct))
+                {
+                    return Results.Problem(
+                        statusCode: StatusCodes.Status403Forbidden,
+                        title: "You are not allowed to assign a plan to this tenant.");
+                }
+
+                var client = httpClientFactory.CreateClient(PlansClientOptions.HttpClientName);
+                var response = await client.PostAsJsonAsync($"/internal/tenants/{id}/plan", request, ct);
+
+                return await PlansEdgeRelay.RelayAsync(response, ct);
+            })
+            .RequireAuthorization()
+            .AsBffApiEndpoint();
+
         return app;
     }
 
     private sealed record CreateTenantRequest(string Name, string Type, Guid? ParentId);
+
+    private sealed record AssignPlanRequest(Guid PlanId);
 
     private sealed record MoveTenantRequest(Guid NewParentId);
 }

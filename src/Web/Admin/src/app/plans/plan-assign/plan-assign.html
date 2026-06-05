@@ -1,0 +1,29 @@
+@if (target(); as target) {
+  <form (submit)="$event.preventDefault(); submit()">
+    <h3>Assign a plan</h3>
+
+    <p>Assigning to <strong>{{ target.name }}</strong>.</p>
+
+    @if (error()?.formError; as formError) {
+      <p role="alert">{{ formError }}</p>
+    }
+
+    @if (assignment(); as assignment) {
+      <p role="status">Assigned <strong>{{ assignedPlanName() }}</strong>, active from {{ assignment.validFrom }}.</p>
+    }
+
+    <label>
+      Plan
+      <select [value]="planId()" (change)="planId.set($any($event.target).value)">
+        <option value="">— select a plan —</option>
+        @for (plan of plans.plans.value(); track plan.id) {
+          <option [value]="plan.id">{{ plan.name }}</option>
+        }
+      </select>
+    </label>
+
+    <button type="submit" [disabled]="submitting() || planId() === ''">Assign</button>
+  </form>
+} @else {
+  <p>Select a tenant to assign a plan.</p>
+}

@@ -103,6 +103,12 @@ export const editPlanMessages: UiErrorMessages = {
   fallback: 'Could not save the plan.',
 };
 
+/** Assign-plan wording for {@link toPlanUiError} (#179). */
+export const assignPlanMessages: UiErrorMessages = {
+  forbidden: 'You are not allowed to assign a plan to this tenant.',
+  fallback: 'Could not assign the plan.',
+};
+
 /**
  * Maps an HTTP status + ProblemDetails to UI state for plan-definition create/edit (#178). Mirrors
  * {@link toUiError} for tenants but over the plan domain codes: the limit-validation errors are
@@ -127,6 +133,10 @@ export function toPlanUiError(
       return { fieldErrors: { rateLimitCapacity: detail ?? 'Rate-limit capacity must be greater than zero.' } };
     case 'plan.invalid_refill_rate':
       return { fieldErrors: { refillRatePerSecond: detail ?? 'Refill rate must be greater than zero.' } };
+    case 'plan.exceeds_parent_limit':
+      // The per-tenant ceiling check (#179): a hard limit, surfaced as a form-level error distinct from
+      // the non-blocking overbooking warning (#180).
+      return { formError: detail ?? "Plan limits exceed the parent tenant's plan limits." };
   }
 
   return fallbackError(problem, messages);
