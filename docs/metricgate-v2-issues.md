@@ -39,9 +39,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Health check endpoint
 
 **Acceptance criteria:**
-- [ ] `dotnet build` succeeds
-- [ ] BFF starts in Docker Compose
-- [ ] `/health` returns Healthy
+- [x] `dotnet build` succeeds
+- [x] BFF starts in Docker Compose
+- [x] `/health` returns Healthy
 
 ---
 
@@ -53,9 +53,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Configure the basic BFF middleware pipeline
 
 **Acceptance criteria:**
-- [ ] Duende.BFF integrated and middleware registered
-- [ ] License rationale documented in ADR-010 (free dev/personal use)
-- [ ] Hand-rolled ASP.NET Core OIDC recorded in ADR-010 as the rejected alternative (Duende is more mature; license fits)
+- [x] Duende.BFF integrated and middleware registered
+- [x] License rationale documented in ADR-010 (free dev/personal use)
+- [x] Hand-rolled ASP.NET Core OIDC recorded in ADR-010 as the rejected alternative (Duende is more mature; license fits)
 
 ---
 
@@ -68,9 +68,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Tokens held server-side only
 
 **Acceptance criteria:**
-- [ ] Login redirects to Keycloak and back
-- [ ] Session cookie is httpOnly + Secure + SameSite
-- [ ] No token material reaches the browser
+- [x] Login redirects to Keycloak and back
+- [x] Session cookie is httpOnly + Secure + SameSite
+- [x] No token material reaches the browser
 
 ---
 
@@ -82,9 +82,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Cookie cleared on response
 
 **Acceptance criteria:**
-- [ ] Logout invalidates the server session
-- [ ] Subsequent requests are unauthenticated
-- [ ] Cookie removed
+- [x] Logout invalidates the server session
+- [x] Subsequent requests are unauthenticated
+- [x] Cookie removed
 
 ---
 
@@ -96,9 +96,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - Handle refresh failure (force re-login)
 
 **Acceptance criteria:**
-- [ ] Expired access token refreshed without browser involvement
-- [ ] Refresh failure results in clean 401 to the frontend
-- [ ] No refresh token exposed to the browser
+- [x] Expired access token refreshed without browser involvement
+- [x] Refresh failure results in clean 401 to the frontend
+- [x] No refresh token exposed to the browser
 
 ---
 
@@ -110,9 +110,9 @@ Existing V1 labels reused here: `setup`, `auth`, `api`, `documentation`, `testin
 - BFF rejects requests without the header
 
 **Acceptance criteria:**
-- [ ] State-changing request without valid antiforgery token is rejected
-- [ ] The Angular interceptor sets Duende's X-CSRF header on mutating requests; BFF rejects requests without the header
-- [ ] GET requests unaffected
+- [x] State-changing request without valid antiforgery token is rejected
+- [x] The Angular interceptor sets Duende's X-CSRF header on mutating requests; BFF rejects requests without the header
+- [x] GET requests unaffected
 
 ---
 
@@ -139,12 +139,12 @@ authorization layer and the first concrete admin route (tenant creation).
   the Internal scheme
 
 **Acceptance criteria:**
-- [ ] BFF mints a valid internal JWT (issuer `bff`, audience `plans`)
-- [ ] Plans accepts the BFF call under the Internal scheme
-- [ ] Call without a logged-in session is rejected
-- [ ] No generic Plans `/api` proxy in this issue (explicitly out of scope)
-- [ ] Edge is verified against an Internal-scheme-protected endpoint, not an unprotected admin route
-- [ ] Executing forward endpoint noted as M8 work (alongside BFF authz)
+- [x] BFF mints a valid internal JWT (issuer `bff`, audience `plans`)
+- [x] Plans accepts the BFF call under the Internal scheme
+- [x] Call without a logged-in session is rejected
+- [x] No generic Plans `/api` proxy in this issue (explicitly out of scope)
+- [x] Edge is verified against an Internal-scheme-protected endpoint, not an unprotected admin route
+- [x] Executing forward endpoint noted as M8 work (alongside BFF authz)
 
 ---
 
@@ -156,9 +156,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - API routes and static routes coexist on one origin
 
 **Acceptance criteria:**
-- [ ] Angular placeholder bundle served from the BFF
-- [ ] Deep-link refresh does not 404
-- [ ] API and static served from the same origin
+- [x] Angular placeholder bundle served from the BFF
+- [x] Deep-link refresh does not 404
+- [x] API and static served from the same origin
 
 ---
 
@@ -171,8 +171,8 @@ authorization layer and the first concrete admin route (tenant creation).
 - Stored in `docs/adrs/010-frontend-auth-bff.md`
 
 **Acceptance criteria:**
-- [ ] ADR follows the established format
-- [ ] Rejected option (hand-rolled / SPA-PKCE) documented with trade-offs
+- [x] ADR follows the established format
+- [x] Rejected option (hand-rolled / SPA-PKCE) documented with trade-offs
 
 ---
 
@@ -187,9 +187,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - Base routing and app shell
 
 **Acceptance criteria:**
-- [ ] App builds and serves via the BFF
-- [ ] Zoneless configured
-- [ ] `httpResource` availability confirmed
+- [x] App builds and serves via the BFF
+- [x] Zoneless configured
+- [x] `httpResource` availability confirmed
 
 ---
 
@@ -201,9 +201,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - Surface authenticated user context to the app
 
 **Acceptance criteria:**
-- [ ] Protected routes redirect when no session
-- [ ] Authenticated user reaches the app shell
-- [ ] User context available to components
+- [x] Protected routes redirect when no session
+- [x] Authenticated user reaches the app shell
+- [x] User context available to components
 
 ---
 
@@ -215,9 +215,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - UI reflects auth state
 
 **Acceptance criteria:**
-- [ ] Login button initiates the flow
-- [ ] Logout clears session and updates UI
-- [ ] Auth state reactive (signal-based)
+- [x] Login button initiates the flow
+- [x] Logout clears session and updates UI
+- [x] Auth state reactive (signal-based)
 
 ---
 
@@ -229,9 +229,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - Loading and error states surfaced
 
 **Acceptance criteria:**
-- [ ] Subtree loads for the logged-in admin
-- [ ] Changing the selected tenant re-fetches automatically
-- [ ] Loading/error states visible
+- [x] Subtree loads for the logged-in admin
+- [x] Changing the selected tenant re-fetches automatically
+- [x] Loading/error states visible
 
 ---
 
@@ -243,9 +243,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - Selecting a node drives the dependent views
 
 **Acceptance criteria:**
-- [ ] Navigation reflects the actual hierarchy
-- [ ] Max-depth structure handled
-- [ ] Selection state is reactive
+- [x] Navigation reflects the actual hierarchy
+- [x] Max-depth structure handled
+- [x] Selection state is reactive
 
 ---
 
@@ -259,11 +259,11 @@ authorization layer and the first concrete admin route (tenant creation).
 - This is the single enforcement point for admin operations (ADR-012) — harden and test to the V1 Plans-handler standard (#15)
   
 **Acceptance criteria:**
-- [ ] BFF resolves caller roles and subtree from the session
-- [ ] Reusable authorization check available to proxy routes
-- [ ] Role-gate and subtree-containment both enforced
-- [ ] Failed check returns 403 without calling Plans
-- [ ] Integration tests cover: in-subtree allow, out-of-subtree 403, insufficient-role 403
+- [x] BFF resolves caller roles and subtree from the session
+- [x] Reusable authorization check available to proxy routes
+- [x] Role-gate and subtree-containment both enforced
+- [x] Failed check returns 403 without calling Plans
+- [x] Integration tests cover: in-subtree allow, out-of-subtree 403, insufficient-role 403
 
 ### #176b — Implement tenant creation with hierarchy validation
 **Labels:** `frontend`, `angular`, `api`
@@ -275,13 +275,13 @@ authorization layer and the first concrete admin route (tenant creation).
 - Only after the BFF authorization check passes is Plans called with a pure Internal JWT (issuer `bff`, no user claims)
 
 **Acceptance criteria:**
-- [ ] Valid creation succeeds and refreshes the subtree
-- [ ] Depth-exceeded / cycle / type errors shown as comprehensible messages
-- [ ] Form-level and field-level errors distinguished
-- [ ] BFF rejects a creation whose parent is outside the caller's subtree with 403, before any Plans call
-- [ ] BFF rejects a caller lacking the required role with 403
-- [ ] Authorized creation forwards to Plans with the Internal JWT and succeeds
-- [ ] Integration test: reseller cannot create a tenant under a foreign subtree (403) — parity with V1 Plans test (#15)
+- [x] Valid creation succeeds and refreshes the subtree
+- [x] Depth-exceeded / cycle / type errors shown as comprehensible messages
+- [x] Form-level and field-level errors distinguished
+- [x] BFF rejects a creation whose parent is outside the caller's subtree with 403, before any Plans call
+- [x] BFF rejects a caller lacking the required role with 403
+- [x] Authorized creation forwards to Plans with the Internal JWT and succeeds
+- [x] Integration test: reseller cannot create a tenant under a foreign subtree (403) — parity with V1 Plans test (#15)
 
 ---
 
@@ -297,13 +297,13 @@ authorization layer and the first concrete admin route (tenant creation).
 - Plans is called with a pure Internal JWT only after the BFF check passes
 
 **Acceptance criteria:**
-- [ ] Valid move succeeds and re-renders the tree
-- [ ] Invalid move (depth/cycle) shows a clear error
-- [ ] Affected subtree visibly relocated
-- [ ] BFF rejects a move where the moved tenant is outside the caller's subtree with 403
-- [ ] BFF rejects a move whose target parent is outside the caller's subtree with 403
-- [ ] Authorized move forwards to Plans and re-renders the tree
-- [ ] Integration test: reseller cannot move a tenant across subtree boundaries (403)
+- [x] Valid move succeeds and re-renders the tree
+- [x] Invalid move (depth/cycle) shows a clear error
+- [x] Affected subtree visibly relocated
+- [x] BFF rejects a move where the moved tenant is outside the caller's subtree with 403
+- [x] BFF rejects a move whose target parent is outside the caller's subtree with 403
+- [x] Authorized move forwards to Plans and re-renders the tree
+- [x] Integration test: reseller cannot move a tenant across subtree boundaries (403)
 
 ---
 
@@ -315,11 +315,11 @@ authorization layer and the first concrete admin route (tenant creation).
 - Validation surfaced from backend
 
 **Acceptance criteria:**
-- [ ] Plan create succeeds
-- [ ] Plan edit updates limits
-- [ ] Backend validation errors shown
-- [ ] BFF enforces `RootAdminOnly` before forwarding plan-definition create/edit; a non-root caller is rejected with 403 before any Plans call
-- [ ] Integration test: a reseller (non-root) cannot create or edit a plan definition (403)
+- [x] Plan create succeeds
+- [x] Plan edit updates limits
+- [x] Backend validation errors shown
+- [x] BFF enforces `RootAdminOnly` before forwarding plan-definition create/edit; a non-root caller is rejected with 403 before any Plans call
+- [x] Integration test: a reseller (non-root) cannot create or edit a plan definition (403)
 
 ---
 
@@ -333,12 +333,12 @@ authorization layer and the first concrete admin route (tenant creation).
 - The per-tenant ceiling check remains Plans' responsibility (domain rule); the BFF authorization check (may this user assign to this tenant at all?) is distinct from and precedes it
 
 **Acceptance criteria:**
-- [ ] Valid assignment succeeds
-- [ ] Ceiling violation rejected with a clear message
-- [ ] Assignment reflected in the tenant view
-- [ ] BFF rejects assignment to a tenant outside the caller's subtree with 403, before any Plans call
-- [ ] Authorized assignment forwards to Plans; ceiling violation is then surfaced from Plans as before
-- [ ] Integration test: reseller cannot assign a plan to a foreign tenant (403)
+- [x] Valid assignment succeeds
+- [x] Ceiling violation rejected with a clear message
+- [x] Assignment reflected in the tenant view
+- [x] BFF rejects assignment to a tenant outside the caller's subtree with 403, before any Plans call
+- [x] Authorized assignment forwards to Plans; ceiling violation is then surfaced from Plans as before
+- [x] Integration test: reseller cannot assign a plan to a foreign tenant (403)
 
 ---
 
@@ -350,9 +350,9 @@ authorization layer and the first concrete admin route (tenant creation).
 - Must NOT be treated as an error (banking model, ADR-002)
 
 **Acceptance criteria:**
-- [ ] Overbooking response shows a success state plus a warning
-- [ ] Warning is visually distinct from an error
-- [ ] Assignment is persisted despite the warning
+- [x] Overbooking response shows a success state plus a warning
+- [x] Warning is visually distinct from an error
+- [x] Assignment is persisted despite the warning
 
 ---
 
@@ -363,13 +363,52 @@ authorization layer and the first concrete admin route (tenant creation).
 - Make inheritance legible across the subtree
 
 **Acceptance criteria:**
-- [ ] Effective plan shown per tenant
-- [ ] Inherited vs. own limits distinguishable
-- [ ] Consistent with backend resolution
+- [x] Effective plan shown per tenant
+- [x] Inherited vs. own limits distinguishable
+- [x] Consistent with backend resolution
 
 ---
 
 ## M10: Check-Path Demo Widget
+
+### #190 — Local-run ergonomics: Plans port alignment, EF migration step, dev tenant seed
+**Labels:** `setup`, `infra`, `documentation`
+
+Friction found while doing a first local overview, worth removing so the stack is runnable without tribal knowledge:
+
+- **Port mismatch.** The BFF expects Plans at `:5000` (the Compose `plans-api` host port, per `appsettings.Development.json` `PlansClient:BaseUrl`), but a locally-run Plans uses `:5202` (its `launchSettings`). Align them — e.g. set the Plans local http profile to `5000`, or document the `PlansClient__BaseUrl=http://localhost:5202` override.
+- **No auto-migrate.** `Plans.Api` does not apply EF migrations on startup; the DB must be migrated manually (`dotnet ef database update …`). Either auto-migrate in Development or document it as a required first step.
+- **No dev tenant seed + fixed realm GUIDs.** There is no Plans seed, and the realm pins `tenant_id` values (`…0001` reseller-acme, `…0002` customer-beta) that the create API cannot reproduce (it generates new GUIDs). Provide a dev seed (SQL or a seeder) that creates a small hierarchy matching those GUIDs so the subtree and create flow are demonstrable.
+
+**Acceptance criteria:**
+- [x] Plans' local port and the BFF's expected `PlansClient:BaseUrl` agree (or the override is documented)
+- [x] Applying the schema for a local run is automatic or clearly documented
+- [x] A documented dev seed yields a visible subtree for the seeded admin users
+
+---
+
+### #189 — Make the containerized BFF functional in Docker Compose (not just /health)
+**Labels:** `bff`, `setup`, `infra`
+
+#162 only required the BFF to start in Compose and answer `/health` — which it does. But the
+`bff` Compose service is **not wired for the actual flow**: it sets no `Oidc__Authority` or
+`PlansClient__BaseUrl`, so inside the container those fall back to `localhost` (the BFF itself,
+not `keycloak` / `plans-api`), and it runs HTTP-only, which breaks the OIDC `Secure` /
+`SameSite=None` correlation cookies. Today the login flow only works with the BFF run **locally**
+on HTTPS `:7003`; the container cannot complete a login.
+
+- Set `Oidc__Authority` (→ `http://keycloak:8080/realms/metricgate`), `Oidc__ClientId/ClientSecret`,
+  and `PlansClient__BaseUrl` (→ `http://plans-api:8080`) on the `bff` service, matching the other services
+- Terminate TLS for the BFF (dev cert in-container or a reverse proxy) so the OIDC cookies work; the
+  Keycloak realm redirect URIs must match the BFF's external origin
+- Verify a full browser login against the Compose stack, not only `/health`
+
+**Acceptance criteria:**
+- [ ] The `bff` Compose service reaches Keycloak and Plans by service name (no `localhost` fallback)
+- [ ] A login completes end-to-end against `docker compose up` (cookies survive the round trip)
+- [ ] The realm redirect URIs match the containerized BFF origin
+
+---
 
 ### #182 — Extend Keycloak realm seed with a demo API key
 **Labels:** `setup`, `enforcement`
@@ -470,45 +509,6 @@ authorization layer and the first concrete admin route (tenant creation).
 - [ ] README explains how to run the frontend and BFF
 - [ ] All internal links work
 - [ ] ADRs referenced and present
-
----
-
-### #189 — Make the containerized BFF functional in Docker Compose (not just /health)
-**Labels:** `bff`, `setup`, `infra`
-
-#162 only required the BFF to start in Compose and answer `/health` — which it does. But the
-`bff` Compose service is **not wired for the actual flow**: it sets no `Oidc__Authority` or
-`PlansClient__BaseUrl`, so inside the container those fall back to `localhost` (the BFF itself,
-not `keycloak` / `plans-api`), and it runs HTTP-only, which breaks the OIDC `Secure` /
-`SameSite=None` correlation cookies. Today the login flow only works with the BFF run **locally**
-on HTTPS `:7003`; the container cannot complete a login.
-
-- Set `Oidc__Authority` (→ `http://keycloak:8080/realms/metricgate`), `Oidc__ClientId/ClientSecret`,
-  and `PlansClient__BaseUrl` (→ `http://plans-api:8080`) on the `bff` service, matching the other services
-- Terminate TLS for the BFF (dev cert in-container or a reverse proxy) so the OIDC cookies work; the
-  Keycloak realm redirect URIs must match the BFF's external origin
-- Verify a full browser login against the Compose stack, not only `/health`
-
-**Acceptance criteria:**
-- [ ] The `bff` Compose service reaches Keycloak and Plans by service name (no `localhost` fallback)
-- [ ] A login completes end-to-end against `docker compose up` (cookies survive the round trip)
-- [ ] The realm redirect URIs match the containerized BFF origin
-
----
-
-### #190 — Local-run ergonomics: Plans port alignment, EF migration step, dev tenant seed
-**Labels:** `setup`, `infra`, `documentation`
-
-Friction found while doing a first local overview, worth removing so the stack is runnable without tribal knowledge:
-
-- **Port mismatch.** The BFF expects Plans at `:5000` (the Compose `plans-api` host port, per `appsettings.Development.json` `PlansClient:BaseUrl`), but a locally-run Plans uses `:5202` (its `launchSettings`). Align them — e.g. set the Plans local http profile to `5000`, or document the `PlansClient__BaseUrl=http://localhost:5202` override.
-- **No auto-migrate.** `Plans.Api` does not apply EF migrations on startup; the DB must be migrated manually (`dotnet ef database update …`). Either auto-migrate in Development or document it as a required first step.
-- **No dev tenant seed + fixed realm GUIDs.** There is no Plans seed, and the realm pins `tenant_id` values (`…0001` reseller-acme, `…0002` customer-beta) that the create API cannot reproduce (it generates new GUIDs). Provide a dev seed (SQL or a seeder) that creates a small hierarchy matching those GUIDs so the subtree and create flow are demonstrable.
-
-**Acceptance criteria:**
-- [ ] Plans' local port and the BFF's expected `PlansClient:BaseUrl` agree (or the override is documented)
-- [ ] Applying the schema for a local run is automatic or clearly documented
-- [ ] A documented dev seed yields a visible subtree for the seeded admin users
 
 ---
 

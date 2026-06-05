@@ -167,7 +167,14 @@ docker compose up -d          # builds and starts the full stack (infra + all 3 
 
 `docker compose up -d` builds each service image from its Dockerfile and starts the whole
 stack. Host ports are the `.env` defaults below. To run a single service from source against
-the Compose infrastructure instead, e.g. `dotnet run --project src/Plans/Plans.Api`.
+the Compose infrastructure instead, e.g. `dotnet run --project src/Plans/Plans.Api` (it listens
+on `:5000`, matching the BFF's `PlansClient:BaseUrl`).
+
+In **Development**, `Plans.Api` applies EF migrations and seeds a small realm-aligned tenant
+hierarchy (`Root → Acme → Beta`, with the fixed `tenant_id`s the seeded `reseller-acme` /
+`customer-beta` users carry) on startup — so a fresh stack is demonstrable without a manual
+`dotnet ef database update` or SQL seed. Production applies migrations as an explicit, reviewed
+deploy step and never seeds.
 
 | Surface | URL |
 |---|---|
