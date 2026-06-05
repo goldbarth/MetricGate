@@ -4,7 +4,13 @@ import { firstValueFrom } from 'rxjs';
 
 import { Plan } from './plan';
 import { Tenants } from '../tenants/tenants';
-import { editPlanMessages, ProblemDetails, toPlanUiError, UiError } from '../problem-details';
+import {
+  assignPlanMessages,
+  editPlanMessages,
+  ProblemDetails,
+  toPlanUiError,
+  UiError,
+} from '../problem-details';
 
 /** A create-plan request submitted to the BFF (`POST /api/plans`). */
 export interface CreatePlanRequest {
@@ -21,6 +27,25 @@ export interface UpdatePlanRequest {
   rateLimitCapacity: number;
   refillRatePerSecond: number;
 }
+
+/** The BFF's response to a successful plan assignment (`POST /api/tenants/{id}/plan`). */
+export interface AssignPlanResponse {
+  assignmentId: string;
+  tenantId: string;
+  planId: string;
+  validFrom: string;
+  /** Non-blocking aggregate-overbooking notice (banking model); null when within limits. Rendered in #180. */
+  warning: string | null;
+}
+
+/**
+ * The outcome of an assignment: either the successful assignment (carrying the optional overbooking
+ * warning, for #180) or a mapped error. A discriminated result rather than the `UiError | null` of the
+ * other mutations, because an assignment's success carries data the caller needs.
+ */
+export type AssignResult =
+  | { kind: 'success'; assignment: AssignPlanResponse }
+  | { kind: 'error'; error: UiError };
 
 /**
  * Plan-definition state for the admin slice (#178), signal-first per src/Bff/CLAUDE.md.
@@ -72,6 +97,25 @@ export class Plans {
     } catch (error) {
       const response = error as HttpErrorResponse;
       return toPlanUiError(response.status, response.error as ProblemDetails | null, editPlanMessages);
+    }
+  }
+
+  /**
+   * Assigns a plan to a tenant via the BFF (#179). The BFF authorizes first (the target tenant must lie
+   * within the caller's subtree, ADR-012); on success Plans applies the per-tenant ceiling check and
+   * either succeeds (with an optional overbooking warning) or rejects with a ceiling ProblemDetails,
+   * which is surfaced as a form-level error. The X-CSRF header is added by the global interceptor.
+   */
+  async assign(tenantId: string, planId: string): Promise<AssignResult> {
+    try {
+      const assignment = await firstValueFrom(
+        this.http.post<AssignPlanResponse>(`/api/tenants/${tenantId}/plan`, { planId }),
+      );
+      return { kind: 'success', assignment };
+    } catch (error) {
+      const response = error as HttpErrorResponse;
+      const uiError = toPlanUiError(response.status, response.error as ProblemDetails | null, assignPlanMessages);
+      return { kind: 'error', error: uiError };
     }
   }
 }

@@ -174,6 +174,14 @@ internal sealed class StubPlansHandler : HttpMessageHandler
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(SamplePlan) });
         }
 
+        // Forwarded plan assignment — Plans answers 200 OK with the assignment (warning omitted here).
+        if (request.Method == HttpMethod.Post &&
+            path.StartsWith("/internal/tenants/", StringComparison.Ordinal) &&
+            path.EndsWith("/plan", StringComparison.Ordinal))
+        {
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(SampleAssignment) });
+        }
+
         return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
     }
 
@@ -187,6 +195,15 @@ internal sealed class StubPlansHandler : HttpMessageHandler
         refillRatePerSecond = 1m,
     };
 
+    private static readonly object SampleAssignment = new
+    {
+        assignmentId = Guid.Parse("55555555-5555-5555-5555-555555555555"),
+        tenantId = Hierarchy.InSubtree,
+        planId = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+        validFrom = DateTimeOffset.UnixEpoch,
+        warning = (string?)null,
+    };
+
     /// <summary>True if a move was forwarded to Plans (a PATCH to an internal /parent endpoint).</summary>
     public bool ForwardedMove =>
         Requests.Exists(r => r.Method == HttpMethod.Patch && r.Path.EndsWith("/parent", StringComparison.Ordinal));
@@ -196,4 +213,11 @@ internal sealed class StubPlansHandler : HttpMessageHandler
         Requests.Exists(r =>
             (r.Method == HttpMethod.Post || r.Method == HttpMethod.Patch) &&
             r.Path.StartsWith("/internal/plans", StringComparison.Ordinal));
+
+    /// <summary>True if a plan assignment was forwarded to Plans (a POST to an internal /tenants/{id}/plan endpoint).</summary>
+    public bool ForwardedAssignment =>
+        Requests.Exists(r =>
+            r.Method == HttpMethod.Post &&
+            r.Path.StartsWith("/internal/tenants/", StringComparison.Ordinal) &&
+            r.Path.EndsWith("/plan", StringComparison.Ordinal));
 }

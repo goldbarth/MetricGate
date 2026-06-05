@@ -1,5 +1,7 @@
 using Plans.Api.Auth;
+using Plans.Application.Plans;
 using Plans.Application.Tenants;
+using Plans.Contracts.Plans;
 using Plans.Contracts.Tenants;
 
 namespace Plans.Api.Endpoints;
@@ -43,6 +45,20 @@ internal static class InternalTenantEndpoints
             {
                 await service.MoveAsync(id, request, ct);
                 return Results.NoContent();
+            })
+            .RequireAuthorization(Policies.Internal);
+
+        // Internal-only: assigns a plan to a tenant for a trusted service caller (the BFF, #179). User
+        // authorization — the caller's role and that the target tenant lies within the caller's subtree
+        // — is already enforced at the BFF before this is called (ADR-012); Plans executes on service
+        // identity and enforces only the domain rules. The per-tenant ceiling check (a hard limit) is
+        // Plans' responsibility and surfaces as a ProblemDetails (plan.exceeds_parent_limit); aggregate
+        // overbooking is not an error and rides back in the response's Warning. Internal scheme only.
+        app.MapPost("/internal/tenants/{id:guid}/plan",
+            async (Guid id, AssignPlanRequest request, PlanAssignmentService service, CancellationToken ct) =>
+            {
+                var response = await service.AssignAsync(id, request, ct);
+                return Results.Ok(response);
             })
             .RequireAuthorization(Policies.Internal);
 
