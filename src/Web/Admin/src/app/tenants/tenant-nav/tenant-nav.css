@@ -1,0 +1,365 @@
+/*
+ * Tenant hierarchy — the capacity-distribution bus (#175, redesign).
+ *
+ * Layout is a conduit rail with elbow "taps": one tenant per tap, hung off the rail at its depth.
+ * The rail stays steel; selecting a node lights the taps along its ancestor chain (`.is-live`) in
+ * gold "live current", so a selection reads as a traced circuit — the exact ceiling chain the
+ * plan-inheritance panel then explains. Tier is doubly encoded (a coloured marker + a depth gauge)
+ * so it survives a monochrome scan.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.6rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.tally {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: var(--mg-ink-soft);
+  white-space: nowrap;
+}
+
+.tally .dot {
+  margin: 0 0.4em;
+  color: var(--mg-rail);
+}
+
+/* ── Breadcrumb: the ancestor chain, linearised ────────────────────── */
+
+.chain {
+  margin: 0 0 1rem;
+}
+
+.chain ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.15rem 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain li {
+  display: flex;
+  align-items: center;
+}
+
+.chain li:not(:first-child)::before {
+  content: '\203A'; /* › */
+  margin: 0 0.5rem;
+  color: var(--mg-live);
+  font-family: var(--mg-mono);
+}
+
+.chain button {
+  border: 0;
+  background: none;
+  padding: 0.1rem 0.15rem;
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--mg-live-ink);
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.chain li:last-child button {
+  color: var(--mg-ink);
+  font-weight: 600;
+}
+
+.chain button:hover {
+  text-decoration: underline;
+}
+
+/* ── The tree / conduit ────────────────────────────────────────────── */
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree .tree {
+  margin-left: 1.15rem; /* indent each level so children tap off their parent's rail */
+}
+
+.branch {
+  position: relative;
+  padding-left: 1.5rem; /* room for the elbow + rail */
+}
+
+/* Vertical rail segment running alongside this node's sibling group. */
+.branch::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mg-rail);
+}
+
+/* Last sibling: stop the rail at the elbow so it doesn't dangle past the final tap. */
+.branch:last-child::after {
+  bottom: auto;
+  height: 1.4rem;
+}
+
+/* Horizontal elbow connecting the rail to this tap. */
+.branch::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.4rem;
+  width: 1rem;
+  height: 2px;
+  background: var(--mg-rail);
+  transition: background-color 220ms ease;
+}
+
+/* Lit conduit: the elbows along the selected node's ancestor chain glow gold. */
+.branch.is-live::before {
+  background: var(--mg-live);
+}
+
+/* ── A tap (one tenant) ────────────────────────────────────────────── */
+
+.tap {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  margin: 0.18rem 0;
+  padding: 0.5rem 0.7rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.tap:hover {
+  background: var(--mg-field);
+  border-color: var(--mg-hairline);
+}
+
+.tap:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+/* Tier ramp — marker + gauge fill step down from the source to the edge. */
+.tap[data-tier='Root'] {
+  --tier: var(--mg-tier-root);
+}
+.tap[data-tier='Reseller'] {
+  --tier: var(--mg-tier-reseller);
+}
+.tap[data-tier='SubReseller'] {
+  --tier: var(--mg-tier-subreseller);
+}
+.tap[data-tier='Customer'] {
+  --tier: var(--mg-tier-customer);
+}
+
+.marker {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--tier, var(--mg-rail));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tier, var(--mg-rail)) 16%, transparent);
+  transition:
+    background-color 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+}
+
+.name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  line-height: 1.15;
+  color: var(--mg-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tier {
+  font-family: var(--mg-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+/* Depth gauge: four rungs, filled up to this tier — how far the capacity has cascaded. */
+.gauge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding-left: 0.6rem;
+}
+
+.gauge i {
+  width: 4px;
+  height: 13px;
+  border-radius: 1px;
+  background: var(--mg-rail-soft);
+  transition: background-color 200ms ease;
+}
+
+.gauge i.on {
+  background: var(--tier, var(--mg-rail));
+}
+
+/* Live path: the marker on the circuit switches from its tier colour to live gold. */
+.branch.is-live > .tap .marker {
+  background: var(--mg-live);
+  box-shadow: 0 0 0 3px var(--mg-live-wash);
+}
+
+/* Selected node: the fully lit tap at the end of the circuit. */
+.branch.is-selected > .tap {
+  background: var(--mg-live-wash);
+  border-color: color-mix(in srgb, var(--mg-live) 45%, transparent);
+}
+
+.branch.is-selected > .tap .name {
+  color: var(--mg-live-ink);
+}
+
+.branch.is-selected > .tap .marker {
+  animation: tap-latch 420ms ease-out;
+}
+
+@keyframes tap-latch {
+  0% {
+    box-shadow: 0 0 0 3px var(--mg-live-wash);
+  }
+  45% {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--mg-live) 22%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 3px var(--mg-live-wash);
+  }
+}
+
+/* ── States ────────────────────────────────────────────────────────── */
+
+.state {
+  margin: 0.4rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+.state-empty {
+  padding-left: 1.5rem;
+}
+
+.state-error {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.state-error p {
+  margin: 0;
+  color: var(--mg-ink);
+}
+
+.retry {
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-live) 40%, transparent);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+}
+
+.retry:hover {
+  background: color-mix(in srgb, var(--mg-live) 18%, var(--mg-panel));
+}
+
+.retry:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .gauge {
+    display: none; /* the tier label carries the rung on narrow screens */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tap,
+  .marker,
+  .gauge i,
+  .branch::before {
+    transition: none;
+  }
+
+  .branch.is-selected > .tap .marker {
+    animation: none;
+  }
+}

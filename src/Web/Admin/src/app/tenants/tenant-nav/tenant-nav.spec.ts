@@ -22,6 +22,7 @@ describe('TenantNav', () => {
     subtree: { isLoading: () => false, error: () => undefined },
     selectedTenantId: selected,
     breadcrumb: () => [],
+    nodes: () => nodes,
     roots: () => nodes.filter((n) => n.parentId === null),
     childrenOf: (id: string) => nodes.filter((n) => n.parentId === id),
     select: (id: string | null) => selected.set(id),

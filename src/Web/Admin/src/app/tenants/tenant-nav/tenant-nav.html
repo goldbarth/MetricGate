@@ -1,44 +1,80 @@
-@if (tenants.subtree.isLoading()) {
-  <p>Loading subtree…</p>
-} @else if (tenants.subtree.error()) {
-  <p role="alert">Could not load the tenant subtree.</p>
-} @else {
-  @if (tenants.breadcrumb().length) {
-    <nav aria-label="Breadcrumb">
-      <ol>
-        @for (crumb of tenants.breadcrumb(); track crumb.id) {
-          <li>
-            <button type="button" (click)="tenants.select(crumb.id)">{{ crumb.name }}</button>
-          </li>
-        }
-      </ol>
-    </nav>
-  }
+<section class="panel">
+  <header class="panel-head">
+    <p class="eyebrow">Tenant subtree</p>
+    @if (!tenants.subtree.isLoading() && !tenants.subtree.error()) {
+      <p class="tally" aria-live="polite">
+        <span>{{ levelCount() }} {{ levelCount() === 1 ? 'level' : 'levels' }}</span>
+        <span class="dot" aria-hidden="true">·</span>
+        <span>{{ nodeCount() }} {{ nodeCount() === 1 ? 'node' : 'nodes' }}</span>
+      </p>
+    }
+  </header>
 
-  <!-- Recursive tree over the adjacency list; the template re-enters itself per child level. -->
-  <ng-template #branch let-nodes>
-    <ul>
-      @for (node of nodes; track node.id) {
-        <li>
-          <button
-            type="button"
-            [attr.aria-current]="tenants.selectedTenantId() === node.id ? 'true' : null"
-            (click)="tenants.select(node.id)"
-          >
-            {{ node.name }} <small>{{ node.type }}</small>
-          </button>
-          @if (tenants.childrenOf(node.id).length) {
-            <ng-container
-              [ngTemplateOutlet]="branch"
-              [ngTemplateOutletContext]="{ $implicit: tenants.childrenOf(node.id) }"
-            />
+  @if (tenants.subtree.isLoading()) {
+    <p class="state">Mapping subtree…</p>
+  } @else if (tenants.subtree.error()) {
+    <div class="state state-error" role="alert">
+      <p>Subtree unavailable. The hierarchy service didn’t respond.</p>
+      <button type="button" class="retry" (click)="tenants.subtree.reload()">Retry</button>
+    </div>
+  } @else {
+    @if (tenants.breadcrumb().length) {
+      <nav class="chain" aria-label="Breadcrumb">
+        <ol>
+          @for (crumb of tenants.breadcrumb(); track crumb.id) {
+            <li>
+              <button type="button" (click)="tenants.select(crumb.id)">{{ crumb.name }}</button>
+            </li>
           }
-        </li>
-      } @empty {
-        <li>No tenants in scope.</li>
-      }
-    </ul>
-  </ng-template>
+        </ol>
+      </nav>
+    }
 
-  <ng-container [ngTemplateOutlet]="branch" [ngTemplateOutletContext]="{ $implicit: tenants.roots() }" />
-}
+    <!-- Recursive conduit: each level re-enters the branch template, taps hang off the rail. -->
+    <ng-template #branch let-nodes>
+      <ul class="tree">
+        @for (node of nodes; track node.id) {
+          <li
+            class="branch"
+            [class.is-live]="livePath().has(node.id)"
+            [class.is-selected]="tenants.selectedTenantId() === node.id"
+          >
+            <button
+              type="button"
+              class="tap"
+              [attr.data-tier]="node.type"
+              [attr.aria-current]="tenants.selectedTenantId() === node.id ? 'true' : null"
+              (click)="tenants.select(node.id)"
+            >
+              <span class="marker" aria-hidden="true"></span>
+              <span class="body">
+                <span class="name">{{ node.name }}</span>
+                <span class="tier">{{ node.type }}</span>
+              </span>
+              <span
+                class="gauge"
+                aria-hidden="true"
+                [attr.data-depth]="tierDepth(node.type)"
+              >
+                <i [class.on]="tierDepth(node.type) >= 1"></i>
+                <i [class.on]="tierDepth(node.type) >= 2"></i>
+                <i [class.on]="tierDepth(node.type) >= 3"></i>
+                <i [class.on]="tierDepth(node.type) >= 4"></i>
+              </span>
+            </button>
+            @if (tenants.childrenOf(node.id).length) {
+              <ng-container
+                [ngTemplateOutlet]="branch"
+                [ngTemplateOutletContext]="{ $implicit: tenants.childrenOf(node.id) }"
+              />
+            }
+          </li>
+        } @empty {
+          <li class="state state-empty">No tenants in your scope yet.</li>
+        }
+      </ul>
+    </ng-template>
+
+    <ng-container [ngTemplateOutlet]="branch" [ngTemplateOutletContext]="{ $implicit: tenants.roots() }" />
+  }
+</section>
