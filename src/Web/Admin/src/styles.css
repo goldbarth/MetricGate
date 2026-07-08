@@ -1,1 +1,31 @@
 /* You can add global styles to this file, and also import other style files */
+
+/*
+ * MetricGate admin — schematic design tokens.
+ * The tenant hierarchy reads as a capacity-distribution bus: a cool steel field with a single
+ * "live-current" gold accent that lights the ancestor chain of the selected node. Additive only —
+ * defining custom properties here so component-scoped styles can share one palette and type system.
+ */
+:root {
+  --mg-field: #f3f5f4;
+  --mg-panel: #fbfcfb;
+  --mg-ink: #16202a;
+  --mg-ink-soft: #5b6a74;
+  --mg-hairline: #e2e7e7;
+  --mg-rail: #c4ccd0;
+  --mg-rail-soft: #d7dcde;
+  --mg-live: #c67c1f;
+  --mg-live-ink: #955c14;
+  --mg-live-wash: #f6ead6;
+
+  /* Tier ramp — capacity stepping down from the source (Root) to the edge (Customer). */
+  --mg-tier-root: #1e2f38;
+  --mg-tier-reseller: #2c5563;
+  --mg-tier-subreseller: #3f7688;
+  --mg-tier-customer: #5e93a0;
+
+  --mg-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mg-mono: ui-monospace, 'Cascadia Code', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+
+  --mg-radius: 9px;
+}
