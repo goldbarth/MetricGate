@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 
 import { AssignPlanResponse, Plans } from '../plans';
+import { Plan } from '../plan';
 import { Tenants } from '../../tenants/tenants';
 import { TenantNode } from '../../tenants/tenant';
 import { UiError } from '../../problem-details';
@@ -32,6 +33,12 @@ export class PlanAssign {
 
   protected readonly planId = signal<string>('');
 
+  /** The chosen plan, resolved from the loaded list — drives the supply-spec readout before submit. */
+  protected readonly selectedPlan = computed<Plan | null>(() => {
+    const id = this.planId();
+    return id === '' ? null : (this.plans.plans.value().find((p) => p.id === id) ?? null);
+  });
+
   protected readonly submitting = signal(false);
   protected readonly error = signal<UiError | null>(null);
   protected readonly assignment = signal<AssignPlanResponse | null>(null);
@@ -43,6 +50,21 @@ export class PlanAssign {
       return null;
     }
     return this.plans.plans.value().find((p) => p.id === assigned.planId)?.name ?? assigned.planId;
+  });
+
+  /**
+   * When the assignment goes live, as a reader would say it rather than as the wire carries it. Falls
+   * back to the raw value when it isn't a parsable instant, so the notice never renders "Invalid Date".
+   */
+  protected readonly validFromLabel = computed<string>(() => {
+    const assigned = this.assignment();
+    if (assigned === null) {
+      return '';
+    }
+    const instant = new Date(assigned.validFrom);
+    return Number.isNaN(instant.getTime())
+      ? assigned.validFrom
+      : instant.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
   });
 
   constructor() {
