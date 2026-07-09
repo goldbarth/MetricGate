@@ -2,12 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Admin</title>
+  <title>MetricGate Admin</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
 </head>
 <body>
-  <app-root></app-root>
+  <!--
+    Bootstrap splash. The app resolves the BFF session before its first render
+    (provideAppInitializer, #172), so this stands in until then. Angular replaces the contents of
+    <app-root> when it boots, so nothing has to tear it down. It is styled from the shared tokens in
+    styles.css, a render-blocking stylesheet, and is therefore painted with the rest of the shell.
+  -->
+  <app-root>
+    <div class="splash" role="status">
+      <span class="splash-lamp" aria-hidden="true"></span>
+      <p class="splash-mark">MetricGate Admin</p>
+      <p class="splash-note">Opening a session…</p>
+    </div>
+  </app-root>
 </body>
 </html>
