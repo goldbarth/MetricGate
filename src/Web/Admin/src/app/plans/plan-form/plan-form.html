@@ -1,79 +1,110 @@
-<section>
-  <h3>Plan definitions</h3>
+<section class="panel">
+  <header class="panel-head">
+    <p class="eyebrow">Plan definitions</p>
+    @if (!plans.plans.isLoading() && !plans.plans.error()) {
+      <p class="tally">{{ plans.plans.value().length }} on the shelf</p>
+    }
+  </header>
 
+  <!--
+    The catalogue: each plan is a rating plate stamped with the three limits it supplies. Editing a
+    plate lights it in live gold, tying the row to the bench below — the same selection language the
+    hierarchy uses for the tap it has lit.
+  -->
   @if (plans.plans.error()) {
-    <p role="alert">Could not load plans for this tenant.</p>
+    <p class="notice notice-error" role="alert">Couldn't load the plans for this tenant.</p>
   } @else if (plans.plans.isLoading()) {
-    <p>Loading plans…</p>
+    <p class="state" role="status">Reading the plan definitions…</p>
   } @else if (plans.plans.value().length === 0) {
-    <p>No plans for this tenant yet.</p>
+    <p class="state">No plans for this tenant yet. Stamp the first one below.</p>
   } @else {
-    <ul>
+    <ul class="catalogue">
       @for (plan of plans.plans.value(); track plan.id) {
-        <li>
-          <strong>{{ plan.name }}</strong> — quota {{ plan.monthlyQuota }}, capacity
-          {{ plan.rateLimitCapacity }}, refill {{ plan.refillRatePerSecond }}/s
-          <button type="button" (click)="startEdit(plan)">Edit</button>
+        <li class="plate" [class.is-editing]="editingPlanId() === plan.id">
+          <span class="plate-name">{{ plan.name }}</span>
+          <dl class="spec">
+            <div><dt>Quota</dt><dd>{{ plan.monthlyQuota }}</dd></div>
+            <div><dt>Cap</dt><dd>{{ plan.rateLimitCapacity }}</dd></div>
+            <div><dt>Refill</dt><dd>{{ plan.refillRatePerSecond }}<span class="unit">/s</span></dd></div>
+          </dl>
+          <button class="edit" type="button" (click)="startEdit(plan)">Edit</button>
         </li>
       }
     </ul>
   }
 
   <form (submit)="$event.preventDefault(); submit()">
-    <h4>{{ isEditing() ? 'Edit plan limits' : 'New plan' }}</h4>
+    <h4 class="bench-head">{{ isEditing() ? 'Edit plan limits' : 'New plan' }}</h4>
 
     @if (error()?.formError; as formError) {
-      <p role="alert">{{ formError }}</p>
+      <p class="notice notice-error" role="alert">{{ formError }}</p>
     }
 
     @if (isEditing()) {
-      <p>Editing <strong>{{ name() }}</strong> (limits only).</p>
+      <p class="bench-note">
+        Stamping new limits into <strong>{{ name() }}</strong>. A plan's name is fixed once created.
+      </p>
     } @else {
-      <label>
-        Name
-        <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" required />
+      <label class="field">
+        <span class="field-label">Name</span>
+        <input
+          class="control"
+          type="text"
+          [value]="name()"
+          (input)="name.set($any($event.target).value)"
+          required
+        />
       </label>
     }
 
-    <label>
-      Monthly quota
-      <input
-        type="number"
-        [value]="monthlyQuota()"
-        (input)="monthlyQuota.set(+$any($event.target).value)"
-      />
-    </label>
-    @if (error()?.fieldErrors?.monthlyQuota; as quotaError) {
-      <small role="alert">{{ quotaError }}</small>
-    }
+    <div class="limits">
+      <label class="field">
+        <span class="field-label">Monthly quota</span>
+        <input
+          class="control"
+          type="number"
+          [value]="monthlyQuota()"
+          (input)="monthlyQuota.set(+$any($event.target).value)"
+        />
+        @if (error()?.fieldErrors?.monthlyQuota; as quotaError) {
+          <small class="field-error" role="alert">{{ quotaError }}</small>
+        }
+      </label>
 
-    <label>
-      Rate-limit capacity
-      <input
-        type="number"
-        [value]="rateLimitCapacity()"
-        (input)="rateLimitCapacity.set(+$any($event.target).value)"
-      />
-    </label>
-    @if (error()?.fieldErrors?.rateLimitCapacity; as capacityError) {
-      <small role="alert">{{ capacityError }}</small>
-    }
+      <label class="field">
+        <span class="field-label">Rate-limit capacity</span>
+        <input
+          class="control"
+          type="number"
+          [value]="rateLimitCapacity()"
+          (input)="rateLimitCapacity.set(+$any($event.target).value)"
+        />
+        @if (error()?.fieldErrors?.rateLimitCapacity; as capacityError) {
+          <small class="field-error" role="alert">{{ capacityError }}</small>
+        }
+      </label>
 
-    <label>
-      Refill rate (per second)
-      <input
-        type="number"
-        [value]="refillRatePerSecond()"
-        (input)="refillRatePerSecond.set(+$any($event.target).value)"
-      />
-    </label>
-    @if (error()?.fieldErrors?.refillRatePerSecond; as refillError) {
-      <small role="alert">{{ refillError }}</small>
-    }
+      <label class="field">
+        <span class="field-label">Refill rate <span class="unit">/s</span></span>
+        <input
+          class="control"
+          type="number"
+          [value]="refillRatePerSecond()"
+          (input)="refillRatePerSecond.set(+$any($event.target).value)"
+        />
+        @if (error()?.fieldErrors?.refillRatePerSecond; as refillError) {
+          <small class="field-error" role="alert">{{ refillError }}</small>
+        }
+      </label>
+    </div>
 
-    <button type="submit" [disabled]="submitting()">{{ isEditing() ? 'Save' : 'Create' }}</button>
-    @if (isEditing()) {
-      <button type="button" (click)="startCreate()">Cancel</button>
-    }
+    <div class="actions">
+      <button class="action" type="submit" [disabled]="submitting()">
+        {{ isEditing() ? 'Save' : 'Create' }}
+      </button>
+      @if (isEditing()) {
+        <button class="action-quiet" type="button" (click)="startCreate()">Cancel</button>
+      }
+    </div>
   </form>
 </section>

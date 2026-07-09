@@ -1,0 +1,384 @@
+/*
+ * Plan definitions — the rating-plate catalogue and bench (#178, redesign).
+ *
+ * A plan is the supply rating a tenant later draws on, so each definition is stamped as a rating
+ * plate: name, then the three limits in the same mono chips the assign form reads out. The bench
+ * below stamps a new plate or restamps an existing one; editing lights the plate in live gold, the
+ * same current the hierarchy uses to mark what is selected.
+ *
+ * Follows the form vocabulary set in plan-assign (#179): mono field labels, hairline controls, a gold
+ * primary action, and the shared notice tokens.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.tally {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--mg-ink-soft);
+}
+
+/* ── The catalogue: one rating plate per plan ──────────────────────── */
+
+.catalogue {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Name, stamped limits, action — as a grid, so the plates read as a rack whose columns line up and
+   the ratings can be compared straight down. */
+.plate {
+  display: grid;
+  grid-template-columns: minmax(6rem, 1fr) auto auto;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--mg-hairline);
+  border-radius: 7px;
+  background: var(--mg-panel);
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.plate + .plate {
+  margin-top: 0.4rem;
+}
+
+/* The plate on the bench: lit in live current, like the selected tap on the bus. */
+.plate.is-editing {
+  background: var(--mg-live-wash);
+  border-color: color-mix(in srgb, var(--mg-live) 45%, transparent);
+}
+
+.plate-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--mg-ink);
+}
+
+.plate.is-editing .plate-name {
+  color: var(--mg-live-ink);
+}
+
+/* ── Stamped limits (shared readout with the assign form) ──────────── */
+
+/* Equal columns, so quota sits over quota and the rack can be scanned down a single number. */
+.spec {
+  display: grid;
+  grid-template-columns: repeat(3, 6.6rem);
+  gap: 0.3rem 0.45rem;
+  margin: 0;
+}
+
+.spec div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--mg-field);
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+}
+
+.plate.is-editing .spec div {
+  background: color-mix(in srgb, var(--mg-panel) 70%, transparent);
+  border-color: color-mix(in srgb, var(--mg-live) 25%, transparent);
+}
+
+.spec dt {
+  font-family: var(--mg-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.spec dd {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--mg-live-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.unit {
+  margin-left: 1px;
+  font-weight: 400;
+  color: var(--mg-rail);
+}
+
+.edit {
+  font-family: var(--mg-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+  background: none;
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+  padding: 0.3rem 0.65rem;
+  cursor: pointer;
+}
+
+.edit:hover {
+  color: var(--mg-live-ink);
+  border-color: var(--mg-live);
+}
+
+.edit:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+.plate.is-editing .edit {
+  color: var(--mg-live-ink);
+  border-color: color-mix(in srgb, var(--mg-live) 40%, transparent);
+}
+
+/* ── The bench: create / restamp ───────────────────────────────────── */
+
+.bench-head {
+  margin: 1.4rem 0 0.9rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--mg-hairline);
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.bench-note {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--mg-ink);
+}
+
+.bench-note strong {
+  font-weight: 600;
+  color: var(--mg-live-ink);
+}
+
+/* ── Fields ────────────────────────────────────────────────────────── */
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.control {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--mg-mono);
+  font-size: 0.85rem;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  font-variant-numeric: tabular-nums;
+}
+
+.control:hover {
+  border-color: var(--mg-rail);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+  border-color: var(--mg-live);
+}
+
+/* The three limits sit side by side — they are read together, as one rating. */
+.limits {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0 0.75rem;
+}
+
+.limits .field {
+  min-width: 0;
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--mg-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--mg-danger-ink);
+}
+
+/* ── Notices ───────────────────────────────────────────────────────── */
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--mg-rail);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.notice-error {
+  border-left-color: var(--mg-danger);
+  background: var(--mg-danger-wash);
+  color: var(--mg-danger-ink);
+}
+
+.state {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+/* ── Actions ───────────────────────────────────────────────────────── */
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+}
+
+.action {
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-live) 45%, transparent);
+  border-radius: 6px;
+  padding: 0.55rem 1.15rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mg-live) 18%, var(--mg-panel));
+  border-color: var(--mg-live);
+}
+
+.action:focus-visible,
+.action-quiet:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+.action:disabled {
+  color: var(--mg-ink-soft);
+  background: var(--mg-field);
+  border-color: var(--mg-hairline);
+  cursor: not-allowed;
+}
+
+.action-quiet {
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+  background: none;
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+}
+
+.action-quiet:hover {
+  color: var(--mg-ink);
+  border-color: var(--mg-rail);
+}
+
+/* ── Responsive / motion ───────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  /* The rack folds: name and action on one line, the stamped limits wrapped beneath them. */
+  .plate {
+    grid-template-columns: 1fr auto;
+  }
+
+  /* Two even columns rather than auto-fit, so the last chip keeps a chip's width instead of
+     stretching across the row. */
+  .spec {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    order: 1;
+  }
+
+  .limits {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plate,
+  .action {
+    transition: none;
+  }
+}
