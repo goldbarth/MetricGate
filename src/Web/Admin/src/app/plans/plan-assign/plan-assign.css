@@ -1,15 +1,288 @@
-/* Overbooking notice (#180): amber, non-blocking — deliberately distinct from the red error alert
-   below it, so a succeeded-with-overbooking assignment never reads as a failure (ADR-002). */
-.warning {
-  background: #fff8e1;
-  border-left: 4px solid #f5a623;
-  padding: 0.5rem 0.75rem;
-  color: #6b4e00;
+/*
+ * Assign a plan — the supply-patch form (#179, redesign).
+ *
+ * The first form on the capacity-distribution bus, so it sets the shared form vocabulary the other
+ * mutations follow: a panel, a mono field label, a styled select, a gold "live" primary action, and
+ * three distinct state notices — a latched-gold success, an amber caution-stripe overbooking warning
+ * (non-blocking, ADR-002), and a red blocking error.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
 }
 
-[role='alert'] {
-  background: #fdecea;
-  border-left: 4px solid #d93025;
-  padding: 0.5rem 0.75rem;
-  color: #842029;
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+/* The target's tier, carried in the same ramp the hierarchy uses — the header says what kind of tap
+   this plan patches into, rather than repeating the name the lede already gives. */
+.tier {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--tier, var(--mg-ink-soft));
+}
+
+.tier[data-tier='Root'] {
+  --tier: var(--mg-tier-root);
+}
+.tier[data-tier='Reseller'] {
+  --tier: var(--mg-tier-reseller);
+}
+.tier[data-tier='SubReseller'] {
+  --tier: var(--mg-tier-subreseller);
+}
+.tier[data-tier='Customer'] {
+  --tier: var(--mg-tier-customer);
+}
+
+.lede {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--mg-ink);
+}
+
+.lede strong {
+  font-weight: 600;
+}
+
+/* ── State notices ─────────────────────────────────────────────────── */
+
+.notice {
+  position: relative;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--mg-rail);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.notice strong {
+  font-weight: 600;
+}
+
+.notice-ok {
+  border-left-color: var(--mg-live);
+  background: var(--mg-live-wash);
+  color: var(--mg-live-ink);
+}
+
+/* Overbooking: a caution stripe — the hatched edge keeps it clearly apart from the solid-gold
+   success even though both sit in the warm end of the palette. */
+.notice.warning {
+  border-left-color: transparent;
+  background: var(--mg-warn-wash);
+  color: var(--mg-warn-ink);
+}
+
+.notice.warning::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px; /* over the transparent border, not inside the padding box */
+  width: 3px;
+  background: repeating-linear-gradient(135deg, var(--mg-warn) 0 3px, var(--mg-warn-wash) 3px 6px);
+}
+
+.notice-error {
+  border-left-color: var(--mg-danger);
+  background: var(--mg-danger-wash);
+  color: var(--mg-danger-ink);
+}
+
+/* ── Field: the plan select ────────────────────────────────────────── */
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.select {
+  position: relative;
+  display: block;
+  max-width: 22rem;
+}
+
+.select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--mg-ink-soft);
+  border-bottom: 2px solid var(--mg-ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select select {
+  width: 100%;
+  appearance: none;
+  padding: 0.5rem 2.2rem 0.5rem 0.75rem;
+  font-family: var(--mg-mono);
+  font-size: 0.85rem;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  cursor: pointer;
+}
+
+.select select:hover {
+  border-color: var(--mg-rail);
+}
+
+.select select:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+  border-color: var(--mg-live);
+}
+
+/* ── Supply-spec readout ───────────────────────────────────────────── */
+
+.spec {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.55rem;
+  margin: 0 0 1.15rem;
+}
+
+.spec div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.25rem 0.6rem;
+  background: var(--mg-field);
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+}
+
+.spec dt {
+  font-family: var(--mg-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.spec dd {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--mg-live-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.spec .unit {
+  margin-left: 1px;
+  font-weight: 400;
+  color: var(--mg-rail);
+}
+
+/* ── Primary action ────────────────────────────────────────────────── */
+
+.action {
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-live) 45%, transparent);
+  border-radius: 6px;
+  padding: 0.55rem 1.15rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mg-live) 18%, var(--mg-panel));
+  border-color: var(--mg-live);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+.action:disabled {
+  color: var(--mg-ink-soft);
+  background: var(--mg-field);
+  border-color: var(--mg-hairline);
+  cursor: not-allowed;
+}
+
+/* ── Idle ──────────────────────────────────────────────────────────── */
+
+.state-idle {
+  margin: 0.4rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+/* ── Responsive / motion ───────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .select {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
 }

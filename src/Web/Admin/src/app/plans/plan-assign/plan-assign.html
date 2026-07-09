@@ -1,35 +1,56 @@
 @if (target(); as target) {
-  <form (submit)="$event.preventDefault(); submit()">
-    <h3>Assign a plan</h3>
+  <section class="panel">
+    <header class="panel-head">
+      <p class="eyebrow">Assign a plan</p>
+      <p class="tier" [attr.data-tier]="target.type">{{ target.type }}</p>
+    </header>
 
-    <p>Assigning to <strong>{{ target.name }}</strong>.</p>
+    <form (submit)="$event.preventDefault(); submit()">
+      <p class="lede">Patching a plan into <strong>{{ target.name }}</strong>.</p>
 
-    @if (error()?.formError; as formError) {
-      <p role="alert">{{ formError }}</p>
-    }
-
-    @if (assignment(); as assignment) {
-      <p role="status">Assigned <strong>{{ assignedPlanName() }}</strong>, active from {{ assignment.validFrom }}.</p>
-      <!-- Overbooking is not an error (banking model, ADR-002): the assignment succeeded and is
-           persisted. Render the warning as a non-blocking notice, visually distinct from the
-           role="alert" error above (#180). -->
-      @if (assignment.warning; as warning) {
-        <p class="warning" role="status">{{ warning }}</p>
+      @if (error()?.formError; as formError) {
+        <p class="notice notice-error" role="alert">{{ formError }}</p>
       }
-    }
 
-    <label>
-      Plan
-      <select [value]="planId()" (change)="planId.set($any($event.target).value)">
-        <option value="">— select a plan —</option>
-        @for (plan of plans.plans.value(); track plan.id) {
-          <option [value]="plan.id">{{ plan.name }}</option>
+      @if (assignment(); as assignment) {
+        <p class="notice notice-ok" role="status">
+          Assigned <strong>{{ assignedPlanName() }}</strong> — live from {{ validFromLabel() }}.
+        </p>
+        <!-- Overbooking isn't an error (banking model, ADR-002): the assignment succeeded and is
+             persisted. Render it as a non-blocking caution notice, carrying role="status" so it
+             never reads as the role="alert" failure above (#180). -->
+        @if (assignment.warning; as warning) {
+          <p class="notice warning" role="status">{{ warning }}</p>
         }
-      </select>
-    </label>
+      }
 
-    <button type="submit" [disabled]="submitting() || planId() === ''">Assign</button>
-  </form>
+      <label class="field">
+        <span class="field-label">Plan</span>
+        <span class="select">
+          <select [value]="planId()" (change)="planId.set($any($event.target).value)">
+            <option value="">— select a plan —</option>
+            @for (plan of plans.plans.value(); track plan.id) {
+              <option [value]="plan.id">{{ plan.name }}</option>
+            }
+          </select>
+        </span>
+      </label>
+
+      <!-- Supply-spec readout: the limits this plan patches in, so the ceiling is legible before
+           submit — the same quota / capacity / refill the inheritance ladder then charts. -->
+      @if (selectedPlan(); as plan) {
+        <dl class="spec">
+          <div><dt>Quota</dt><dd>{{ plan.monthlyQuota }}</dd></div>
+          <div><dt>Cap</dt><dd>{{ plan.rateLimitCapacity }}</dd></div>
+          <div><dt>Refill</dt><dd>{{ plan.refillRatePerSecond }}<span class="unit">/s</span></dd></div>
+        </dl>
+      }
+
+      <button class="action" type="submit" [disabled]="submitting() || planId() === ''">
+        {{ submitting() ? 'Assigning…' : 'Assign' }}
+      </button>
+    </form>
+  </section>
 } @else {
-  <p>Select a tenant to assign a plan.</p>
+  <p class="state-idle">Select a tenant to patch a plan into it.</p>
 }

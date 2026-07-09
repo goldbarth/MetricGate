@@ -18,6 +18,19 @@
   --mg-live-ink: #955c14;
   --mg-live-wash: #f6ead6;
 
+  /*
+   * Semantic form states. Success reuses the live-current gold above (a latched assignment reads as
+   * "now live on the bus"). Warning is a caution amber, kept off the live gold and carried by a
+   * hatch so a non-blocking overbooking notice never reads as either success or failure (ADR-002).
+   * Danger is a brick red that sits with the steel field for blocking errors.
+   */
+  --mg-warn: #caa23f;
+  --mg-warn-ink: #6f571a;
+  --mg-warn-wash: #f8efd8;
+  --mg-danger: #b23a2e;
+  --mg-danger-ink: #86281f;
+  --mg-danger-wash: #f7e7e4;
+
   /* Tier ramp — capacity stepping down from the source (Root) to the edge (Customer). */
   --mg-tier-root: #1e2f38;
   --mg-tier-reseller: #2c5563;
