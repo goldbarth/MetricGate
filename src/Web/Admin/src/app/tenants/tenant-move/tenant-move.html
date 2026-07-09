@@ -1,34 +1,66 @@
 @if (moved(); as moved) {
-  <form (submit)="$event.preventDefault(); submit()">
-    <h3>Move tenant</h3>
+  <section class="panel">
+    <header class="panel-head">
+      <p class="eyebrow">Move tenant</p>
+      <p class="tier" [attr.data-tier]="moved.type">{{ moved.type }}</p>
+    </header>
 
-    <p>
-      Moving <strong>{{ moved.name }}</strong>
-      @if (moved.parentId !== null) {
-        from its current parent
+    <form (submit)="$event.preventDefault(); submit()">
+      <p class="lede">
+        Rerouting <strong>{{ moved.name }}</strong> and everything under it onto a new parent.
+      </p>
+
+      @if (error()?.formError; as formError) {
+        <p class="notice notice-error" role="alert">{{ formError }}</p>
       }
-      to a new parent.
-    </p>
 
-    @if (error()?.formError; as formError) {
-      <p role="alert">{{ formError }}</p>
-    }
+      <!--
+        Reroute preview: the feeder the tenant hangs off today, and the one it would hang off after
+        the move. The target stays unlit until a parent is chosen, so the switch reads as a throw
+        that hasn't happened yet.
+      -->
+      <div class="reroute">
+        <div class="leg">
+          <p class="leg-label">From</p>
+          @if (currentParent(); as from) {
+            <span class="feeder" [attr.data-tier]="from.type">{{ from.name }}</span>
+          } @else {
+            <span class="feeder feeder-none">no parent (root)</span>
+          }
+        </div>
 
-    <label>
-      New parent
-      <select [value]="newParentId()" (change)="newParentId.set($any($event.target).value)">
-        <option value="">— select a new parent —</option>
-        @for (node of candidates(); track node.id) {
-          <option [value]="node.id">{{ node.name }}</option>
+        <span class="throw" aria-hidden="true"></span>
+
+        <div class="leg leg-to" [class.is-set]="newParent() !== null">
+          <p class="leg-label">To</p>
+          @if (newParent(); as to) {
+            <span class="feeder" [attr.data-tier]="to.type">{{ to.name }}</span>
+          } @else {
+            <span class="feeder feeder-pending">not chosen</span>
+          }
+        </div>
+      </div>
+
+      <label class="field">
+        <span class="field-label">New parent</span>
+        <span class="select">
+          <select [value]="newParentId()" (change)="newParentId.set($any($event.target).value)">
+            <option value="">— select a new parent —</option>
+            @for (node of candidates(); track node.id) {
+              <option [value]="node.id">{{ node.name }}</option>
+            }
+          </select>
+        </span>
+        @if (error()?.fieldErrors?.parent; as parentError) {
+          <small class="field-error" role="alert">{{ parentError }}</small>
         }
-      </select>
-    </label>
-    @if (error()?.fieldErrors?.parent; as parentError) {
-      <small role="alert">{{ parentError }}</small>
-    }
+      </label>
 
-    <button type="submit" [disabled]="submitting() || newParentId() === ''">Move</button>
-  </form>
+      <button class="action" type="submit" [disabled]="submitting() || newParentId() === ''">
+        {{ submitting() ? 'Moving…' : 'Move' }}
+      </button>
+    </form>
+  </section>
 } @else {
-  <p>Select a tenant to move it.</p>
+  <p class="state-idle">Select a tenant to reroute it onto another parent.</p>
 }

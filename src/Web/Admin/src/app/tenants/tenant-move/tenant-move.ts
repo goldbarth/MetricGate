@@ -41,6 +41,18 @@ export class TenantMove {
   protected readonly submitting = signal(false);
   protected readonly error = signal<UiError | null>(null);
 
+  /** The feeder the tenant hangs off today. Null at a root, which has no parent to reroute from. */
+  protected readonly currentParent = computed<TenantNode | null>(() => {
+    const parentId = this.moved()?.parentId ?? null;
+    return parentId === null ? null : (this.tenants.nodes().find((n) => n.id === parentId) ?? null);
+  });
+
+  /** The feeder the tenant would hang off after the move, once one is chosen. */
+  protected readonly newParent = computed<TenantNode | null>(() => {
+    const id = this.newParentId();
+    return id === '' ? null : (this.tenants.nodes().find((n) => n.id === id) ?? null);
+  });
+
   protected async submit(): Promise<void> {
     const moved = this.moved();
     if (moved === null || this.submitting() || this.newParentId() === '') {
