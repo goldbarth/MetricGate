@@ -1,0 +1,380 @@
+/*
+ * Create tenant — splicing a new tap into the rail (#176, redesign).
+ *
+ * Follows the form vocabulary from plan-assign (#179): panel, mono field labels, hairline controls,
+ * gold primary action, shared notice tokens. The signature is the splice preview: the new tap drawn
+ * hanging off the chosen parent at the depth its tier puts it, with the tier marker and four-rung
+ * gauge the hierarchy uses — so the shape of the change is visible before it is submitted.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.hint {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--mg-rail);
+}
+
+/* ── Fields ────────────────────────────────────────────────────────── */
+
+.field {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.field-label {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.control {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--mg-mono);
+  font-size: 0.85rem;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+}
+
+.control:hover {
+  border-color: var(--mg-rail);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+  border-color: var(--mg-live);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.9rem;
+}
+
+.row .field {
+  min-width: 0;
+}
+
+.select {
+  position: relative;
+  display: block;
+}
+
+.select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid var(--mg-ink-soft);
+  border-bottom: 2px solid var(--mg-ink-soft);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.select select {
+  width: 100%;
+  appearance: none;
+  padding: 0.5rem 2.2rem 0.5rem 0.75rem;
+  font-family: var(--mg-mono);
+  font-size: 0.85rem;
+  color: var(--mg-ink);
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  cursor: pointer;
+}
+
+.select select:hover {
+  border-color: var(--mg-rail);
+}
+
+.select select:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+  border-color: var(--mg-live);
+}
+
+.field-error {
+  display: block;
+  margin-top: 0.35rem;
+  font-family: var(--mg-mono);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  color: var(--mg-danger-ink);
+}
+
+/* ── Splice preview ────────────────────────────────────────────────── */
+
+.splice {
+  margin: 0.25rem 0 1.2rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  background: var(--mg-field);
+  border: 1px solid var(--mg-hairline);
+  border-radius: 7px;
+}
+
+.splice-label {
+  margin: 0 0 0.6rem;
+  font-family: var(--mg-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Tier ramp — shared with the hierarchy, so a tier reads the same colour everywhere. */
+[data-tier='Root'] {
+  --tier: var(--mg-tier-root);
+}
+[data-tier='Reseller'] {
+  --tier: var(--mg-tier-reseller);
+}
+[data-tier='SubReseller'] {
+  --tier: var(--mg-tier-subreseller);
+}
+[data-tier='Customer'] {
+  --tier: var(--mg-tier-customer);
+}
+
+.feeder {
+  flex: none;
+  max-width: 11rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.28rem 0.6rem;
+  font-family: var(--mg-mono);
+  font-size: 0.76rem;
+  color: var(--tier, var(--mg-ink-soft));
+  background: var(--mg-panel);
+  border: 1px solid color-mix(in srgb, var(--tier, var(--mg-rail)) 35%, var(--mg-hairline));
+  border-radius: 6px;
+}
+
+.feeder-none {
+  color: var(--mg-rail);
+  border-style: dashed;
+}
+
+/* The elbow: the rail turning down into the new tap. Dashed when no parent is chosen — nothing
+   feeds the tap yet. */
+.elbow {
+  flex: none;
+  width: 1.5rem;
+  height: 2px;
+  background: var(--mg-rail);
+}
+
+.splice.is-orphan .elbow {
+  background: repeating-linear-gradient(90deg, var(--mg-rail) 0 4px, transparent 4px 8px);
+}
+
+.tap {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0.45rem 0.7rem;
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: 7px;
+}
+
+.marker {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--tier, var(--mg-rail));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tier, var(--mg-rail)) 16%, transparent);
+}
+
+.tap-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--mg-ink);
+}
+
+.tier {
+  font-family: var(--mg-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--mg-ink-soft);
+}
+
+/* Depth gauge: four rungs, filled to this tier — how far down the rail the tap hangs. */
+.gauge {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+  padding-left: 0.5rem;
+}
+
+.gauge i {
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--mg-rail-soft);
+  transition: background-color 200ms ease;
+}
+
+.gauge i.on {
+  background: var(--tier, var(--mg-rail));
+}
+
+/* ── Notices ───────────────────────────────────────────────────────── */
+
+.notice {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 3px solid var(--mg-rail);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.notice-error {
+  border-left-color: var(--mg-danger);
+  background: var(--mg-danger-wash);
+  color: var(--mg-danger-ink);
+}
+
+/* ── Action ────────────────────────────────────────────────────────── */
+
+.action {
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-live) 45%, transparent);
+  border-radius: 6px;
+  padding: 0.55rem 1.15rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.action:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--mg-live) 18%, var(--mg-panel));
+  border-color: var(--mg-live);
+}
+
+.action:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+.action:disabled {
+  color: var(--mg-ink-soft);
+  background: var(--mg-field);
+  border-color: var(--mg-hairline);
+  cursor: not-allowed;
+}
+
+/* ── Responsive / motion ───────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  /* The rail folds: the feeder above, the tap below, the elbow turned upright between them. */
+  .rail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .feeder {
+    align-self: flex-start;
+  }
+
+  .elbow {
+    width: 2px;
+    height: 0.9rem;
+    margin-left: 1rem;
+  }
+
+  .splice.is-orphan .elbow {
+    background: repeating-linear-gradient(180deg, var(--mg-rail) 0 4px, transparent 4px 8px);
+  }
+
+  .gauge {
+    display: none; /* the tier label carries the rung on narrow screens */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gauge i,
+  .action {
+    transition: none;
+  }
+}

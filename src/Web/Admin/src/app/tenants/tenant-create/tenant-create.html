@@ -1,42 +1,88 @@
-<form (submit)="$event.preventDefault(); submit()">
-  <h3>Create tenant</h3>
+<section class="panel">
+  <header class="panel-head">
+    <p class="eyebrow">Create tenant</p>
+    <p class="hint">Max 3 levels under a root</p>
+  </header>
 
-  @if (error()?.formError; as formError) {
-    <p role="alert">{{ formError }}</p>
-  }
+  <form (submit)="$event.preventDefault(); submit()">
+    @if (error()?.formError; as formError) {
+      <p class="notice notice-error" role="alert">{{ formError }}</p>
+    }
 
-  <label>
-    Name
-    <input type="text" [value]="name()" (input)="name.set($any($event.target).value)" required />
-  </label>
-  @if (error()?.fieldErrors?.name; as nameError) {
-    <small role="alert">{{ nameError }}</small>
-  }
-
-  <label>
-    Type
-    <select [value]="type()" (change)="type.set($any($event.target).value)">
-      @for (t of types; track t) {
-        <option [value]="t">{{ t }}</option>
+    <label class="field">
+      <span class="field-label">Name</span>
+      <input
+        class="control"
+        type="text"
+        [value]="name()"
+        (input)="name.set($any($event.target).value)"
+        required
+      />
+      @if (error()?.fieldErrors?.name; as nameError) {
+        <small class="field-error" role="alert">{{ nameError }}</small>
       }
-    </select>
-  </label>
-  @if (error()?.fieldErrors?.type; as typeError) {
-    <small role="alert">{{ typeError }}</small>
-  }
+    </label>
 
-  <label>
-    Parent
-    <select [value]="parentId()" (change)="parentId.set($any($event.target).value)">
-      <option value="">— select a parent —</option>
-      @for (node of tenants.nodes(); track node.id) {
-        <option [value]="node.id">{{ node.name }}</option>
-      }
-    </select>
-  </label>
-  @if (error()?.fieldErrors?.parent; as parentError) {
-    <small role="alert">{{ parentError }}</small>
-  }
+    <div class="row">
+      <label class="field">
+        <span class="field-label">Type</span>
+        <span class="select">
+          <select [value]="type()" (change)="type.set($any($event.target).value)">
+            @for (t of types; track t) {
+              <option [value]="t">{{ t }}</option>
+            }
+          </select>
+        </span>
+        @if (error()?.fieldErrors?.type; as typeError) {
+          <small class="field-error" role="alert">{{ typeError }}</small>
+        }
+      </label>
 
-  <button type="submit" [disabled]="submitting()">Create</button>
-</form>
+      <label class="field">
+        <span class="field-label">Parent</span>
+        <span class="select">
+          <select [value]="parentId()" (change)="parentId.set($any($event.target).value)">
+            <option value="">— select a parent —</option>
+            @for (node of tenants.nodes(); track node.id) {
+              <option [value]="node.id">{{ node.name }}</option>
+            }
+          </select>
+        </span>
+        @if (error()?.fieldErrors?.parent; as parentError) {
+          <small class="field-error" role="alert">{{ parentError }}</small>
+        }
+      </label>
+    </div>
+
+    <!--
+      Splice preview: the new tap hung off the chosen parent, at the depth its tier puts it. Shows
+      where on the rail this tenant lands before the create is submitted — the same tier marker and
+      four-rung gauge the hierarchy draws.
+    -->
+    <div class="splice" [class.is-orphan]="parent() === null">
+      <p class="splice-label">Splices in as</p>
+      <div class="rail">
+        @if (parent(); as parent) {
+          <span class="feeder" [attr.data-tier]="parent.type">{{ parent.name }}</span>
+        } @else {
+          <span class="feeder feeder-none">no parent</span>
+        }
+        <span class="elbow" aria-hidden="true"></span>
+        <span class="tap" [attr.data-tier]="type()">
+          <span class="marker"></span>
+          <span class="tap-name">{{ name() || 'Unnamed tenant' }}</span>
+          <span class="tier">{{ type() }}</span>
+          <span class="gauge" aria-hidden="true">
+            @for (rung of rungs; track rung) {
+              <i [class.on]="rung <= depthOf(type())"></i>
+            }
+          </span>
+        </span>
+      </div>
+    </div>
+
+    <button class="action" type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Creating…' : 'Create' }}
+    </button>
+  </form>
+</section>
