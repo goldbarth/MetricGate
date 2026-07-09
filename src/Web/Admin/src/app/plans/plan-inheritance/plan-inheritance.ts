@@ -42,4 +42,16 @@ export class PlanInheritance {
     const node = this.selected();
     return node === null || node.parentId === null ? null : this.effectivePlans.planFor(node.parentId);
   });
+
+  /**
+   * A limit's draw as a percentage of the parent ceiling, for the meter fill width. Returns 0 when
+   * either side is missing (no own plan, or no parent ceiling — the source rail is rendered open, not
+   * as a full bar) and clamps to 100 so an equal-to-ceiling draw fills the track exactly.
+   */
+  protected drawPct(own: number | null | undefined, ceiling: number | null | undefined): number {
+    if (own == null || ceiling == null || ceiling <= 0) {
+      return 0;
+    }
+    return Math.min(100, (own / ceiling) * 100);
+  }
 }
