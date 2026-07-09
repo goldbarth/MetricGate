@@ -1,19 +1,19 @@
-<section>
-  <h2>Dashboard</h2>
-  @if (auth.name(); as name) {
-    <p>Signed in as {{ name }}.</p>
-  }
+<!--
+  The workspace is the bus made literal: the hierarchy on the left is the source, and everything to
+  the right taps off the tenant it has selected. A single rail runs down the gap; each panel hangs off
+  it by an elbow, in the order the work reads — what the selected tenant has, what you give it, what
+  plans exist to give, and last the structural moves that change the rail itself.
+-->
+<div class="workspace">
+  <aside class="source">
+    <app-tenant-nav />
+  </aside>
 
-  <h3>Tenant subtree</h3>
-  <app-tenant-nav />
-
-  <app-tenant-create />
-
-  <app-tenant-move />
-
-  <app-plan-form />
-
-  <app-plan-assign />
-
-  <app-plan-inheritance />
-</section>
+  <div class="feed">
+    <div class="tap"><app-plan-inheritance /></div>
+    <div class="tap"><app-plan-assign /></div>
+    <div class="tap"><app-plan-form /></div>
+    <div class="tap"><app-tenant-create /></div>
+    <div class="tap"><app-tenant-move /></div>
+  </div>
+</div>

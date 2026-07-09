@@ -1,0 +1,109 @@
+/*
+ * Home — the workspace (redesign).
+ *
+ * The layout is the argument: the hierarchy is the source rail, everything else taps off the tenant
+ * it has selected. A steel rail runs down the gap between the two columns and each panel hangs off it
+ * by an elbow, so the dependency is drawn rather than described. The rail is the shell's one piece of
+ * ornament; the panels stay quiet inside it.
+ */
+
+:host {
+  display: block;
+  padding: 1.75rem 1.5rem 3rem;
+
+  /* Vertical gap between panels, and where a panel's elbow taps it — level with the eyebrow in the
+     panel header (1px border + 1.1rem padding + half a 0.72rem/1.2 line). */
+  --tap-gap: 1.5rem;
+  --elbow-top: 1.6rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(19rem, 22rem) minmax(0, 1fr);
+  gap: 0 2.75rem;
+  align-items: start;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* ── Source: the hierarchy ─────────────────────────────────────────── */
+
+/* The rail's origin. Sticky, because everything on the right is read against the current selection. */
+.source {
+  position: sticky;
+  top: 1.5rem;
+}
+
+/* ── Feed: the panels hanging off the rail ─────────────────────────── */
+
+.feed {
+  padding-left: 1.75rem;
+}
+
+.tap {
+  position: relative;
+}
+
+.tap + .tap {
+  margin-top: var(--tap-gap);
+}
+
+/* Each panel's elbow, tapping the rail at the height of its header. */
+.tap::before {
+  content: '';
+  position: absolute;
+  left: -1.75rem;
+  top: var(--elbow-top);
+  width: 1.25rem;
+  height: 2px;
+  background: var(--mg-rail);
+}
+
+/*
+ * The rail is drawn per tap — each segment runs from this panel's elbow down to the next panel's —
+ * rather than as one line down the whole column. That way it starts at the first elbow and stops at
+ * the last, never dangling past the panel it feeds.
+ */
+.tap::after {
+  content: '';
+  position: absolute;
+  left: -1.75rem;
+  top: var(--elbow-top);
+  bottom: calc((var(--tap-gap) + var(--elbow-top)) * -1); /* reach into the next tap's elbow */
+  width: 2px;
+  background: var(--mg-rail);
+}
+
+.tap:last-child::after {
+  display: none; /* the rail ends at the last elbow, with nothing below to feed */
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+
+/*
+ * Below the two-column breakpoint the rail would run down a column with nothing on the other side of
+ * it, so it is dropped entirely: the hierarchy simply stacks above the panels it feeds.
+ */
+@media (max-width: 900px) {
+  :host {
+    padding: 1.25rem 1rem 2.5rem;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem 0;
+  }
+
+  .source {
+    position: static;
+  }
+
+  .feed {
+    padding-left: 0;
+  }
+
+  .tap::before,
+  .tap::after {
+    display: none;
+  }
+}

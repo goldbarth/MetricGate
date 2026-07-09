@@ -1,0 +1,126 @@
+/*
+ * App shell — the topbar (redesign).
+ *
+ * A thin instrument bar over the steel field: the wordmark set in mono with a single live-current
+ * pilot lamp beside it, the session on the far right. Nothing here competes with the panels below;
+ * the bar's job is to say which machine you are at and whose session is running it.
+ */
+
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--mg-field);
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
+  background: var(--mg-panel);
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+/* ── Brand ─────────────────────────────────────────────────────────── */
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+
+/* The pilot lamp: the one lit thing in the bar — the system is up and a session is live. */
+.live {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mg-live);
+  box-shadow: 0 0 0 3px var(--mg-live-wash);
+}
+
+.brand h1 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mg-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+}
+
+/* ── Session ───────────────────────────────────────────────────────── */
+
+.session {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.who {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--mg-mono);
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  color: var(--mg-ink-soft);
+}
+
+.quiet {
+  flex: none;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+  background: none;
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+  padding: 0.35rem 0.75rem;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    border-color 160ms ease;
+}
+
+.quiet:hover {
+  color: var(--mg-live-ink);
+  border-color: var(--mg-live);
+}
+
+.quiet:focus-visible {
+  outline: 2px solid var(--mg-live);
+  outline-offset: 2px;
+}
+
+/* ── Responsive / motion ───────────────────────────────────────────── */
+
+@media (max-width: 560px) {
+  .topbar {
+    padding: 0.75rem 1rem;
+  }
+
+  .brand h1 {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+  }
+
+  .who {
+    display: none; /* the session name yields to the action on a narrow bar */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quiet {
+    transition: none;
+  }
+}
