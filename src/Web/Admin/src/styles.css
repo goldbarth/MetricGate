@@ -42,3 +42,69 @@
 
   --mg-radius: 9px;
 }
+
+/* The shell paints edge to edge; the browser's default body margin would inset the topbar. */
+body {
+  margin: 0;
+  background: var(--mg-field);
+}
+
+/*
+ * Bootstrap splash — what stands in the shell's place while the BFF session resolves before the
+ * first render. It lives in index.html inside <app-root>, so Angular discards it on boot. Styled
+ * here rather than inline so it draws from the one palette everything else uses.
+ */
+.splash {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 100vh;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+/* The pilot lamp, warming up — the same lamp the topbar carries once the shell has taken over. */
+.splash-lamp {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--mg-live);
+  box-shadow: 0 0 0 3px var(--mg-live-wash);
+  animation: splash-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes splash-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px var(--mg-live-wash);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in srgb, var(--mg-live) 18%, transparent);
+  }
+}
+
+.splash-mark {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--mg-ink);
+}
+
+.splash-note {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--mg-ink-soft);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash-lamp {
+    animation: none;
+  }
+}
