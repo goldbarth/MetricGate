@@ -1,25 +1,255 @@
-/* Distinguish a tenant's own limits from the inherited parent ceiling (#181), so the derivation is
-   legible at a glance: own values are solid, the parent ceiling is muted/italic. */
-.own {
+/*
+ * Plan inheritance — the ceiling draw ladder (#181, redesign).
+ *
+ * Continues the capacity-distribution bus (#175): the parent's plan is the supply rating, so each
+ * limit is a rung whose steel track is the parent ceiling and whose gold fill is the selected (live)
+ * tenant's own draw — the same live-current gold that lights the selection in the hierarchy. The
+ * unlit remainder is headroom. A tenant with no plan draws nothing (empty track); a source tenant
+ * (root, or parent with no plan) has no ceiling, so its track is drawn open rather than full.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.scale-note {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--mg-rail);
+  white-space: nowrap;
+}
+
+/* ── Lede: what the selected tenant draws on ───────────────────────── */
+
+.lede {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--mg-ink);
+}
+
+.lede strong {
   font-weight: 600;
 }
 
-.inherited {
-  color: #5f6368;
-  font-style: italic;
+.lede-empty strong:last-of-type {
+  color: var(--mg-ink-soft);
 }
 
-.muted {
-  color: #5f6368;
-}
+/* ── The draw ladder ───────────────────────────────────────────────── */
 
-table {
+.ladder {
+  width: 100%;
   border-collapse: collapse;
 }
 
-th,
-td {
-  border: 1px solid #dadce0;
-  padding: 0.25rem 0.75rem;
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 9rem) 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.rung:last-child {
+  border-bottom: 0;
+}
+
+.limit {
+  margin: 0;
   text-align: left;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.limit .unit {
+  letter-spacing: 0.04em;
+  color: var(--mg-rail);
+}
+
+/* Own draw: the meter track + the numeric readout. */
+.own {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.track {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--mg-rail-soft);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  width: 0; /* base: the draw width is bound per-rung; a source/no-plan rung stays empty */
+  height: 100%;
+  border-radius: 5px;
+  background: var(--mg-live);
+  transition: width 320ms ease;
+}
+
+.draw {
+  min-width: 2.2ch;
+  text-align: right;
+  font-family: var(--mg-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mg-live-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Parent ceiling: the cap this rung hangs under. */
+.inherited {
+  text-align: right;
+}
+
+.cap {
+  font-family: var(--mg-mono);
+  font-size: 0.82rem;
+  color: var(--mg-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cap::before {
+  content: '\2264\00a0'; /* ≤ — the own draw is at most this */
+  color: var(--mg-rail);
+}
+
+.cap-none {
+  letter-spacing: 0.02em;
+}
+
+.cap-none::before {
+  content: none;
+}
+
+/* No own plan: the tenant draws nothing — empty track, muted readout. */
+.rung.no-draw .draw {
+  color: var(--mg-rail);
+  font-weight: 500;
+}
+
+/* Source rail (no parent ceiling): draw the track open, not full — nothing caps it. */
+.rung.no-ceiling .track {
+  background: repeating-linear-gradient(90deg, var(--mg-rail-soft) 0 6px, transparent 6px 11px);
+}
+
+.rung.no-ceiling .fill {
+  display: none;
+}
+
+/* ── Footnote (source rail) ────────────────────────────────────────── */
+
+.foot {
+  margin: 1rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--mg-ink-soft);
+}
+
+/* ── States ────────────────────────────────────────────────────────── */
+
+.state {
+  margin: 0.4rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+.state-error {
+  color: var(--mg-ink);
+}
+
+.state-idle {
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .rung {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'limit ceiling'
+      'own own';
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
+  }
+
+  .limit {
+    grid-area: limit;
+  }
+
+  .inherited {
+    grid-area: ceiling;
+  }
+
+  .own {
+    grid-area: own;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
 }
