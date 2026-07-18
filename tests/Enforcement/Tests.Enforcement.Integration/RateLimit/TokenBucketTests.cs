@@ -31,7 +31,7 @@ public sealed class TokenBucketTests : IAsyncLifetime
     {
         var result = await _sut.IsAllowedAsync(Guid.NewGuid(), capacity: 5, refillRatePerSecond: 1.0);
 
-        result.ShouldBeTrue();
+        result.Allowed.ShouldBeTrue();
     }
 
     [Fact]
@@ -42,7 +42,7 @@ public sealed class TokenBucketTests : IAsyncLifetime
 
         var results = new bool[capacity];
         for (var i = 0; i < capacity; i++)
-            results[i] = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
+            results[i] = (await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0)).Allowed;
 
         results.ShouldAllBe(r => r);
     }
@@ -58,7 +58,7 @@ public sealed class TokenBucketTests : IAsyncLifetime
 
         var result = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
 
-        result.ShouldBeFalse();
+        result.Allowed.ShouldBeFalse();
     }
 
     // ── Refill ──
@@ -74,13 +74,13 @@ public sealed class TokenBucketTests : IAsyncLifetime
         // between the two calls and make the second one pass).
         await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
         var deniedImmediately = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
-        deniedImmediately.ShouldBeFalse();
+        deniedImmediately.Allowed.ShouldBeFalse();
 
         await Task.Delay(TimeSpan.FromMilliseconds(50));
 
         // A fast rate guarantees ≥1 token is refilled after the 50ms wait.
         var allowedAfterRefill = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 100.0);
-        allowedAfterRefill.ShouldBeTrue();
+        allowedAfterRefill.Allowed.ShouldBeTrue();
     }
 
     [Fact]
@@ -91,7 +91,7 @@ public sealed class TokenBucketTests : IAsyncLifetime
 
         var allowed = 0;
         for (var i = 0; i < capacity + 5; i++)
-            if (await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0))
+            if ((await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0)).Allowed)
                 allowed++;
 
         allowed.ShouldBe(capacity);
@@ -116,7 +116,7 @@ public sealed class TokenBucketTests : IAsyncLifetime
         for (var i = 0; i < capacity + 5; i++)
         {
             var rate = i == 0 ? 10_000.0 : 0.0;
-            if (await _sut.IsAllowedAsync(tenantId, capacity, rate))
+            if ((await _sut.IsAllowedAsync(tenantId, capacity, rate)).Allowed)
                 allowed++;
         }
 
@@ -138,8 +138,38 @@ public sealed class TokenBucketTests : IAsyncLifetime
 
         var results = await Task.WhenAll(tasks);
 
-        results.Count(r => r).ShouldBe(capacity);
-        results.Count(r => !r).ShouldBe(totalRequests - capacity);
+        results.Count(r => r.Allowed).ShouldBe(capacity);
+        results.Count(r => !r.Allowed).ShouldBe(totalRequests - capacity);
+    }
+
+    // ── Tokens Remaining (#183) ──
+
+    [Fact]
+    public async Task IsAllowedAsync_ReportsTokensRemainingAfterConsumption()
+    {
+        var tenantId = Guid.NewGuid();
+        const int capacity = 5;
+
+        // First request starts the bucket full at capacity, then consumes one token.
+        var result = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
+
+        result.Allowed.ShouldBeTrue();
+        result.TokensRemaining.ShouldBe(capacity - 1);
+    }
+
+    [Fact]
+    public async Task IsAllowedAsync_DeniedRequest_ReportsTokensBelowOne()
+    {
+        var tenantId = Guid.NewGuid();
+        const int capacity = 2;
+
+        for (var i = 0; i < capacity; i++)
+            await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
+
+        var denied = await _sut.IsAllowedAsync(tenantId, capacity, refillRatePerSecond: 0.0);
+
+        denied.Allowed.ShouldBeFalse();
+        denied.TokensRemaining.ShouldBeLessThan(1.0);
     }
 }
 

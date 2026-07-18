@@ -4,5 +4,6 @@ public sealed record CheckResponse(
     string Decision,
     string? Reason,
     Guid? TenantId,
-    PlanSummary? Plan
+    PlanSummary? Plan,
+    CounterState? Counters
 );

@@ -195,8 +195,15 @@ for any real key. Send it in the `X-Api-Key` header:
 
 ```bash
 curl -X POST http://localhost:5001/check -H "X-Api-Key: demo-metricgate-key"
-# → {"decision":"allow", ... ,"plan":{"name":"Demo Plan", ...}}
+# → {"decision":"allow", ... ,"plan":{"name":"Demo Plan", ...},
+#    "counters":{"rateLimitTokensRemaining":9.0,"quotaRemaining":999}}
 ```
+
+On an `allow`, the response also carries a `counters` object with the tenant's remaining budget
+**after** this request: `rateLimitTokensRemaining` (tokens left in the token bucket, fractional
+because refill is time-based) and `quotaRemaining` (requests left in the monthly quota window).
+`deny` responses omit `counters`. The field is additive and nullable, so V1 consumers that ignore
+it are unaffected.
 
 > **Dev-only.** `demo-metricgate-key` is a known, seeded credential and is never created outside
 > Development — production neither seeds nor ships it.

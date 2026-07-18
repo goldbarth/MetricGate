@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Reflection;
 using Enforcement.Application.RateLimit;
 using StackExchange.Redis;
@@ -17,7 +18,7 @@ public sealed class RedisRateLimiter : IRateLimiter
         _redis = redis;
     }
 
-    public async Task<bool> IsAllowedAsync(
+    public async Task<RateLimitResult> IsAllowedAsync(
         Guid tenantId,
         int capacity,
         double refillRatePerSecond,
@@ -33,7 +34,10 @@ public sealed class RedisRateLimiter : IRateLimiter
         ];
 
         var result = await EvalAsync(db, key, args);
-        return (long)result == 1L;
+        var values = (RedisResult[])result!;
+        var allowed = (long)values[0] == 1L;
+        var tokensRemaining = double.Parse((string)values[1]!, CultureInfo.InvariantCulture);
+        return new RateLimitResult(allowed, tokensRemaining);
     }
 
     private async Task<RedisResult> EvalAsync(IDatabase db, RedisKey key, RedisValue[] args)

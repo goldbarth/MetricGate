@@ -31,12 +31,16 @@ internal static class CheckEndpoints
                         result.Resolution.PlanName,
                         result.Resolution.MonthlyQuota,
                         result.Resolution.RateLimitCapacity,
-                        result.Resolution.RefillRatePerSecond))
+                        result.Resolution.RefillRatePerSecond),
+                    Counters: new CounterState(
+                        result.Counters!.RateLimitTokensRemaining,
+                        result.Counters.QuotaRemaining))
                 : new CheckResponse(
                     Decision: "deny",
                     Reason: result.Reason,
                     TenantId: null,
-                    Plan: null);
+                    Plan: null,
+                    Counters: null);
 
             return Results.Ok(response);
         });

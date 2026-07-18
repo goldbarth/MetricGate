@@ -26,13 +26,13 @@ public sealed class CheckService(
         if (resolution.IsRevoked)
             return CheckResult.Denied(DenyReason.RevokedKey);
 
-        var rateLimitAllowed = await rateLimiter.IsAllowedAsync(
+        var rateLimit = await rateLimiter.IsAllowedAsync(
             resolution.TenantId,
             resolution.RateLimitCapacity,
             resolution.RefillRatePerSecond,
             ct);
 
-        if (!rateLimitAllowed)
+        if (!rateLimit.Allowed)
         {
             await PublishAsync(resolution, allowed: false, DenyReason.RateLimited, ct);
             return CheckResult.Denied(DenyReason.RateLimited);
@@ -47,7 +47,10 @@ public sealed class CheckService(
         }
 
         await PublishAsync(resolution, allowed: true, denyReason: null, ct);
-        return CheckResult.Allowed(resolution);
+        var counters = new CounterState(
+            RateLimitTokensRemaining: rateLimit.TokensRemaining,
+            QuotaRemaining: resolution.MonthlyQuota - count);
+        return CheckResult.Allowed(resolution, counters);
     }
 
     private Task PublishAsync(
