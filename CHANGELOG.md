@@ -3,6 +3,38 @@
 Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versioning follows
 [SemVer](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-07-18
+
+The auth-bearing frontend tier — an ASP.NET Core **BFF** and a zoneless, signal-first **Angular 21**
+admin client. Full write-up: [Release notes — v2.0.0](docs/releases/v2.0.0.md).
+
+### Added
+
+- **BFF (`src/Bff`).** A single Duende.BFF process: server-side OIDC login/logout, silent token
+  refresh, CSRF antiforgery, and same-origin serving of the Angular bundle. Tokens live server-side;
+  the browser holds only an httpOnly session cookie ([ADR-010](docs/adrs/010-frontend-auth-bff.md)). ([#162](https://github.com/goldbarth/MetricGate/pull/162)–[#170](https://github.com/goldbarth/MetricGate/pull/170))
+- **User authorization at the BFF.** Role + tenant-subtree containment enforced before any forward to
+  Plans, which retains only service identity ([ADR-012](docs/adrs/012-bff-user-authorization.md), [ADR-013](docs/adrs/013-subtree-containment.md)). ([#176a](https://github.com/goldbarth/MetricGate/pull/209))
+- **Angular admin client (`src/Web/Admin`).** Tenant-hierarchy navigation, plan definition,
+  assignment with parent-ceiling validation, and a plan-inheritance view; signal-first with
+  `httpResource`, RxJS reserved for time-dimensioned state ([ADR-011](docs/adrs/011-frontend-state-data-fetching.md)). ([#171](https://github.com/goldbarth/MetricGate/pull/171)–[#181](https://github.com/goldbarth/MetricGate/pull/181))
+- **Check-path demo widget.** Fires `/check` through the BFF with the seeded demo key; renders
+  allow/deny + reason + remaining counters, and a live request history (RxJS) visualizing token-bucket
+  refill and fixed-window behaviour over time. ([#182](https://github.com/goldbarth/MetricGate/pull/182)–[#185](https://github.com/goldbarth/MetricGate/pull/185))
+- **Enforcement `/check` counter state.** An additive, nullable `counters` object on an `allow`
+  (remaining rate-limit tokens and monthly quota) — backward-compatible with V1 consumers. ([#183](https://github.com/goldbarth/MetricGate/pull/183))
+- **Hardening & docs.** End-to-end auth-flow integration tests through the BFF; UI error-path
+  coverage (backend down, 401, 403, 409, 422 → defined states, no silent failures); the V2 README
+  section and ADR-011. ([#186](https://github.com/goldbarth/MetricGate/pull/186)–[#188](https://github.com/goldbarth/MetricGate/pull/188))
+
+### Links
+
+- [Release notes — v2.0.0](docs/releases/v2.0.0.md)
+- [README — Admin frontend & BFF (V2)](README.md#admin-frontend--bff-v2)
+- [Scope V2 (EN)](docs/scope-v2-en.md) · [V2 issues & milestones](docs/metricgate-v2-issues.md)
+
+[2.0.0]: https://github.com/goldbarth/MetricGate/releases/tag/v2.0.0
+
 ## [1.0.1] — 2026-06-03
 
 ### Bug fixes
