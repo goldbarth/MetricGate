@@ -139,6 +139,10 @@ The non-trivial case is hierarchy cascade: a single `TenantHierarchyChanged` eve
 | ADR-007 | Kafka topic design and partitioning |
 | ADR-008 | Idempotency for usage events (at-least-once delivery) |
 | ADR-009 | Service-to-service authentication: mTLS vs. internal JWT |
+| ADR-010 | Frontend authentication (V2): BFF pattern vs. SPA-with-token |
+| ADR-011 | Frontend state and data fetching (V2): signals/`httpResource` vs. RxJS |
+| ADR-012 | User authorization enforcement at the BFF (V2) |
+| ADR-013 | Subtree containment: shared rule, separate application (V2) |
 
 All ADRs are in [`docs/adrs/`](docs/adrs/).
 
@@ -207,6 +211,18 @@ it are unaffected.
 
 > **Dev-only.** `demo-metricgate-key` is a known, seeded credential and is never created outside
 > Development — production neither seeds nor ships it.
+
+---
+
+## Admin frontend & BFF (V2)
+
+V2 adds the auth-bearing frontend tier: an ASP.NET Core **BFF** (Backend-for-Frontend) and an **Angular/TypeScript** admin client. It is treated as security surface, not decoration — a reseller admin manages foreign sub-tenants and assigns plans, so the tier carries real reseller rights.
+
+**BFF (`src/Bff`)** — a single Duende.BFF process. It terminates the browser session cookie, holds all OIDC tokens **server-side** (the browser never receives token material), and forwards to the backend services with the Internal-JWT pattern from [ADR-009](docs/adrs/009-service-to-service-auth.md). It serves the built Angular bundle from the same origin, so the frontend has one contract and no CORS. State-changing calls are CSRF-protected by a static `X-CSRF: 1` header. Why a BFF rather than tokens in the browser: [ADR-010](docs/adrs/010-frontend-auth-bff.md). User authorization (role + subtree containment) is enforced **at the BFF** before any forward: [ADR-012](docs/adrs/012-bff-user-authorization.md), [ADR-013](docs/adrs/013-subtree-containment.md).
+
+**Angular admin client (`src/Web/Admin`)** — a zoneless, signal-first Angular 21 app. It renders the tenant hierarchy as a navigable subtree, and the plan surface as definition, assignment, and an inheritance view showing each tenant's limits under its parent ceiling. Data fetching is signal-first with `httpResource`; RxJS is reserved for the one genuinely time-dimensioned feature below. The state/data-fetching split is [ADR-011](docs/adrs/011-frontend-state-data-fetching.md). Backend `ProblemDetails` is parsed into defined form- and field-level UI states, with no silent failures on any error path.
+
+**Demo widget (check path).** The frontend includes an enforcement demo: it fires requests at the Enforcement `/check` API **through the BFF** using the seeded demo key, and renders each decision — allow or deny with its reason — together with the remaining counter state (rate-limit tokens and monthly-quota remainder). A **live history** accumulates results over time and plots the token bucket refilling in the gaps between requests and the fixed window stepping down as it is consumed — the two counter strategies ([ADR-004](docs/adrs/004-counter-strategy.md)) made legible across requests. The demo key is documented under [Demo API key](#demo-api-key-check-path) above; the widget calls it via the BFF so the key stays server-side.
 
 ---
 
