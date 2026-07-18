@@ -46,8 +46,8 @@ internal sealed class NullPlansClient : IPlansClient
 
 internal sealed class NullRateLimiter : IRateLimiter
 {
-    public Task<bool> IsAllowedAsync(Guid tenantId, int capacity, double refillRatePerSecond, CancellationToken ct = default)
-        => Task.FromResult(true);
+    public Task<RateLimitResult> IsAllowedAsync(Guid tenantId, int capacity, double refillRatePerSecond, CancellationToken ct = default)
+        => Task.FromResult(new RateLimitResult(Allowed: true, TokensRemaining: capacity));
 }
 
 internal sealed class NullQuotaCounter : IQuotaCounter

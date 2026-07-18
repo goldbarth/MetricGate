@@ -5,7 +5,11 @@
 -- ARGV[2]  refill_rate (tokens per second, may be fractional)
 -- ARGV[3]  ttl_ms      (key expiry in milliseconds — keeps Redis clean when tenant goes idle)
 --
--- Returns: 1 = Allow, 0 = Deny
+-- Returns: { allowed, tokens_remaining }
+--   allowed          1 = Allow, 0 = Deny
+--   tokens_remaining tokens left in the bucket after this request, as a string
+--                    (Redis truncates Lua numbers to integers in array replies, so
+--                     the fractional token count is serialised with tostring)
 
 local key         = KEYS[1]
 local capacity    = tonumber(ARGV[1])
@@ -42,4 +46,4 @@ end
 redis.call('HMSET', key, 'tokens', tokens, 'last_refill', now_ms)
 redis.call('PEXPIRE', key, ttl_ms)
 
-return allowed
+return { allowed, tostring(tokens) }

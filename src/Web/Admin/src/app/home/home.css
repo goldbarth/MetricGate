@@ -26,6 +26,16 @@
   margin: 0 auto;
 }
 
+/* ── Probe: the enforcement demo, off the tenant rail ──────────────── */
+
+/* Shares the workspace's centred measure and sits under it so it reads as a separate instrument
+   rather than another panel hanging off the rail. Its own panel caps its width and stays left-aligned
+   within the measure, in line with the feed column above. */
+.probe {
+  max-width: 1180px;
+  margin: 2.75rem auto 0;
+}
+
 /* ── Source: the hierarchy ─────────────────────────────────────────── */
 
 /* The rail's origin. Sticky, because everything on the right is read against the current selection. */

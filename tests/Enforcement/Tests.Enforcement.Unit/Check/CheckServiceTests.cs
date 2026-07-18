@@ -22,7 +22,7 @@ public sealed class CheckServiceTests
     {
         _rateLimiter
             .IsAllowedAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<double>())
-            .Returns(true);
+            .Returns(new RateLimitResult(Allowed: true, TokensRemaining: 9));
 
         _sut = new CheckService(_resolver, _rateLimiter, _quotaCounter, _eventPublisher);
     }
@@ -60,7 +60,7 @@ public sealed class CheckServiceTests
         _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
         _rateLimiter
             .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
-            .Returns(false);
+            .Returns(new RateLimitResult(Allowed: false, TokensRemaining: 0));
 
         var result = await _sut.CheckAsync("any-key");
 
@@ -75,7 +75,7 @@ public sealed class CheckServiceTests
         _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
         _rateLimiter
             .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
-            .Returns(false);
+            .Returns(new RateLimitResult(Allowed: false, TokensRemaining: 0));
 
         await _sut.CheckAsync("any-key");
 
@@ -89,7 +89,7 @@ public sealed class CheckServiceTests
         _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
         _rateLimiter
             .IsAllowedAsync(resolution.TenantId, resolution.RateLimitCapacity, resolution.RefillRatePerSecond)
-            .Returns(false);
+            .Returns(new RateLimitResult(Allowed: false, TokensRemaining: 0));
 
         await _sut.CheckAsync("any-key");
 
@@ -175,6 +175,34 @@ public sealed class CheckServiceTests
 
         await _eventPublisher.Received(1).PublishAsync(
             Arg.Is<UsageEvent>(e => e.Allowed && e.DenyReason == null));
+    }
+
+    [Fact]
+    public async Task CheckAsync_Allowed_ReturnsCounterStateWithRemainingBudget()
+    {
+        var resolution = BuildResolution(monthlyQuota: 100);
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns(resolution);
+        _rateLimiter
+            .IsAllowedAsync(Arg.Any<Guid>(), Arg.Any<int>(), Arg.Any<double>())
+            .Returns(new RateLimitResult(Allowed: true, TokensRemaining: 7.5));
+        _quotaCounter.IncrementAsync(resolution.TenantId, QuotaPeriod.Monthly).Returns(40L);
+
+        var result = await _sut.CheckAsync("any-key");
+
+        result.IsAllowed.ShouldBeTrue();
+        result.Counters.ShouldNotBeNull();
+        result.Counters!.RateLimitTokensRemaining.ShouldBe(7.5);
+        result.Counters.QuotaRemaining.ShouldBe(60L);
+    }
+
+    [Fact]
+    public async Task CheckAsync_Denied_HasNoCounterState()
+    {
+        _resolver.ResolveAsync(Arg.Any<string>()).Returns((KeyResolution?)null);
+
+        var result = await _sut.CheckAsync("any-key");
+
+        result.Counters.ShouldBeNull();
     }
 
     // ── Helpers ──
