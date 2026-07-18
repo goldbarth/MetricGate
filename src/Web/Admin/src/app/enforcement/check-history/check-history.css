@@ -1,0 +1,286 @@
+/*
+ * Request history — the live timeline (#185).
+ *
+ * Continues the capacity-distribution bus: the gold live-current line is the rate-limit bucket, the
+ * steel line the fixed monthly window, both read over time. Time is the x-axis, so the shape of the
+ * two counter strategies (ADR-004) is legible — the bucket climbs in the gaps between requests and
+ * drops toward a brick-red deny tick under a burst, while the window steps down as it is consumed.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.clear {
+  appearance: none;
+  border: 1px solid var(--mg-hairline);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mg-ink-soft);
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.32rem 0.7rem;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.clear:hover:not(:disabled) {
+  border-color: var(--mg-rail);
+  color: var(--mg-ink);
+}
+
+.clear:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── Legend ─────────────────────────────────────────────────────────── */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  margin: 0 0 0.8rem;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  color: var(--mg-ink-soft);
+}
+
+.key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.key::before {
+  content: '';
+  width: 0.9rem;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.key-token {
+  color: var(--mg-live-ink);
+}
+
+.key-quota {
+  color: var(--mg-tier-reseller);
+}
+
+.key-deny {
+  color: var(--mg-danger-ink);
+}
+
+.key-deny::before {
+  width: 2px;
+  height: 0.7rem;
+}
+
+.axis-note {
+  margin-left: auto;
+  color: var(--mg-rail);
+  letter-spacing: 0.04em;
+}
+
+/* ── Timeline ───────────────────────────────────────────────────────── */
+
+.timeline {
+  display: block;
+  width: 100%;
+  height: 130px;
+  margin-bottom: 1rem;
+  overflow: visible;
+}
+
+/* Strokes keep a constant screen width despite the non-uniform viewBox scaling. */
+.timeline .line,
+.timeline .grid,
+.timeline .deny-tick {
+  vector-effect: non-scaling-stroke;
+  fill: none;
+}
+
+.grid {
+  stroke: var(--mg-hairline);
+  stroke-width: 1;
+}
+
+.grid-base {
+  stroke: var(--mg-rail-soft);
+}
+
+.line {
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.line-token {
+  stroke: var(--mg-live);
+  stroke-width: 2;
+}
+
+.line-quota {
+  stroke: var(--mg-tier-reseller);
+  stroke-width: 1.5;
+  opacity: 0.75;
+}
+
+.deny-tick {
+  stroke: var(--mg-danger);
+  stroke-width: 2;
+}
+
+/* ── Log ────────────────────────────────────────────────────────────── */
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 15rem;
+  overflow-y: auto;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.entry:last-child {
+  border-bottom: 0;
+}
+
+.at {
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  color: var(--mg-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tag {
+  font-family: var(--mg-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.18rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.is-allow .tag {
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+}
+
+.is-deny .tag {
+  color: var(--mg-danger-ink);
+  background: var(--mg-danger-wash);
+}
+
+.is-error .tag {
+  color: var(--mg-ink-soft);
+  background: var(--mg-field);
+}
+
+.counters {
+  display: inline-flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.counter-label {
+  margin-right: 0.35rem;
+  color: var(--mg-rail);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.64rem;
+}
+
+.detail {
+  text-align: right;
+  font-size: 0.82rem;
+  color: var(--mg-ink-soft);
+}
+
+.is-deny .detail {
+  color: var(--mg-danger-ink);
+}
+
+/* ── Empty state ────────────────────────────────────────────────────── */
+
+.state-idle {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .timeline {
+    height: 100px;
+  }
+
+  .entry {
+    grid-template-columns: auto 1fr;
+    row-gap: 0.3rem;
+  }
+
+  .counters,
+  .detail {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    text-align: left;
+  }
+}
