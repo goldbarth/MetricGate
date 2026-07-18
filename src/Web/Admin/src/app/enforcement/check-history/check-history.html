@@ -1,0 +1,73 @@
+<section class="panel">
+  <header class="panel-head">
+    <p class="eyebrow">Request history</p>
+    <button type="button" class="clear" (click)="clear()" [disabled]="isEmpty()">Clear</button>
+  </header>
+
+  @if (isEmpty()) {
+    <p class="state state-idle">
+      No requests yet. Send checks above and watch the bucket drain and refill over time.
+    </p>
+  } @else {
+    <p class="legend">
+      <span class="key key-token">Rate-limit tokens</span>
+      <span class="key key-quota">Monthly quota</span>
+      <span class="key key-deny">Denied</span>
+      <span class="axis-note">left → right over time</span>
+    </p>
+
+    <!--
+      The timeline: each series is normalised to its own ceiling, so both fit one track. Time is the
+      x-axis, so a gap between checks lets the gold token line climb (refill) and a burst drives it
+      down toward a red deny tick on the baseline; the steel quota line steps down as the fixed window
+      is consumed.
+    -->
+    @if (chart().hasPoints) {
+      <svg
+        class="timeline"
+        viewBox="0 0 100 40"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label="Remaining rate-limit tokens and monthly quota across recent requests, over time"
+      >
+        <line class="grid" x1="3" y1="3" x2="97" y2="3" />
+        <line class="grid grid-base" x1="3" y1="37" x2="97" y2="37" />
+
+        <polyline class="line line-quota" [attr.points]="chart().quotaLine" />
+        <polyline class="line line-token" [attr.points]="chart().tokenLine" />
+
+        @for (mark of chart().denyMarks; track $index) {
+          <line class="deny-tick" [attr.x1]="mark.x" y1="33" [attr.x2]="mark.x" y2="37" />
+        }
+      </svg>
+    }
+
+    <ol class="log">
+      @for (row of rows(); track row.at) {
+        <li
+          class="entry"
+          [class.is-allow]="row.kind === 'allow'"
+          [class.is-deny]="row.kind === 'deny'"
+          [class.is-error]="row.kind === 'error'"
+        >
+          <time class="at">{{ time(row.at) }}</time>
+          <span class="tag">{{
+            row.kind === 'allow' ? 'Allow' : row.kind === 'deny' ? 'Deny' : 'Error'
+          }}</span>
+          @if (row.kind === 'allow') {
+            <span class="counters">
+              <span class="counter"
+                ><span class="counter-label">tok</span>{{ row.tokens | number: '1.0-1' }}</span
+              >
+              <span class="counter"
+                ><span class="counter-label">quota</span>{{ row.quota | number: '1.0-0' }}</span
+              >
+            </span>
+          } @else {
+            <span class="detail">{{ row.detail }}</span>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

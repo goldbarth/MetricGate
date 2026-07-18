@@ -42,6 +42,16 @@ export type CheckOutcome =
   | { kind: 'decision'; response: CheckResponse }
   | { kind: 'error'; message: string };
 
+/**
+ * One check recorded on the live history timeline (#185): the outcome plus the wall-clock instant it
+ * was recorded. The instant is what makes the history time-dimensioned — plotting tokens against it
+ * shows the bucket refilling in the gaps between requests, which an index axis would flatten away.
+ */
+export interface CheckSample {
+  at: number;
+  outcome: CheckOutcome;
+}
+
 /** Human wording for each backend deny reason (the `DenyReason` constants), for the decision readout. */
 export function denyReasonLabel(reason: string | null): string {
   switch (reason) {
