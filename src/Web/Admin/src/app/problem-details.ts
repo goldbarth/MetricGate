@@ -83,7 +83,25 @@ export function toUiError(
     return { fieldErrors: { parent: problem?.title ?? 'A parent tenant must be selected.' } };
   }
 
+  if (status === 409) {
+    return conflictError(problem);
+  }
+
   return fallbackError(problem, messages);
+}
+
+/**
+ * The 409 conflict form-level error, shared across operations: a concurrent change (e.g. a racing
+ * reparent serialized by Plans) means the caller acted on stale state. Prefer the backend's detail,
+ * else a defined "reload and retry" message rather than the generic fallback (#187).
+ */
+function conflictError(problem: ProblemDetails | null): UiError {
+  return {
+    formError:
+      problem?.detail ??
+      problem?.title ??
+      'This changed since you loaded it — reload and try again.',
+  };
 }
 
 /** Move-tenant wording for {@link toUiError} (#177). */
@@ -128,15 +146,27 @@ export function toPlanUiError(
   const detail = problem?.detail;
   switch (problem?.code) {
     case 'plan.invalid_quota':
-      return { fieldErrors: { monthlyQuota: detail ?? 'Monthly quota must be greater than zero.' } };
+      return {
+        fieldErrors: { monthlyQuota: detail ?? 'Monthly quota must be greater than zero.' },
+      };
     case 'plan.invalid_capacity':
-      return { fieldErrors: { rateLimitCapacity: detail ?? 'Rate-limit capacity must be greater than zero.' } };
+      return {
+        fieldErrors: {
+          rateLimitCapacity: detail ?? 'Rate-limit capacity must be greater than zero.',
+        },
+      };
     case 'plan.invalid_refill_rate':
-      return { fieldErrors: { refillRatePerSecond: detail ?? 'Refill rate must be greater than zero.' } };
+      return {
+        fieldErrors: { refillRatePerSecond: detail ?? 'Refill rate must be greater than zero.' },
+      };
     case 'plan.exceeds_parent_limit':
       // The per-tenant ceiling check (#179): a hard limit, surfaced as a form-level error distinct from
       // the non-blocking overbooking warning (#180).
       return { formError: detail ?? "Plan limits exceed the parent tenant's plan limits." };
+  }
+
+  if (status === 409) {
+    return conflictError(problem);
   }
 
   return fallbackError(problem, messages);
