@@ -6,6 +6,7 @@ import { TenantMove } from '../tenants/tenant-move/tenant-move';
 import { PlanForm } from '../plans/plan-form/plan-form';
 import { PlanAssign } from '../plans/plan-assign/plan-assign';
 import { PlanInheritance } from '../plans/plan-inheritance/plan-inheritance';
+import { CheckDemo } from '../enforcement/check-demo/check-demo';
 
 /**
  * Protected landing route. Reachable only past the auth guard, so it can assume a session.
@@ -16,7 +17,7 @@ import { PlanInheritance } from '../plans/plan-inheritance/plan-inheritance';
  */
 @Component({
   selector: 'app-home',
-  imports: [TenantNav, TenantCreate, TenantMove, PlanForm, PlanAssign, PlanInheritance],
+  imports: [TenantNav, TenantCreate, TenantMove, PlanForm, PlanAssign, PlanInheritance, CheckDemo],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })

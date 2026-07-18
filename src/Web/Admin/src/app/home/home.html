@@ -17,3 +17,12 @@
     <div class="tap"><app-tenant-move /></div>
   </div>
 </div>
+
+<!--
+  The enforcement probe sits below the workspace, off the tenant rail: it fires at the check API with
+  a fixed demo key, so it reads the live current directly rather than tapping off the selected tenant.
+  Kept separate so it never reads as another per-tenant panel.
+-->
+<section class="probe">
+  <app-check-demo />
+</section>
