@@ -6,6 +6,7 @@ using Duende.AccessTokenManagement.OpenIdConnect;
 using Microsoft.AspNetCore.Authentication;
 using Duende.Bff;
 using Bff.Auth;
+using Bff.Enforcement;
 using Bff.Health;
 using Bff.Plans;
 
@@ -129,6 +130,19 @@ builder.Services
             ?? throw new InvalidOperationException("PlansClient:BaseUrl is not configured.")))
     .AddHttpMessageHandler<InternalJwtHandler>();
 
+// ── BFF → Enforcement edge (#184) ─────────────────────────────────────────────
+// The demo check widget's edge. Unlike the Plans client this carries no internal JWT: the
+// Enforcement check API authenticates by API key, so the named "Enforcement" client is a plain
+// HttpClient and the demo key is attached per request in the endpoint (server-side only, never in
+// the browser). BaseUrl/DemoApiKey are empty outside Development, where the widget reports the demo
+// as unavailable instead of forwarding.
+builder.Services.Configure<EnforcementClientOptions>(
+    builder.Configuration.GetSection(EnforcementClientOptions.SectionName));
+builder.Services
+    .AddHttpClient(EnforcementClientOptions.HttpClientName, client =>
+        client.BaseAddress = new Uri(builder.Configuration[$"{EnforcementClientOptions.SectionName}:BaseUrl"]
+            ?? throw new InvalidOperationException("EnforcementClient:BaseUrl is not configured.")));
+
 // Subtree data acquisition + admin authorization (#174/#176a, ADR-012). SubtreeResolver fetches
 // hierarchy from Plans; AdminAuthorizationService applies the role gate and the shared containment
 // rule before any mutating admin action is forwarded.
@@ -156,6 +170,7 @@ app.MapSubtreeEndpoints();
 app.MapTenantEndpoints();
 app.MapPlanEndpoints();
 app.MapEffectivePlanEndpoints();
+app.MapCheckEndpoints();
 
 app.MapHealthChecks("/health", new HealthCheckOptions
 {

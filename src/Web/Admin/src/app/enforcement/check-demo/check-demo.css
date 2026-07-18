@@ -1,0 +1,286 @@
+/*
+ * Enforcement demo — the live-current probe (#184).
+ *
+ * Same capacity-distribution bus as the rest of the admin surface: a steel panel, a single gold
+ * live-current accent. Firing a check taps the bus once; an allow lights gold and the remaining
+ * counters read as headroom left on the line, a deny latches the brick-red danger the field reserves
+ * for a blocked draw. The counter ladder reuses the inheritance panel's track/fill so a remaining
+ * budget reads the same way a plan draw does.
+ */
+
+:host {
+  display: block;
+  color: var(--mg-ink);
+  font-family: var(--mg-sans);
+}
+
+.panel {
+  background: var(--mg-panel);
+  border: 1px solid var(--mg-hairline);
+  border-radius: var(--mg-radius);
+  padding: 1.1rem 1.25rem 1.35rem;
+  max-width: 640px;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────── */
+
+.panel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.eyebrow {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.scale-note {
+  margin: 0;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--mg-rail);
+  white-space: nowrap;
+}
+
+/* ── Lede + trigger ─────────────────────────────────────────────────── */
+
+.lede {
+  margin: 0 0 1.1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--mg-ink);
+}
+
+.fire {
+  appearance: none;
+  border: 1px solid var(--mg-live);
+  border-radius: 7px;
+  background: var(--mg-live);
+  color: #fff;
+  font-family: var(--mg-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.6rem 1.15rem;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+}
+
+.fire:hover:not(:disabled) {
+  background: var(--mg-live-ink);
+  border-color: var(--mg-live-ink);
+}
+
+.fire:disabled {
+  cursor: default;
+  background: var(--mg-rail);
+  border-color: var(--mg-rail);
+}
+
+/* ── Readout: the latched decision ─────────────────────────────────── */
+
+.readout {
+  margin-top: 1.2rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--mg-hairline);
+}
+
+.verdict {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.badge {
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.28rem 0.6rem;
+  border-radius: 5px;
+}
+
+.is-allow .badge {
+  color: var(--mg-live-ink);
+  background: var(--mg-live-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-live) 40%, transparent);
+}
+
+.is-deny .badge {
+  color: var(--mg-danger-ink);
+  background: var(--mg-danger-wash);
+  border: 1px solid color-mix(in srgb, var(--mg-danger) 40%, transparent);
+}
+
+.reason {
+  font-size: 0.9rem;
+  color: var(--mg-ink-soft);
+}
+
+.is-deny .reason {
+  color: var(--mg-danger-ink);
+}
+
+/* ── Counter ladder (shared vocabulary with plan-inheritance) ──────── */
+
+.ladder {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+}
+
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rung {
+  display: grid;
+  grid-template-columns: minmax(8rem, 9.5rem) 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--mg-hairline);
+}
+
+.rung:last-child {
+  border-bottom: 0;
+}
+
+.limit {
+  margin: 0;
+  text-align: left;
+  font-family: var(--mg-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mg-ink-soft);
+}
+
+.own {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.track {
+  position: relative;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--mg-rail-soft);
+  overflow: hidden;
+}
+
+.fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--mg-live);
+  transition: width 320ms ease;
+}
+
+.draw {
+  min-width: 2.6ch;
+  text-align: right;
+  font-family: var(--mg-mono);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--mg-live-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.inherited {
+  text-align: right;
+}
+
+.cap {
+  font-family: var(--mg-mono);
+  font-size: 0.82rem;
+  color: var(--mg-ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.cap::before {
+  content: '/\00a0'; /* remaining out of this ceiling */
+  color: var(--mg-rail);
+}
+
+/* ── Footnote (deny: no counters) + states ─────────────────────────── */
+
+.foot {
+  margin: 1rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--mg-ink-soft);
+}
+
+.state {
+  margin: 1.1rem 0 0;
+  font-family: var(--mg-mono);
+  font-size: 0.8rem;
+  color: var(--mg-ink-soft);
+}
+
+.state-error {
+  color: var(--mg-danger-ink);
+}
+
+/* ── Responsive ────────────────────────────────────────────────────── */
+
+@media (max-width: 480px) {
+  .panel {
+    padding: 0.9rem 0.85rem 1.1rem;
+  }
+
+  .rung {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'limit ceiling'
+      'own own';
+    row-gap: 0.5rem;
+    column-gap: 0.75rem;
+  }
+
+  .limit {
+    grid-area: limit;
+  }
+
+  .inherited {
+    grid-area: ceiling;
+  }
+
+  .own {
+    grid-area: own;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill,
+  .fire {
+    transition: none;
+  }
+}

@@ -66,8 +66,14 @@ internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
     /// <summary>Records the requests that reached the stubbed Plans edge, so tests can assert a write was (or was not) forwarded.</summary>
     public StubPlansHandler PlansHandler { get; } = new();
 
+    /// <summary>The stubbed Enforcement check edge (#184), so tests can assert the demo check was forwarded with the demo key.</summary>
+    public StubEnforcementHandler EnforcementHandler { get; } = new();
+
     /// <summary>The identity each request is signed in as; mutate before issuing a request to change role/tenant.</summary>
     public TestUser User { get; } = new();
+
+    /// <summary>The demo key the check edge attaches (#184); set empty before CreateClient to model an environment without a seeded demo key.</summary>
+    public string DemoApiKey { get; init; } = "demo-metricgate-key";
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -86,6 +92,10 @@ internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
                 // A 32+ byte secret so the InternalJwtHandler can mint an HS256 token for the (stubbed) Plans calls.
                 ["PlansClient:BaseUrl"] = "http://plans.test",
                 ["PlansClient:InternalJwtSecret"] = "integration-test-internal-secret-0123456789",
+                // The demo check edge (#184): a base URL so the named client builds, and the seeded
+                // demo key the endpoint attaches as X-Api-Key. The network end is stubbed below.
+                ["EnforcementClient:BaseUrl"] = "http://enforcement.test",
+                ["EnforcementClient:DemoApiKey"] = DemoApiKey,
             });
         });
 
@@ -108,6 +118,10 @@ internal sealed class BffApplicationFactory : WebApplicationFactory<Program>
             // InternalJwtHandler delegating handler from Program.cs stays in front of it.
             services.AddHttpClient(global::Bff.Plans.PlansClientOptions.HttpClientName)
                 .ConfigurePrimaryHttpMessageHandler(() => PlansHandler);
+
+            // Replace the network end of the named Enforcement client with the in-memory stub (#184).
+            services.AddHttpClient(global::Bff.Enforcement.EnforcementClientOptions.HttpClientName)
+                .ConfigurePrimaryHttpMessageHandler(() => EnforcementHandler);
         });
     }
 }
@@ -220,4 +234,45 @@ internal sealed class StubPlansHandler : HttpMessageHandler
             r.Method == HttpMethod.Post &&
             r.Path.StartsWith("/internal/tenants/", StringComparison.Ordinal) &&
             r.Path.EndsWith("/plan", StringComparison.Ordinal));
+}
+
+/// <summary>
+/// In-memory stand-in for the Enforcement check API over the BFF's demo check edge (#184). Answers a
+/// fixed allow decision with counter state and records the X-Api-Key it was called with, so tests can
+/// assert the BFF attached the server-held demo key and relayed the decision verbatim.
+/// </summary>
+internal sealed class StubEnforcementHandler : HttpMessageHandler
+{
+    /// <summary>The API key the last forwarded check carried in its X-Api-Key header, if any.</summary>
+    public string? LastApiKey { get; private set; }
+
+    /// <summary>Number of checks forwarded to the (stubbed) Enforcement service.</summary>
+    public int CheckCount { get; private set; }
+
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        var path = request.RequestUri!.AbsolutePath;
+
+        if (request.Method == HttpMethod.Post && path.Equals("/check", StringComparison.Ordinal))
+        {
+            CheckCount++;
+            LastApiKey = request.Headers.TryGetValues("X-Api-Key", out var values)
+                ? values.FirstOrDefault()
+                : null;
+
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(new
+                {
+                    decision = "allow",
+                    reason = (string?)null,
+                    tenantId = Hierarchy.InSubtree,
+                    plan = new { name = "Demo Plan", monthlyQuota = 1000, rateLimitCapacity = 10, refillRatePerSecond = 1.0 },
+                    counters = new { rateLimitTokensRemaining = 9.0, quotaRemaining = 999 },
+                }),
+            });
+        }
+
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+    }
 }

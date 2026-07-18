@@ -1,0 +1,96 @@
+<section class="panel">
+  <header class="panel-head">
+    <p class="eyebrow">Enforcement demo</p>
+    <p class="scale-note">demo key · POST /check</p>
+  </header>
+
+  <p class="lede">
+    Fire a request at the enforcement check API with the seeded demo key. Each press draws real
+    budget, so repeated presses walk the rate-limit bucket down until a request is denied.
+  </p>
+
+  <button type="button" class="fire" (click)="send()" [disabled]="pending()">
+    {{ pending() ? 'Checking…' : 'Send check' }}
+  </button>
+
+  @if (errorMessage(); as message) {
+    <p class="state state-error" role="alert">{{ message }}</p>
+  } @else if (decision(); as decision) {
+    <div
+      class="readout"
+      [class.is-allow]="decision.decision === 'allow'"
+      [class.is-deny]="decision.decision === 'deny'"
+    >
+      <p class="verdict" role="status">
+        <span class="badge">{{ decision.decision === 'allow' ? 'Allow' : 'Deny' }}</span>
+        @if (denyLabel(); as reason) {
+          <span class="reason">{{ reason }}</span>
+        } @else {
+          <span class="reason">Request admitted</span>
+        }
+      </p>
+
+      @if (decision.counters; as counters) {
+        <!--
+          The remaining budget after this request (#183): the gold fill is the live headroom left on
+          the bus (tokens in the bucket, requests in the quota window), the steel track its plan
+          ceiling. It shrinks as budget is drawn down, and reads 0 the moment a limit is hit.
+        -->
+        <table class="ladder">
+          <thead class="vh">
+            <tr>
+              <th scope="col">Counter</th>
+              <th scope="col">Remaining</th>
+              <th scope="col">Ceiling</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="rung">
+              <th scope="row" class="limit">Rate-limit tokens</th>
+              <td class="own">
+                <span class="track"
+                  ><span
+                    class="fill"
+                    [style.width.%]="
+                      remainingPct(
+                        counters.rateLimitTokensRemaining,
+                        decision.plan?.rateLimitCapacity
+                      )
+                    "
+                  ></span
+                ></span>
+                <span class="draw">{{ counters.rateLimitTokensRemaining | number: '1.0-1' }}</span>
+              </td>
+              <td class="inherited">
+                <span class="cap">{{ decision.plan?.rateLimitCapacity ?? '—' }}</span>
+              </td>
+            </tr>
+            <tr class="rung">
+              <th scope="row" class="limit">Monthly quota</th>
+              <td class="own">
+                <span class="track"
+                  ><span
+                    class="fill"
+                    [style.width.%]="
+                      remainingPct(counters.quotaRemaining, decision.plan?.monthlyQuota)
+                    "
+                  ></span
+                ></span>
+                <span class="draw">{{ counters.quotaRemaining | number: '1.0-0' }}</span>
+              </td>
+              <td class="inherited">
+                <span class="cap">{{ decision.plan?.monthlyQuota ?? '—' }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      } @else {
+        <p class="foot">A denied request draws no budget, so no counter state is reported.</p>
+      }
+    </div>
+  } @else {
+    <p class="state state-idle">
+      No check run yet. Send one to see the decision and remaining budget.
+    </p>
+  }
+</section>
