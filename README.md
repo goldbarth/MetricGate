@@ -1,20 +1,35 @@
-# MetricGate
+<div align="center">
 
-[![CI](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml/badge.svg)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
-[![Build Status](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1&)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/wordmark/metricgate-wordmark-dark.svg">
+  <img alt="MetricGate" src="docs/assets/wordmark/metricgate-wordmark-light.svg" width="390">
+</picture>
 
-<p>
-  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=fff"/>
-  <img src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=fff"/>
-  <img src="https://img.shields.io/badge/Redis-DC382D?logo=redis&logoColor=fff"/>
-  <img src="https://img.shields.io/badge/Redpanda-E94E32?logo=redpanda&logoColor=fff"/>
-  <img src="https://img.shields.io/badge/Keycloak-4D4D4D?logo=keycloak&logoColor=fff"/>
-</p>
+**Tenant-Aware Quota &amp; Rate Limiting**
 
 A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
 
+[![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
+[![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
+[![ADRs](https://img.shields.io/badge/ADRs-13-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1C7F8C?style=flat-square&labelColor=141718)](LICENSE)
+
+![.NET 10](https://img.shields.io/badge/.NET-10-0D6457?style=flat-square&logo=dotnet&logoColor=71E2CA&labelColor=141718)
+![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-0D6457?style=flat-square&logo=postgresql&logoColor=71E2CA&labelColor=141718)
+![Redis](https://img.shields.io/badge/-Redis-0D6457?style=flat-square&logo=redis&logoColor=71E2CA&labelColor=141718)
+![Redpanda](https://img.shields.io/badge/-Redpanda-0D6457?style=flat-square&logo=redpanda&logoColor=71E2CA&labelColor=141718)
+![Keycloak](https://img.shields.io/badge/-Keycloak-0D6457?style=flat-square&logo=keycloak&logoColor=71E2CA&labelColor=141718)
+![OpenTelemetry](https://img.shields.io/badge/-OpenTelemetry-0D6457?style=flat-square&logo=opentelemetry&logoColor=71E2CA&labelColor=141718)
+![Angular](https://img.shields.io/badge/-Angular-0D6457?style=flat-square&logo=angular&logoColor=71E2CA&labelColor=141718)
+![Docker](https://img.shields.io/badge/-Docker-0D6457?style=flat-square&logo=docker&logoColor=71E2CA&labelColor=141718)
+
+</div>
+
+> **Next: Rails frontend (planned).** Ruby on Rails + Hotwire replaces the Angular client and the BFF, with a playful pixel-art UI. Business logic and data stay in the .NET services. See the [implementation plan](docs/plan-rails-frontend-de.md) (Deutsch).
+
 > **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
-> **V2 (in development):** ASP.NET Core BFF + Angular/TypeScript admin frontend — see [Scope V2](docs/scope-v2-en.md) ([Deutsch](docs/scope-v2-de.md)) and the [V2 issues & milestones](docs/metricgate-v2-issues.md).
+> **V2 ([v2.0.0](https://github.com/goldbarth/MetricGate/releases/tag/v2.0.0)):** ASP.NET Core BFF + Angular/TypeScript admin frontend. See [Scope V2](docs/scope-v2-en.md) ([Deutsch](docs/scope-v2-de.md)) and the [V2 issues & milestones](docs/metricgate-v2-issues.md).
 
 ---
 
@@ -156,7 +171,7 @@ All ADRs are in [`docs/adrs/`](docs/adrs/).
 - Schema registry for Kafka events — JSON, versioning by convention
 - Webhook notifications — reports are pulled
 - Full observability stack — OpenTelemetry to Jaeger only (Prometheus/Grafana already demonstrated in [Ingestor](https://github.com/goldbarth/Ingestor))
-- Admin frontend — moved to V2, now in development (BFF + Angular/TypeScript); see [Scope V2](docs/scope-v2-en.md)
+- Admin frontend: delivered in V2 (BFF + Angular/TypeScript); see [Admin frontend & BFF (V2)](#admin-frontend--bff-v2)
 
 ---
 
@@ -334,9 +349,10 @@ Full evaluation, per-session measurement, and trade-off rationale: [Engineering 
 
 - [Scope V1 (English)](docs/scope-v1-en.md)
 - [Scope V1 (Deutsch)](docs/scope-v1-de.md)
-- [Scope V2 (English)](docs/scope-v2-en.md) — in development
-- [Scope V2 (Deutsch)](docs/scope-v2-de.md) — in Entwicklung
+- [Scope V2 (English)](docs/scope-v2-en.md)
+- [Scope V2 (Deutsch)](docs/scope-v2-de.md)
 - [V2 Issues & Milestones](docs/metricgate-v2-issues.md)
+- [Rails frontend: implementation plan (Deutsch)](docs/plan-rails-frontend-de.md)
 - [Architecture Decision Records](docs/adrs/)
 - [Benchmark results](docs/benchmarks.md)
 - [Operational runbook](docs/runbook.md)
