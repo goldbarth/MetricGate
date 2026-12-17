@@ -1,0 +1,115 @@
+[
+  {
+    "id": "harness-self-test",
+    "category": "maintainability",
+    "kind": "harness-self-test"
+  },
+  {
+    "id": "dotnet-build",
+    "category": "maintainability",
+    "kind": "command",
+    "argv": [
+      "dotnet",
+      "build",
+      "MetricGate.slnx",
+      "-c",
+      "Release"
+    ],
+    "requires": [
+      "harness-self-test"
+    ]
+  },
+  {
+    "id": "architecture",
+    "category": "architecture",
+    "kind": "dotnet-test",
+    "project": "tests/Architecture/Tests.Architecture/Tests.Architecture.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "plans-unit",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Plans/Tests.Plans.Unit/Tests.Plans.Unit.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "plans-integration",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Plans/Tests.Plans.Integration/Tests.Plans.Integration.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "enforcement-unit",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Enforcement/Tests.Enforcement.Unit/Tests.Enforcement.Unit.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "enforcement-integration",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "usage-unit",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Usage/Tests.Usage.Unit/Tests.Usage.Unit.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "usage-integration",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Usage/Tests.Usage.Integration/Tests.Usage.Integration.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "bff-unit",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Bff/Tests.Bff.Unit/Tests.Bff.Unit.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "bff-integration",
+    "category": "behaviour",
+    "kind": "dotnet-test",
+    "project": "tests/Bff/Tests.Bff.Integration/Tests.Bff.Integration.csproj",
+    "requires": [
+      "dotnet-build"
+    ]
+  },
+  {
+    "id": "maintainability-gates",
+    "category": "maintainability",
+    "kind": "command",
+    "argv": [
+      "./harness/maintainability/gate",
+      "verify"
+    ],
+    "requires": [
+      "dotnet-build"
+    ]
+  }
+]

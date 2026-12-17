@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""Run every registered MetricGate sensor and retain execution evidence."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+HARNESS = ROOT / "harness"
+CATEGORIES = {"maintainability", "architecture", "behaviour", "security"}
+AGENT_CHECKS = {"harness-self-test", "dotnet-build", "architecture", "plans-unit",
+                "enforcement-unit", "usage-unit", "bff-unit", "maintainability-gates"}
+# Avoid the out-of-process MSBuild node pool and compiler server within the
+# restricted agent environment. This changes scheduling, not build coverage.
+AGENT_MSBUILD_ARGS = ("-maxcpucount:1", "-p:UseSharedCompilation=false",
+                      "--disable-build-servers")
+
+
+def agent_checks(checks, run_dir):
+    """Explicit allowlist; new checks require owner review before agent execution."""
+    selected = [dict(check) for check in checks if check["id"] in AGENT_CHECKS]
+    omitted = [check["id"] for check in checks if check["id"] not in AGENT_CHECKS]
+    if {check["id"] for check in selected} != AGENT_CHECKS:
+        raise ValueError("A required agent check is missing from the catalogue.")
+    for check in selected:
+        if not set(check.get("requires", [])) <= AGENT_CHECKS:
+            raise ValueError(f"{check['id']}: prerequisite excluded from agent scope.")
+        if check["id"] == "dotnet-build":
+            check["argv"] = [*check["argv"], "--no-restore", *AGENT_MSBUILD_ARGS,
+                             "--verbosity", "normal"]
+        elif check["kind"] == "dotnet-test":
+            check["agent_scope"] = True
+        elif check["id"] == "maintainability-gates":
+            check["argv"] = [*check["argv"], "--results-root", str(run_dir)]
+    return selected, omitted
+
+
+def agent_environment(run_dir):
+    env = dict(os.environ)
+    home = run_dir / "dotnet-home"
+    home.mkdir(mode=0o700)
+    # Recent .NET servicing releases use XDG_RUNTIME_DIR for user-scoped
+    # named mutex backing files on Linux, independently of DOTNET_CLI_HOME.
+    runtime = run_dir / "xdg-runtime"
+    runtime.mkdir(mode=0o700)
+    env.update(DOTNET_CLI_HOME=str(home), XDG_RUNTIME_DIR=str(runtime),
+               DOTNET_CLI_TELEMETRY_OPTOUT="1",
+               DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE="true",
+               METRICGATE_AGENT_VERIFY="1",
+               DOTNET_NOLOGO="1", DOTNET_CLI_USE_MSBUILD_SERVER="0",
+               MSBUILDDISABLENODEREUSE="1", PYTHONDONTWRITEBYTECODE="1",
+               GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+    env.setdefault("NUGET_PACKAGES", str(Path.home() / ".nuget" / "packages"))
+    # Claude's shell snapshot may omit the owner-installed uv tool launchers.
+    # Preserve the existing PATH order and add this already-readable location.
+    local_bin = str(Path.home() / ".local" / "bin")
+    paths = (env.get("PATH") or os.defpath).split(os.pathsep)
+    if local_bin not in paths:
+        paths.append(local_bin)
+    env["PATH"] = os.pathsep.join(paths)
+    return env
+
+
+
+def load_checks(path: Path) -> list[dict]:
+    checks = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(checks, list) or not checks:
+        raise ValueError("Check catalogue must be a non-empty list.")
+    seen = set()
+    for check in checks:
+        if not isinstance(check, dict):
+            raise ValueError("Each check must be an object.")
+        key = check.get("id")
+        if not isinstance(key, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", key) or key in seen:
+            raise ValueError(f"Invalid or duplicate check ID: {key!r}")
+        if check.get("category") not in CATEGORIES:
+            raise ValueError(f"{key}: invalid category.")
+        requires = check.get("requires", [])
+        if (
+            not isinstance(requires, list)
+            or any(not isinstance(item, str) or item not in seen for item in requires)
+        ):
+            raise ValueError(f"{key}: prerequisites must be earlier registered check IDs.")
+        kind = check.get("kind")
+        if kind == "command":
+            argv = check.get("argv")
+            if (
+                not isinstance(argv, list)
+                or not argv
+                or any(not isinstance(arg, str) or not arg for arg in argv)
+            ):
+                raise ValueError(f"{key}: argv must contain non-empty strings.")
+        elif kind == "dotnet-test":
+            project = check.get("project")
+            if (
+                not isinstance(project, str)
+                or not project.endswith(".csproj")
+                or Path(project).is_absolute()
+                or ".." in Path(project).parts
+            ):
+                raise ValueError(f"{key}: project must be a repository-relative .csproj path.")
+        elif kind == "harness-self-test":
+            pass
+        else:
+            raise ValueError(f"{key}: unknown check kind {kind!r}.")
+        seen.add(key)
+    return checks
+
+
+def trx_counters(path: Path) -> dict[str, int]:
+    """Fail closed for missing, invalid, empty, or unsuccessful test evidence."""
+    root = ET.parse(path).getroot()
+    counters = root.find("./{*}ResultSummary/{*}Counters")
+    if counters is None:
+        raise ValueError("TRX result summary is missing Counters.")
+    result = {key: int(value) for key, value in counters.attrib.items()}
+    for key in ("total", "executed", "passed", "failed"):
+        if key not in result:
+            raise ValueError(f"TRX counter {key!r} is missing.")
+    if any(value < 0 for value in result.values()):
+        raise ValueError("TRX contains a negative counter.")
+    if result["total"] < result["executed"] or result["executed"] < result["passed"]:
+        raise ValueError("TRX contains inconsistent counters.")
+    if result["executed"] == 0 or result["passed"] == 0:
+        raise ValueError("No passing test execution was recorded.")
+    for key in ("failed", "error", "timeout", "aborted", "passedButRunAborted",
+                "inconclusive", "notRunnable", "disconnected"):
+        if result.get(key, 0) > 0:
+            raise ValueError(f"TRX contains {result[key]} {key} test outcome(s).")
+    if result["passed"] != result["executed"]:
+        raise ValueError("Not every executed test passed.")
+    # Skipped tests are reported, not silently counted as passed.
+    return result
+
+
+def command_for(check: dict, run_dir: Path) -> tuple[list[str], Path | None]:
+    kind = check["kind"]
+    if kind == "command":
+        return check["argv"], None
+    if kind == "harness-self-test":
+        return [
+            sys.executable, "-c",
+            "import sys, unittest; "
+            "suite = unittest.defaultTestLoader.discover('harness/tests'); "
+            "result = unittest.TextTestRunner(verbosity=2).run(suite); "
+            "sys.exit(0 if result.testsRun > 0 and result.wasSuccessful() "
+            "and not result.skipped else 1)",
+        ], None
+    trx = run_dir / f'{check["id"]}.trx'
+    argv = [
+        "dotnet", "test", check["project"], "-c", "Release", "--no-build",
+        "--no-restore", "--logger", f"trx;LogFileName={trx.name}",
+        "--results-directory", str(run_dir),
+    ]
+    if check.get("agent_scope"):
+        argv.extend(AGENT_MSBUILD_ARGS)
+    return argv, trx
+
+
+def run_check(check: dict, statuses: dict[str, str], run_dir: Path, root: Path, env=None) -> dict:
+    key = check["id"]
+    argv, trx = command_for(check, run_dir)
+    record = {
+        "id": key, "category": check["category"], "command": argv,
+        "status": "NOT_RUN", "exit_code": None, "reason": None, "artifacts": [],
+    }
+    blocked = [dep for dep in check.get("requires", []) if statuses.get(dep) != "PASS"]
+    if blocked:
+        record["reason"] = "Prerequisite did not pass: " + ", ".join(blocked)
+        return record
+    if check["kind"] == "dotnet-test" and not (root / check["project"]).is_file():
+        record["reason"] = "Required test project is missing."
+        return record
+
+    log = run_dir / f"{key}.log"
+    record["artifacts"].append(log.name)
+    print(f"RUN  {key} (log: {log})", flush=True)
+    try:
+        # Keep terminal output concise; retain the complete command output on disk.
+        with log.open("w", encoding="utf-8") as output:
+            result = subprocess.run(argv, cwd=root, env=env, stdout=output,
+                                    stderr=subprocess.STDOUT, check=False)
+    except OSError as exc:
+        record["reason"] = f"Could not execute command: {exc}"
+        return record
+    record["exit_code"] = result.returncode
+    if trx is not None and trx.exists():
+        record["artifacts"].append(trx.name)
+    if result.returncode != 0:
+        record["status"] = "FAIL"
+        record["reason"] = f"Command exited with {result.returncode}."
+        return record
+    if trx is not None:
+        try:
+            record["test_counters"] = trx_counters(trx)
+        except (OSError, ET.ParseError, ValueError) as exc:
+            record["status"] = "FAIL"
+            record["reason"] = f"Invalid or missing execution evidence: {exc}"
+            return record
+    record["status"] = "PASS"
+    return record
+
+
+def failure_log_excerpt(log: Path, limit=4096) -> str:
+    """Bound diagnostic output to this check's log; retain complete evidence."""
+    try:
+        # Seek from the end without allocating memory for the entire log.
+        with log.open("rb") as stream:
+            size = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, size - limit))
+            content = stream.read(limit).decode("utf-8", errors="replace")
+    except OSError as exc:
+        return f"Could not read diagnostic log: {exc}"
+    # Do not let subprocess output inject terminal control characters.
+    content = "".join(c if c.isprintable() or c in "\n\t" else "?"
+                      for c in content).strip()
+    if size > limit:
+        content = "[Earlier output omitted]\n" + content
+    return content
+
+
+def write_report(run_dir: Path, records: list[dict], final: str, agent=False, omitted=()) -> None:
+    report = {
+        "schema_version": 1,
+        "scope": "agent-only; not full verification" if agent else "all registered sensors",
+        "status": final,
+        "full_verification": not agent,
+        "omitted_checks": list(omitted),
+        "checks": records,
+    }
+    (run_dir / "report.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
+
+
+def main() -> int:
+    try:
+        checks = load_checks(HARNESS / "checks.json")
+    except (OSError, ValueError) as exc:
+        print(f"FAIL: invalid check catalogue: {exc}", file=sys.stderr)
+        return 2
+    if sys.argv[1:] == ["--list"]:
+        for check in checks:
+            print(f'{check["id"]:<28} {check["category"]}')
+        return 0
+    agent = sys.argv[1:] == ["--agent"]
+    if sys.argv[1:] and not agent:
+        print("Usage: ./harness/verify [--list | --agent]", file=sys.stderr)
+        return 2
+
+    prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
+    omitted = []
+    env = None
+    if agent:
+        run_dir = Path(tempfile.mkdtemp(prefix="metricgate-agent-" + prefix))
+        try:
+            checks, omitted = agent_checks(checks, run_dir)
+            env = agent_environment(run_dir)
+        except (OSError, ValueError, KeyError) as exc:
+            print(f"Agent scope invalid: {exc}", file=sys.stderr)
+            return 2
+        print("AGENT-ONLY verification. Full acceptance still requires ./harness/verify.")
+        print("Excluded checks: " + ", ".join(omitted))
+    else:
+        results = HARNESS / "results"
+        results.mkdir(parents=True, exist_ok=True)
+        run_dir = Path(tempfile.mkdtemp(prefix=prefix, dir=results))
+    statuses: dict[str, str] = {}
+    records: list[dict] = []
+    # Write a fail-closed initial report before launching commands.
+    write_report(run_dir, records, "INCOMPLETE", agent, omitted)
+    for check in checks:
+        try:
+            record = run_check(check, statuses, run_dir, ROOT, env)
+        except KeyboardInterrupt:
+            print("\nVerification interrupted.", file=sys.stderr)
+            # Retain evidence from completed checks; remaining checks were not run.
+            for pending in checks[len(records):]:
+                records.append({
+                    "id": pending["id"], "category": pending["category"],
+                    "status": "NOT_RUN", "reason": "Verification interrupted.",
+                    "exit_code": None, "artifacts": [],
+                })
+            write_report(run_dir, records, "AGENT_REJECTED" if agent else "REJECTED", agent, omitted)
+            return 130
+        statuses[check["id"]] = record["status"]
+        records.append(record)
+        print(f'{record["status"]:<8} {record["id"]}'
+              + (f' — {record["reason"]}' if record["reason"] else ""), flush=True)
+        if agent and record["status"] == "FAIL":
+            excerpt = failure_log_excerpt(run_dir / f'{check["id"]}.log')
+            if excerpt:
+                print(f'--- {check["id"]}: diagnostic log excerpt (untrusted command output) ---',
+                      flush=True)
+                print(excerpt, flush=True)
+                print("--- end diagnostic excerpt ---", flush=True)
+        write_report(run_dir, records, "INCOMPLETE", agent, omitted)
+    accepted = bool(records) and all(record["status"] == "PASS" for record in records)
+    final = "ACCEPTED" if accepted else "REJECTED"
+    if agent:
+        final = "AGENT_" + final
+    write_report(run_dir, records, final, agent, omitted)
+    print(f"\nRegistered sensors: {final}")
+    print(f"Evidence: {run_dir / 'report.json'}")
+    return 0 if accepted else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -433,9 +433,5 @@ fabric.properties
 .db-shm
 .db-wal
 
-# Claude Code
-.claude/
-CLAUDE.md
-
 # Local environment secrets – copy .env.example to .env and fill in values
 .env

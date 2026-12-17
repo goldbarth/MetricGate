@@ -1,0 +1,74 @@
+# Install as $CODEX_HOME/metricgate.config.toml (default ~/.codex/).
+# Start from the MetricGate repo root: codex --profile metricgate.
+# Do not combine with legacy sandbox_mode / sandbox_workspace_write anywhere.
+default_permissions = "metricgate-local"
+approval_policy = "never"
+web_search = "disabled"
+
+[permissions.metricgate-local]
+description = "MetricGate source editing; no host Docker or network"
+
+[permissions.metricgate-local.filesystem]
+":minimal" = "read"
+":tmpdir" = "write"
+":slash_tmp" = "write"
+glob_scan_max_depth = 8
+"~/.nuget/packages" = "read"
+"~/.local/bin" = "read"
+"~/.local/share/uv/tools" = "read"
+"~/.local/share/mise/installs" = "read"
+"~/.local/share/mise/shims" = "read"
+"~/.dotnet" = "read"
+"~/.ssh" = "deny"
+"~/.gnupg" = "deny"
+"~/.aws" = "deny"
+"~/.azure" = "deny"
+"~/.kube" = "deny"
+"~/.docker" = "deny"
+"~/.config/gh" = "deny"
+"~/.git-credentials" = "deny"
+"/var/run/docker.sock" = "deny"
+"/run/docker.sock" = "deny"
+
+[permissions.metricgate-local.filesystem.":workspace_roots"]
+"." = "read"
+"src" = "write"
+"tests" = "write"
+"benchmarks" = "write"
+"harness" = "read"
+".git" = "read"
+".codex" = "read"
+".claude" = "read"
+".github" = "read"
+".env" = "deny"
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/*.pfx" = "deny"
+"**/*.p12" = "deny"
+"harness/safety/probe-denied.env" = "deny"
+
+[permissions.metricgate-local.network]
+enabled = false
+dangerously_allow_all_unix_sockets = false
+
+[permissions.metricgate-local.network.unix_sockets]
+"/var/run/docker.sock" = "deny"
+"/run/docker.sock" = "deny"
+
+[shell_environment_policy]
+inherit = "all"
+ignore_default_excludes = false
+
+[shell_environment_policy.filters]
+PATH = "include"
+HOME = "include"
+USER = "include"
+LOGNAME = "include"
+SHELL = "include"
+TERM = "include"
+COLORTERM = "include"
+LANG = "include"
+"LC_*" = "include"
+TMPDIR = "include"
+DOTNET_ROOT = "include"
+NUGET_PACKAGES = "include"
