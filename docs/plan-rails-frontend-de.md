@@ -1,5 +1,7 @@
 # MetricGate: Ruby-on-Rails-Frontend
 
+[English version](plan-rails-frontend-en.md)
+
 ## Ziel
 
 Angular und den ASP.NET-Core-BFF durch eine Rails-Anwendung mit Hotwire ablösen.
@@ -25,6 +27,17 @@ Die Prüfung wird auf V1/BFF-Niveau gehärtet und getestet.
 | 1 | Rails ist Trust Anchor für User-Autorisierung | Rollen-Gate und Containment-Regel werden nach Ruby portiert, mit Testparität zu `Tests.Bff` |
 | 2 | Usage bekommt `/internal/*`-Endpoints | Kleine Backend-Änderung in Usage; Usage-Statistiken sind neuer Scope nach der Parität |
 | 3 | Eigener Issuer `web` mit eigenem Secret | Plans und Usage lösen den Signaturschlüssel pro Issuer auf; `bff` wird beim Cutover entfernt |
+| 4 | Integrations-Job läuft gegen den echten Compose-Stack | Login über den echten Keycloak mit den Seed-Usern; `Tests.Bff.Integration` ist nur für den abgedeckten Ablauf Vorlage, nicht für die Technik (es läuft in-process mit Fakes) |
+| 5 | Puma terminiert lokal TLS | Das Image behält Thruster als Default-Kommando; der Compose-Service startet Puma mit PEM-Zertifikat und -Schlüssel, die beim Containerstart aus dem gemounteten `.pfx` erzeugt werden (Thruster kann TLS nur über Let's Encrypt) |
+| 6 | Rails läuft lokal unter `https://localhost:7004` | Exakte Redirect- und Post-Logout-URIs für `metricgate-web`; läuft parallel zum BFF auf 7003 |
+| 7 | Session-Timeouts: 8 h absolut, 30 min idle | Per Umgebungsvariable konfigurierbar, diese Werte sind die Defaults |
+| 8 | Sound-Effekte gehören zum Scope | Standardmäßig stumm, Mute-Schalter im Header |
+| 9 | Theme, Scanlines und Sound über Schalter im Header, gespeichert in einem normalen Cookie | Der Server liest das Cookie und rendert direkt das richtige Theme, ohne Flackern; nicht im Session-Cookie |
+| 10 | Fonts: Pixelify Sans und IBM Plex Mono | Pixelify Sans für Headlines, Labels und Buttons, IBM Plex Mono für Fließtext, Tabellen und Zahlen |
+| 11 | "Rest ausgegraut" auf der Hierarchie-Karte meint die eigenen Knoten außerhalb des gewählten Knotens | Fremde Knoten werden nie geladen oder angezeigt (Lesepfad-Regel aus Phase 3) |
+| 12 | Tracking über die Milestones M12 bis M19 (eine pro Phase) und das Label `rails` | Siehe Abschnitt [Umsetzung](#umsetzung) |
+
+Entscheidungen 4 bis 12 wurden am 2026-12-17 beim Überführen des Plans in GitHub Issues getroffen.
 
 ## Stack
 
@@ -81,7 +94,7 @@ Minimale, rückwärtskompatible Änderungen an den .NET-Services.
 
 **Keycloak**
 - Neuer confidential Client `metricgate-web` im Realm-Seed.
-- Exakte Redirect-URIs und Post-Logout-URIs (PAR lehnt Wildcards ab).
+- Exakte Redirect-URIs und Post-Logout-URIs unter `https://localhost:7004` (PAR lehnt Wildcards ab; Entscheidung 6).
 - Gleiche Realm-Rollen: `root-admin`, `reseller-admin`, `customer-admin`.
 
 **Definition of Done**
@@ -97,7 +110,7 @@ Ein dünner Durchstich, end-to-end lauffähig, bevor Features entstehen.
 - Rails-App unter `src/Web/Rails`, ohne ActiveRecord-Datenbank.
 - Dockerfile auf Basis des Rails-Defaults (non-root, Thruster), Healthcheck `/up`.
 - Compose-Service `web-rails` im Profil `rails`, parallel zum Profil `v2`.
-- TLS wie beim BFF über das gemountete Dev-Zertifikat, damit `Secure`-Cookies lokal funktionieren.
+- TLS wie beim BFF über das gemountete Dev-Zertifikat, damit `Secure`-Cookies lokal funktionieren: Puma terminiert TLS, Host-Port 7004 (Entscheidungen 5 und 6).
 
 **Auth und Session**
 - Login über OIDC gegen `metricgate-web`, serverseitiger Code-Tausch.
@@ -108,7 +121,7 @@ Ein dünner Durchstich, end-to-end lauffähig, bevor Features entstehen.
 - Token-Refresh just-in-time, mit Lock pro Session, damit parallele Turbo-Requests keine Race bei der Refresh-Token-Rotation auslösen.
 - Fehlgeschlagener Refresh beendet die Session und leitet zum Login.
 - Logout: Refresh-Token bei Keycloak widerrufen, Session löschen, RP-initiated Logout.
-- Absolute und Idle-Session-Timeouts konfiguriert.
+- Absolute und Idle-Session-Timeouts konfiguriert: 8 h absolut, 30 min idle (Entscheidung 7).
 
 **Service-Clients (Grundgerüst)**
 - `InternalJwt`: mintet pro Request ein HS256-Token (Issuer `web`, Audience pro Service, Lebensdauer 5 Minuten).
@@ -201,7 +214,7 @@ Jede Zeile ist erst fertig, wenn alle UI-Zustände aus #187 abgebildet sind (lad
 
 **Definition of Done**
 - [ ] Alle acht Zeilen grün
-- [ ] Integrations-Job in CI gegen den echten Compose-Stack (analog `Tests.Bff.Integration`): Login, Tenant anlegen, Plan zuweisen, Check auslösen
+- [ ] Integrations-Job in CI gegen den echten Compose-Stack (Entscheidung 4): Login über Keycloak, Tenant anlegen, Plan zuweisen, Check auslösen
 
 ## Phase 6: Cutover
 
@@ -247,7 +260,7 @@ Die Oberfläche spielt mit Arcade- und Pixel-RPG-Motiven, bleibt aber ein Admin-
 |---|---|
 | Rate-Limit-Demo | Automat: jeder Check ist eine eingeworfene Münze; der Token-Bucket ist ein Pixel-Eimer, der leerläuft und sich wieder füllt; bei Deny schließt sich das Tor mit "BLOCKED" |
 | Quota | Segmentierte HP/XP-Leiste, Farbwechsel bei 80 % und 100 % |
-| Hierarchie | Pixel-Karte oder -Baum: Root als Burg, Reseller als Laden, Customer als Haus; eigener Subtree hervorgehoben, Rest ausgegraut |
+| Hierarchie | Pixel-Karte oder -Baum: Root als Burg, Reseller als Laden, Customer als Haus; Subtree des gewählten Knotens hervorgehoben, übrige eigene Knoten ausgegraut (Entscheidung 11) |
 | Pläne | Item-Karten mit Limits als Stat-Werten; Vererbung als Kette |
 | Usage-Charts | Gestufte Balken, serverseitig als SVG |
 
@@ -273,11 +286,12 @@ Die Oberfläche spielt mit Arcade- und Pixel-RPG-Motiven, bleibt aber ein Admin-
 - `border-radius: 0` überall; Pixel-Rahmen über gestufte `box-shadow`s.
 - Dark "CRT"-Theme als Default, Light-Theme gleichwertig.
 - Scanline-Overlay dezent und abschaltbar.
+- Theme- und Scanline-Schalter im Header, gespeichert in einem normalen Cookie, das der Server beim Rendern liest (Entscheidung 9).
 
 ### Typografie
 
-- Pixelschrift nur für Headlines, Labels und Buttons ab 16 px (z.B. Silkscreen oder Pixelify Sans).
-- Fließtext, Tabellen und Zahlen in einer gut lesbaren Monospace (z.B. IBM Plex Mono), tabellarische Ziffern.
+- Pixelschrift nur für Headlines, Labels und Buttons ab 16 px: Pixelify Sans (Entscheidung 10).
+- Fließtext, Tabellen und Zahlen in einer gut lesbaren Monospace: IBM Plex Mono, tabellarische Ziffern (Entscheidung 10).
 - Alle Fonts selbst gehostet über Propshaft, kein externes CDN.
 
 ### Komponenten
@@ -296,7 +310,7 @@ ViewComponents als Primitives, jede mit Lookbook-Preview und Komponententest:
 
 - Animationen über CSS `steps()` und Sprite-Sheets, kurz (unter 400 ms für Übergänge).
 - `prefers-reduced-motion`: Animationen aus, Zustände bleiben statisch sichtbar.
-- Sound-Effekte optional, standardmäßig aus, Mute-Schalter im Header.
+- Sound-Effekte (Check erlaubt, Check abgelehnt, Erfolg), standardmäßig aus, Mute-Schalter im Header; die Einstellung liegt im selben Cookie wie Theme und Scanlines (Entscheidungen 8 und 9).
 
 ### Barrierefreiheit
 
@@ -310,6 +324,26 @@ ViewComponents als Primitives, jede mit Lookbook-Preview und Komponententest:
 
 - Content Security Policy mit Nonces für Importmap und Inline-Skripte.
 - Keine Token, Keys oder Secrets im HTML oder in Stimulus-Werten.
+
+---
+
+## Umsetzung
+
+Der Plan ist in GitHub Issues überführt, eine Milestone pro Phase:
+
+| Phase | Milestone | Issues |
+|---|---|---|
+| 0 | [M12: Rails Decision & Contracts](https://github.com/goldbarth/MetricGate/milestone/12) | #239 bis #241 |
+| 1 | [M13: Backend Preparation for Rails](https://github.com/goldbarth/MetricGate/milestone/13) | #242 bis #244 |
+| 2 | [M14: Rails Walking Skeleton](https://github.com/goldbarth/MetricGate/milestone/14) | #245 bis #255 |
+| 3 | [M15: Rails Authorization](https://github.com/goldbarth/MetricGate/milestone/15) | #256 bis #258 |
+| 4 | [M16: Pixel-Art Design System](https://github.com/goldbarth/MetricGate/milestone/16) | #259 bis #264 |
+| 5 | [M17: Functional Parity](https://github.com/goldbarth/MetricGate/milestone/17) | #265 bis #273 |
+| 6 | [M18: Cutover](https://github.com/goldbarth/MetricGate/milestone/18) | #274 |
+| 7 | [M19: Usage Statistics](https://github.com/goldbarth/MetricGate/milestone/19) | #275 bis #276 |
+
+Alle Issues tragen das Label [`rails`](https://github.com/goldbarth/MetricGate/labels/rails).
+Die Issues sind auf Englisch und verweisen auf die [englische Fassung](plan-rails-frontend-en.md) dieses Plans.
 
 ---
 

@@ -26,7 +26,7 @@ A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independentl
 
 </div>
 
-> **Next: Rails frontend (planned).** Ruby on Rails + Hotwire replaces the Angular client and the BFF, with a playful pixel-art UI. Business logic and data stay in the .NET services. See the [implementation plan](docs/plan-rails-frontend-de.md) (Deutsch).
+> **Next: Rails frontend (planned).** Ruby on Rails + Hotwire replaces the Angular client and the BFF, with a playful pixel-art UI. Business logic and data stay in the .NET services. See the [implementation plan](docs/plan-rails-frontend-en.md) ([Deutsch](docs/plan-rails-frontend-de.md)).
 
 > **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
 > **V2 ([v2.0.0](https://github.com/goldbarth/MetricGate/releases/tag/v2.0.0)):** ASP.NET Core BFF + Angular/TypeScript admin frontend. See [Scope V2](docs/scope-v2-en.md) ([Deutsch](docs/scope-v2-de.md)) and the [V2 issues & milestones](docs/metricgate-v2-issues.md).
@@ -352,6 +352,7 @@ Full evaluation, per-session measurement, and trade-off rationale: [Engineering 
 - [Scope V2 (English)](docs/scope-v2-en.md)
 - [Scope V2 (Deutsch)](docs/scope-v2-de.md)
 - [V2 Issues & Milestones](docs/metricgate-v2-issues.md)
+- [Rails frontend: implementation plan (English)](docs/plan-rails-frontend-en.md)
 - [Rails frontend: implementation plan (Deutsch)](docs/plan-rails-frontend-de.md)
 - [Architecture Decision Records](docs/adrs/)
 - [Benchmark results](docs/benchmarks.md)
