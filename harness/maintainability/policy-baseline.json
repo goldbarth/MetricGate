@@ -1,0 +1,4822 @@
+{
+  "clones": {
+    "00f15c3e6efe26d3": 1,
+    "02926aa6aef06eb5": 1,
+    "088002214ca46f7f": 1,
+    "10b95c139b448dd9": 1,
+    "1816a59dc3d80f94": 1,
+    "2b625e6ed1f31744": 1,
+    "315cca380ebff809": 1,
+    "3688ab9a463b6a22": 1,
+    "374a39a8fa98f12f": 1,
+    "411f740386e28426": 1,
+    "4de2d0e28952348f": 1,
+    "5165be1b43166a3c": 1,
+    "5ec145bda12a1ed8": 1,
+    "69c9225f2ce86468": 1,
+    "7c16ff46f399c197": 1,
+    "8030038f68f21a44": 1,
+    "83d646fba4bd288f": 1,
+    "96a746cdd7c34f59": 1,
+    "990063af1768a8b3": 1,
+    "9c1d89fa2720859a": 1,
+    "a1fcb6c02ecca2dd": 1,
+    "b78c54008f9a972c": 1,
+    "b8bf43e3a6d15eb5": 1,
+    "cc0d6a7e0a48a49e": 1,
+    "cdc346795a58700c": 1,
+    "d530670b02ba3e92": 1,
+    "d9872b630b15b219": 1,
+    "ea71942de926d073": 1
+  },
+  "context": {
+    "analysis_level": "10.0-recommended",
+    "clone_detection": {
+      "min_lines": 5,
+      "min_tokens": 50,
+      "mode": "weak"
+    },
+    "configuration_hashes": {
+      "analyzers.targets": "9991f57fe7b93dcc31bec493029f32026f894117bdf67955112eea69849ca21b",
+      "jscpd.json": "a813d37244b3471add0d493d3bc82669eef3c9d714a07f3a8abe0ea0dc36a42a"
+    },
+    "diagnostic_identity": "project-rule-severity-path-message-v1",
+    "max_ccn": 10,
+    "source_scope": {
+      "excluded_directories": [
+        "bin",
+        "migrations",
+        "node_modules",
+        "obj"
+      ],
+      "excluded_suffixes": [
+        ".designer.cs",
+        ".g.cs",
+        ".g.i.cs",
+        ".generated.cs"
+      ],
+      "roots": [
+        "src/Plans",
+        "src/Enforcement",
+        "src/Usage"
+      ]
+    },
+    "static_analysis_scope": "all C# projects in MetricGate.slnx",
+    "tools": {
+      "dotnet": "11.0.101",
+      "jscpd": "jscpd 5.4.2",
+      "lizard": "1.26.1"
+    }
+  },
+  "diagnostics": {
+    "0126d0eab4d2051bc2596eef1434226ae7fc67fef991559fd39ff0cbb33e5207": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_WithinCeiling_NoOverbooking_NoWarning()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "01a8ae40603234c32af5624aa26b216de835d6b4c68eca27df31df8911c7e365": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Hierarchy/TenantHierarchyReadModelTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Hierarchy.TenantHierarchyReadModelTests.ApplyDeleted_RemovesNodeFromReadModel()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "01df2c7dc31a952516cc12037a2f7b031c7ca3aa5e47959f123f27d826c66a76": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_QuotaExceeded_RollsBackCounter()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "01e87d925b0676dea174a1627770390290cfbb9b705edacd937feb831def0940": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.RotateAsync_OldKeyInactiveAfterGracePeriodExpires()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "029ea0f5e4691ad80bffeaeee9ea0fb7cba8ec948485527dc41f25388c5c705b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.MissingTenantClaim_Fails()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "02dd1c5eeb3cb6a1fde60865c94db8eb315903e3ed1d3bf0a6ff4ea9d21db296": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_RateLimited_ReturnsDeniedWithRateLimitedReason()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "03044af7fafb61bada919648a8cb944e193f320a0ff77af9e2c91f00d45a1c47": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/RedisKeyResolutionServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.RedisKeyResolutionServiceTests.RedisDown_DegradesToDirectPlansCall()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "037f0204a9fe61ea3664f9f2590b24f837ff03209620a4ecef1576629ae749b0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.CreateTenant_AtDepth2_SubReseller_Succeeds()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0496dee3a524504262aa11f85bc7feed32c5586a62a152a5c9cfa46a1f33c360": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.RootAdmin_Bypasses_SubtreeCheck()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "04fe81eac3d59a164f56bd7687abf5bf33cefdb6fea29ebe11341fb0eb453825": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.Reseller_Fails_WhenTargetIsOutsideSubtree()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0561661d349d36aae36e6595e9e26c47caaa811cf5056f3608e25b5ac707a8c3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Events/PersistingUsageEventHandler.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "06030d1ba4ea8ee23627993d8b918fac604160100ccb83d9f05081b7605d3e05": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/TenantHierarchyChangedHandler.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "070342af64c576632797ddc73b700868ec69f392d377932ad6aef5f03fc85176": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_WithinQuota_ReturnsAllowed()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "077f434d9eb1c482bc6c9a51a3758e2bb8377083a7c231e75740899e6d16e6c2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_AddsOutboxEntry()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0842b23f2ed7b3294c826685a868c827f7ae5e623cd72d34a97e9551f904b842": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.Depth3_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "08dbdf98e5ec147036ca491dd253cfa61c1990655e8615c5bf15b9267509b622": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_TenantNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0a1cb55a6c67e19d347b9f9eccead0b311d65cc1e6e99e26fdaac519681df9a7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Monthly_KeySegmentContainsMonth()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0a69da1bb688557ca48886bd827790a0853dae2ad9e80aa550e4f6dadb621bf6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_FirstRequest_ReturnsTrue()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0b2fb27feaafc55b416781c35b2e2bdb29d7052c1cc7a41dd5081f02359870d8": {
+      "count": 5,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Check/RedisKeyResolutionService.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "0cbeec047df50185572b301fa036515302d2db6a61e2bfd7b274addd24e6bd36": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Infrastructure/DevDataSeederIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Infrastructure.DevDataSeederIntegrationTests.Seed_CreatesRealmAlignedHierarchy()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0cc9678ed0708c055f80455aa76c96e63907cb96ab44f216a8a38569aad512b7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_UnknownKey_ThrowsNotFoundException()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0d0365352e7307628f583ea5ee66bbf067102244140c39a67b8cc65e50322822": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Plans/SubtreeScopeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Plans.SubtreeScopeTests.ForeignRoot_IsRefused()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0d59d5e2d8f62619ebb9861d4df7349540328ba0b024076d6793d6a76cdf6625": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/BffAuthHardeningTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.BffAuthHardeningTests.ReadingPlansWithoutAnOwner_Returns400()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0e5e843803d52a073421cf5f0ae2666a5a50bcbc24bdf97463cfd01a4fdb66cf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_Allowed_PublishesEvent()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0f695e9c0b3f5c8d6ed6424a4b204cbae45da6c12bb46f0842992e62056931cf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/BffAuthHardeningTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.BffAuthHardeningTests.ReadingPlansForAForeignTenant_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "0f70b1016a9dba2245eba535353897faeb45e4cfc6d7e9f2803b0128ba8bea64": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/RateLimit/RedisRateLimiter.cs"
+        ],
+        "message": {
+          "text": "The behavior of 'string.StartsWith(string)' could vary based on the current user's locale settings. Replace this call in 'Enforcement.Infrastructure.RateLimit.RedisRateLimiter.EvalAsync(StackExchange.Redis.IDatabase, StackExchange.Redis.RedisKey, StackExchange.Redis.RedisValue[])' with a call to 'string.StartsWith(string, System.StringComparison)'."
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1310",
+        "severity": "warning"
+      }
+    },
+    "105d37bf3a099b73192db5b1ee474dbabd88b470b3c30e19e21289174c7da366": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Daily_TtlExpiresAtDayBoundary()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "11388ede0f9be925534162c2ee50781929942a18cf9f8ca831da5b2e2e22108b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.UnknownTarget_FromForeignTree_IsNotContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1149e1458df7138529d0f9abbe6a7709f493c278ccbf3f13f35f226be0377c82": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Hourly_AtExactHourStart_TtlIsOneHour()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "11f234269de8a78651f94bb29979b3f8e8b444e37a864aedfb93a3a7bff9aaa5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanDefinitionAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanDefinitionAuthorizationTests.RootAdmin_EditingPlan_ForwardsToPlans()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "156ce3ae94e62b00d61d09bc48da4e1ce4e5fefc9b353acf9ff6081e99764133": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Health/KafkaConsumerHealthCheckTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Health.KafkaConsumerHealthCheckTests.Healthy_WhenLastBeatWithinThreshold()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1884c40d097cdfe88d9c362b3e66fbf6492bcf440980474a69ef77eea46a1524": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_Success_CommitsAndClearsEvents()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "18fc67d14a12728dd31da187c0b9e4b89ef645164adfb7e9f296655c0af4dd90": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Change return type of method 'Chain' from 'System.Collections.Generic.IReadOnlyList<Plans.Domain.Tenants.TenantId>' to 'Plans.Domain.Tenants.TenantId[]' for improved performance"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "198f182908678b5700163309590a9252578463cbbb4d25eac97da243a0d60d87": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/PlansChangeInvalidationMapperTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.PlansChangeInvalidationMapperTests.Map_UnrelatedEvent_ReturnsNull(string)"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "19a4df8c3503d8f1e36aaa019349ee856986ac923a85d3b8e999ba4e9c841dc1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlanUpdatedHandler.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "19fc374aa0a6acd5c48b3e15a3c876c111db675bfd2e465f5868ef40b3431f7d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.DeepestDescendant_IsContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1a0aa61b073a6dd8b3df9983d421b5efdfe02a065876e94ab7f05740dfd0d483": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/ApiKeys/ApiKeyRotationIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.ApiKeys.ApiKeyRotationIntegrationTests.RotateAsync_BothKeysActiveWithinGracePeriod()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1a368e0cd6623ed133f5a1ac0395542b810950e2a7f0cb08c5296e94568bd22d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.CreateTenant_AtDepth1_Reseller_Succeeds()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1a7b7f2edb0212de7e0599dc9aace07acabb25504a1b8fe827d81a86f6684552": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Monthly_TtlExpiresAtMonthBoundary()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1a91c7f69b9ab0cc4dc1835f6c53836f1d6df3f046acd76a0acc349757792686": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_RateLimited_DoesNotIncrementQuotaCounter()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1ade5f6f0a72f2740fb855da8b82f4acab61cc87c706d8a5fd3fe927e5ed7bc0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Tenants/TenantMoveService.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "1b99bca584bf35e86c4d377e9c9ad0f8abe9640f6106216a7a94ee3350f30db3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_RefillDoesNotExceedCapacity()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1ce28a9d41b90e50712c19098b64daa186ef9ad264098ae0fa5c8f56bbeded5f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.List_WithoutFilter_ReturnsAll()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1d134ec16ee3f2dc43036b472ec32aa6a1239e0b215c07760e91253fe75866d4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.CallerOutsideSubtree_Fails()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1dfbbba67bcfc842604f17cea61972d6267234f980b7bf679701e1d66db5423a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "1e1a2edcdfc2553f3c8c05618f695aff2a9daf322ac680dc6df8c46596bd1a46": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Update_PlanNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1e9e2209b2b6ce060471728fbf589c610e749e41cf958a04480c5bd1f770a45c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.TargetOutsideSubtree_Denies()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "1ee8f44b24033de15f2940bea21ed13f726fe61613ce2538f0a29c3348f07be6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Messaging/OutboxPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "1f3bc212c6963f526254be8efb82e41b6aaaf969c31d7930783294af4bc761ff": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_BucketExhausted_ReturnsFalse()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "219d05f940b43b03a268e9d98feb4207a0b8082467e653d9d74d21778f1a8f4c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Infrastructure/Messaging/KafkaProducer.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Plans.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "21d1e0447bb27c58ed8894ecf50e471e87c62ff218bc1a36991908c042fa15ef": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/PlansChangeInvalidationMapperTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.PlansChangeInvalidationMapperTests.Map_ApiKeyRevoked_MapsToApiKeyHash()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "22f1baf8800df1483c89bff4e5a12b2ad8ff8c0730801a4c08d8b19a446e90f2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Type 'PlansChangesBridgeTests' owns disposable field(s) '_bridge', '_subscriber' but is not disposable"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1001",
+        "severity": "warning"
+      }
+    },
+    "2408525d7d8c4c4e92bbf46008c996d733117ad601a24f863bd5df7d12b5ac79": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Create_OwnerNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2517358fb6965dfd6713d387640f6372f0a4eb5aea8ea111ac5908a1902764ec": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.MoveTenant_DirectCycle_ThrowsCycleException()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "25180f74db42b07e3ed07b58471aa810aad9de300812357287a60f949df52a5a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_DeniedRequest_ReportsTokensBelowOne()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "25b43d247f1667655f9c151df8773bfe7c9e420ac43864db2e7178d8a90f1160": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Check/RedisKeyResolutionService.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "26bb385974e97f8b960ab17d707220de07e2f25682afd9274621980cdd08fbf1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Events/OutboxUsageEventPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "26d6301bb8d509e73e90c7580186a773a3512a04444f3ff84a7b2a6d14438d49": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Infrastructure/DevDataSeederIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Infrastructure.DevDataSeederIntegrationTests.Seed_CreatesDemoApiKey_ResolvableForBeta()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "26e235cedfe557f40cc391c85342dfe83cbaeae9b4d357bcb3a561a6d5e23548": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Bff/Plans/SubtreeEndpoints.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Bff",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "2725cd31cc8bc9ab8b788bcf2c7d5d9661e1799016f4a0e8088bfe2dbaa33e24": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/AuthFlowTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.AuthFlowTests.LoginCallback_WhenIdentityProviderRejectsTheCode_LeavesUserUnauthenticated()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "27863e9d54215e3acfbc0ddb4003747b001bc9e8ddaee5dbde8d2064ab5a1c29": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Health/KafkaConsumerHealthCheckTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Health.KafkaConsumerHealthCheckTests.Degraded_WhenLastBeatOlderThanThreshold()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "27cd285e1dcebb25335938c71af18f1619ed042a81fac73d7dd2418270abd9f3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Outbox/OutboxPublisherIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Outbox.OutboxPublisherIntegrationTests.MultipleRevokes_PublishedInCreationOrder()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "285780207475e6619207ae921194832ae0c954bc9a2d7426d81e4f2b65c41a10": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_NonRoot_WithoutParent_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "295d5326cfac4e000c211363011a66079cb6bbaa6c143898eb03509509e1c15c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Next_Monthly_HandlesVaryingMonthLength()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "29c4853ecbc584fb9a9c8fcd5f10dfd63dd96dbdf2740b75683ac51ae38f5cb2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.TenantAdmin_Rejects_Unauthenticated()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2ad7606133c58b2f5220086083ba357060da7963d6fe24659977146dfba4338a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Architecture/Tests.Architecture/LayerDependencyTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Architecture.LayerDependencyTests.Application_does_not_depend_on_infrastructure_or_api(string)"
+        },
+        "project": "Tests.Architecture",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2ba5fdcf336333aa3347c3744a20f28eaa487118ff88995019b8950d275312eb": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/RedisKeyResolutionServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.RedisKeyResolutionServiceTests.RedisDown_AndPlansDown_ReturnsNull()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2ccccc5a98c0e87e2ffc2df0ca264d01de32dc90eafac7369393aae086e61934": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.RootAdminOnly_Rejects_Unauthenticated()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2d726dd1c2f0fdf2f9bf0162ebb80e9e80c81291599f1c3eda38902e9fe67223": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Plans/PlanAssignmentIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Plans.PlanAssignmentIntegrationTests.AssignPlan_ConcurrentSiblings_BothSucceedAndPersist()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2efbcb055c6cec347bd7d20fbc80716501209280ac8b0f7a1954b4fe7549b1ce": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_DuringGracePeriod_AddsOutboxEntryForBothKeys()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "2f56765ffd08640fecf335faef070c135b4b79f215acc3e09e81f2859b402366": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Get_NotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "303238aa40d783c313c090190b7c47e47b100b2b9c1d59e79394f11d3f7459dd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/ApiKeys/ApiKeyRotationIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.ApiKeys.ApiKeyRotationIntegrationTests.RotateAsync_OldAndNewKeyHash_BothResolveActiveDuringGrace()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "30449208401c530f0394bdbe6aeb47627d854727c34bec58ea3cf0a1d7167a6e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "benchmarks/Enforcement/Benchmarks.Enforcement/SustainedThroughputBenchmarks.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Benchmarks.Enforcement",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "306171f6978170f0f3d54b4a83f3f26a535f2532d29399630fcc141297bd6068": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.RootAdmin_Succeeds_ForAnyTarget()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "33360d8ec1f98bcf468ac892d5be7cddd1966a2865eaa290f384e6e89734ff9d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_SelfAsParent_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "33441b56716fe924ca1bdc0171ef4d33eb32d602441e31a6e2fdecd89e29c9ff": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Messaging/MessagingDiagnosticsTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Messaging.MessagingDiagnosticsTests.StartConsumeActivity_SetsKafkaMessagingTags()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3551db23d00d93dcbac24db3076c32573c0305675e60fea002fa492a52a7f3da": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Tenants/RedisTenantHierarchyCache.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "36b8999c1592f8d3c5bb5d0302ab6028a91398c0d37c96e2b706e653e2d1b305": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Get_NotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "36fd486fa2163d2eefa577335eb0515bfd729eb0f33ffef82332baf081690509": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Events/PersistingUsageEventHandler.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "3728a8564893045a8db337ec9c74ad048bcdb0e3562e20f51a91125072e7be1d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.GetSubtree_ReturnsRootAndAllDescendantsOnly()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "379e8a752d791d62919bc06d2f8da9e5ff77c49f1fb862fda8957413eb128efd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Messaging/OutboxPublisherWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "37cda251e9d690340fae2d2f3a61f07833fcb55a3b34223b7125b3060697bc08": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_TenantNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "37d349ef979238baf0a5bda6a4262ffeb4e5977da946dc04be9d6dc58604265e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "37d498587761d810bd9db1d726a3b26bc5c6e8b1b17df83a150c19607fc42652": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Infrastructure/PlansWebApplicationFactory.cs"
+        ],
+        "message": {
+          "text": "Rename type name PlansIntegrationCollection so that it does not end in 'Collection'"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1711",
+        "severity": "warning"
+      }
+    },
+    "388a8763df4b810c0f1c1a2e6e728e8386495ea5bdb0911e14621e7eb0ecd2a5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanAssignmentAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanAssignmentAuthorizationTests.Reseller_AssigningToForeignTenant_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "39356c767ff5f5a7b60444691ea1bd8c41412240b9bef32b44699a41f4d95c59": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/KafkaOutageToleranceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.KafkaOutageToleranceTests.PublishAsync_KafkaDown_BuffersEventInOutbox()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "394e309cc559da298dc8aacb959675034173d375d6830c177937f254da5da13d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogDebug(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "39f8998426ee4de327ea96fdf9349abd9431062d8946fb402f9d66f76502cf3d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.KeyResolutionCacheTests.ResolveAsync_PlansUnavailable_CacheEmpty_ReturnsNull()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3aafed01186fe8270a2ef096e779e6af0ca934ba59163830953af8f61a42aebc": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "3c24646c45a93471a769a3e2832d9f5c66a07eae9ee61dc7a57afd15e38f387f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogDebug(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "3c3287e6b9be27626b00e2c38d95e2fa3ef412b6c8c5e23b781d28c0bbe78799": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_NewParentNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3ca53b1d6cfe53fc5743cddf62d400c6803c1ec6495c81663feccb01892c46dd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Bff/Plans/EffectivePlanEndpoints.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Bff",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "3d26b5a6237f7598c41542e613e75406d6af0abec1e1f9489e2c3157193ffe14": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "benchmarks/Enforcement/Benchmarks.Enforcement/SustainedThroughputBenchmarks.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Benchmarks.Enforcement.SustainedThroughputBenchmarks.CacheHit_Concurrency50()"
+        },
+        "project": "Benchmarks.Enforcement",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3d5385badee1cac9c76975aee45988a450fca65a66555a24a3f4d08405ca6dba": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_UnknownKey_ReturnsDeniedWithUnknownKeyReason()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3da8c66b2c81eed28870070c3dec055b4fec54a200a0ce66ef39f152409736ce": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/CheckDemoTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.CheckDemoTests.Check_WithoutConfiguredDemoKey_Returns503_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "3f7d592fb9fae7518347a0ac7bbbdeaacf29dd4c69bc521686a9976a022b78bf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Health/KafkaConsumerHealthCheckTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Health.KafkaConsumerHealthCheckTests.Healthy_AfterBeatRefreshesAStaleHeartbeat()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4069509ecda5e01631d4a4980fd5035a3d871d0eaf9516cb6d21e59fc5768789": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_InvalidType_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4133780e3c52068cf21fd6e418d9c64b89e805256e7ef2a684d1f08a3187ba7a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.CreateTenant_AtDepth4_ThrowsDepthExceeded()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "42c7e6e8a04ab39b6f246450a1d34e5d473f96dee8300a50ad75c7c8959ace34": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/UsageReportQueryTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.UsageReportQueryTests.GetSubtreeReportAsync_LeafTenant_ReturnsOnlyItsOwnData()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "42f003b9c2289594b058ce62d09fa379574c1e046defb15498a8b80f29c8e588": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/InvalidationMessageTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.InvalidationMessageTests.Deserialize_LegacyMessageWithoutTraceFields_DefaultsToNull()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "42fa03c789cccb1fb2001b35096ab7736c7654b62d13ba2094064427394b4557": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.RecentCompleted_Hourly_ExcludesCurrentPeriod_OldestFirst()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "42fa86af1257bf98c67ce026e009412dad08dac2575344a0e67cb7f4dfe5d94e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/ApiKeys/ApiKeyGraceRevocationWorker.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "443835dae52b76dea961e5aa3dbfa1a359e1467021b37231eea150210b5d93fd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Create_ValidRequest_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4454c4f40bfc0d4448102237ff6512188a6ec2d02c80f83a9fe277630e65c759": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Architecture/Tests.Architecture/LayerDependencyTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Architecture.LayerDependencyTests.Domain_does_not_depend_on_outer_layers(string)"
+        },
+        "project": "Tests.Architecture",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "44df3e72c34441f46e36e706d64fc9e7aec23650d3cda09fc4a3927ee24500bc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_QuotaExceeded_PublishesEvent()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4570094c3b498aa0aae82eec12e4830f2714a398270120d39b6223f051304ab4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_ClosesExistingAssignment()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "45c56a798d20aa272db62838aae607f0ac3d09f3461f6c6854de340ef5773fe0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.Ancestor_IsNotContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "45ced05d21b94474e77cc5eae67f1f0c7430118ce91886b620faebcebba6e349": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/PartitionMaintenanceWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "4624f234cf1b3ab84ceb1558b1be6b8e42b2e18121fff639944b1ac4ffe0125a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_ParentHasNoActivePlan_SkipsCeilingCheck_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "46b930f06cc86649402d62bec2a34e36a3f67cc7a16365ba2115e9f38f18fb14": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/CacheInvalidationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.CacheInvalidationTests.TenantHierarchyChanged_EvictsAllTaggedKeysAndTagSet()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "477fd83c72972227f49340af4e441eff2f9fbd3f049914a5a39cf44d4318c9dd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.Self_IsContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "47c32fc9461376e93e908e15b664dcdc8b04adabd2ae5a9cb3f74d289237fb2b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "4801ec3b620005c998725174653d5861883037c6ccea1013e6643b28e9a8342f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/PlansChangeInvalidationMapperTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.PlansChangeInvalidationMapperTests.Map_TenantHierarchyChanged_MapsToTenantId()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4996d910adf9835f5a62232a6b2becaf3f6919b82e0376210362fdf3df0c7262": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/PartitionWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "4a42b7d899583459d2a9ad0daf866a9a8e7cea930cf976dd6fceb1b9314c6f26": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_ParentNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4a4b26e56b5e360d490b50d7a2aac387f7b7e34b25a0617de27f5f197fdb18f1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.ApiKeyRevoked_RepublishedToRedisChannel()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4ba291e1e789a8418c30dc3ad438d4e80631d15ecec897eaa54cfd15b2dfa180": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/InvalidationMessageTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.InvalidationMessageTests.Serialize_Then_Deserialize_PreservesTraceContext()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4c71758deefbc2aae6265d7c7c1420957e3f0479baeb4663c8890922820fe506": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Plans/PlanAssignmentIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Plans.PlanAssignmentIntegrationTests.AssignPlan_AggregateOverbooking_SucceedsWithWarning()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4ccafa84caa142cc4b92484ae3d059707b3ea938651e0200ed0c105864da6498": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Events/OutboxUsageEventPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "4d690094422674c14a70e089069afc284c94e2df9bb3eebe6e642f3712749da1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Hierarchy/TenantHierarchyReadModelTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Hierarchy.TenantHierarchyReadModelTests.ApplyCreated_Redelivered_IsIdempotent()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4dda0f9d0da994647303028901d6f046d30e6cc8aa7fb3a00cfee239fe31d061": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_SetsRevokedAt()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4f156846158fc90c9f02216cafaf945de2cf4ba3a595e60762f8a6973cc18181": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.List_WithParentFilter_DelegatesToRepository()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "4f3ee045c431e2581887a4690620e38c9c41247633bed0ccbb74de2be307cfb8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "501f6207ee20355ae211e730650b94a3a823032e774a96face801ea47b91a126": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_RateLimited_PublishesEvent()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5145109acbb32ef5c8440ba108d6b2ebd5e2a85e93a396b40bf3208146f542ee": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.KeyResolutionCacheTests.ResolveAsync_StaleCache_PlansAvailable_ReturnsFreshResult()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "530b2275c75c968d3215ddd8cf95e386ac7730c59f6f0476060665e1a832416e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Delete_NotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "54797c4d317a6fc6a7971c71984bc19e888527b6693b195d61442fe57d310fc2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/BffAuthHardeningTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.BffAuthHardeningTests.MutatingRequest_WithAntiForgeryHeader_IsAccepted()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "54da18330cb528af63922f99310a514ed54667152937ba441addefd216d2d461": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Quota/QuotaWindowCalculator.cs"
+        ],
+        "message": {
+          "text": "The behavior of 'DateTime.ToString(string)' could vary based on the current user's locale settings. Replace this call in 'QuotaWindowCalculator.Daily(DateTime)' with a call to 'DateTime.ToString(string, IFormatProvider)'."
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1305",
+        "severity": "warning"
+      }
+    },
+    "54dc27b75d0e2c6575b6dae86ff49fdcbebec5b330e2ea5e50009761fd0c1af5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/UsagePartitionManager.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "570a729bdcb49decfddcef077f8b7204f0497a55f47f31ef7e6d9ceb709c0e07": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Resolution/TenantEffectivePlanResolverTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Resolution.TenantEffectivePlanResolverTests.Resolve_NoAssignment_ReturnsNull_WithoutLookingUpAPlan()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "573f51e441d1dc8674402d7fed91961c0d7c3eeb2d3e528f85843863c89a3247": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.CreateTenant_Root_Succeeds()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "596eb2b67f0655f23c08d7a3c1aa7c8026dd185d9503f4d9b50c5c1ee2ee05b0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "5a135d990d68c13c1acd17a5d0451e63e90f9ef97ecd2e92f2a63f422ef3f1fc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Delete_Success_CallsRepository()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5abbd1da54c3ebf6d9a12ce682db4c627783a0dfe07b433f55f49cf8be76c866": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.List_WithoutFilter_ReturnsAll()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5ca50e5a16e366fb7f72fd04681e4416efbd2f1d86fa757cd3a6beb6fb24977b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.Depth4_Throws_DepthExceeded()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5de9935bb65ed12544a29a66d66ea15e8869dc8cb87b80254e73130a169404a0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.DirectChild_IsContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5e275bc22c3b65a7da3319b3feaedea8ac3616f34c5872a76efdf6eb3475edc8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_RootTenant_NoCeilingCheck_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "5fd653f4808e024f7bee1637a56ffc8f6ea05b061809047349cb5e64030ead92": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/CheckDemoTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.CheckDemoTests.Check_RelaysDecisionAndCounterState()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "60c73adea963e2cb1a9026eba468dc900ef75124b7c8a7316932fea1721a1193": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.KeyResolutionCacheTests.ResolveAsync_CacheEmpty_FetchesFromPlansAndCachesResult()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6198119c193f658c2504feb4a5b32bbf8ad2476b1575c0a8b08525c7a1fe84fa": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Get_ExistingPlan_ReturnsResponse()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "61cac35d1480ecf3abc143ad81302f760d514d4574a7ce024d49717d1c583398": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Messaging/UsageEventOutboxWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "630bd45780ac3432ba9dbe1f4ac93ad990a7cc6e1d229a74c7017d8bad49a8f6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.RotateAsync_OldKeyLinkedToNewKeyViaSupersededBy()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "638b7e1de596bbe1f530a0f99b5e33aad6cfea67ec356f4e4cf8c4a354a5dda0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Plans/PlanAssignmentIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Plans.PlanAssignmentIntegrationTests.AssignPlan_ExceedsParentCeiling_ThrowsDomainException()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6390805dc8ede195d90381b1f87103460b51a8f2e57b29cd575e1d985c0f729c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/AuthFlowTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.AuthFlowTests.Login_RedirectsToIdentityProviderAuthorizeEndpoint()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "640c61ed70ff128e929d3ef2114476fadcb30ebf16239cfc1a9a98896ba05343": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Plans/SubtreeScopeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Plans.SubtreeScopeTests.CallerRoot_ReturnsWholeSubtree()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "65d322bcd6ad9209410ab5b13220fa69f1d11981f593562a33facacaf41b97b9": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_DepthExceeded_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "663a28f3fd3d6f88ce5ba09ee1f09eef2071dad9679e2700c8934d74feda9cbf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.RotateAsync_OldKeyStillActiveWithinGracePeriod()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "66955bde4557a5034414e8ae6afa68264d5c5d591377423d2390596249b2491d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Hourly_KeySegmentContainsHour()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "67705f6af35be6c992149f13cbceacff37324157182ba1473dcfd839cecc87d5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_WithinCapacity_AllRequestsAllowed()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "67cef9e4ef81d25b5e044819dccc24883e22f4245b59fc8dedecc857965e6ef6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Resolution/TenantEffectivePlanResolverTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Resolution.TenantEffectivePlanResolverTests.Resolve_AssignmentButPlanMissing_ReturnsNull()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6b175fc4fcc7402c9e254bd1092460fbec0491c3707d1ecc8531febd2538e0d9": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Get_ExistingTenant_ReturnsResponse()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6cda306781489e5a37f185d1fe563c5e4f53db52de1a21ad8f646a5240f1a22b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Monthly_InFebruaryLeapYear_TtlExpiresAtMarchStart()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6d5512d1d64b2a5ca93a750955dfc7db2dd4baae7e5cc4dbbd05284104f8467d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanAssignmentAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanAssignmentAuthorizationTests.Reseller_AssigningWithinItsSubtree_ForwardsToPlans()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6d85d18cfcd5f8d0f6d41aec2cde1ed05507a888b5a664373261cb7c2c73dec7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_RevokedKey_DoesNotIncrementCounter()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6dfd80e64c0f96535f500efdd10bb10de5537bce6cfd8ffda18324829b8822ce": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Invalidation/PlansChangeInvalidationMapperTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Invalidation.PlansChangeInvalidationMapperTests.Map_PlanUpdated_MapsToPlanId()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6ec0adf228ed446c6f5825907b010c65a8dcbc2bbd146a2f049f23de4a39b9ee": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/UsageReportQueryTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.UsageReportQueryTests.GetSubtreeReportAsync_SumsAcrossSubtree_ExcludingUnrelatedTenants()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "6f5035eaaf91c2c0daa96bc4fc71d192ea76a6fe9e4596ba048494cd15769a5f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Change return type of method 'Chain' from 'System.Collections.Generic.IReadOnlyList<Plans.Domain.Tenants.TenantId>' to 'Plans.Domain.Tenants.TenantId[]' for improved performance"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "6fd2c331a90aece763922a259e9d7e0b12282a72490c947068f55bd1e3f3698c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Messaging/OutboxPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "702f2f277170596064e1b4e3a2aecaa416614a6597e34f28fa5e6316a05aded0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/AuthFlowTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.AuthFlowTests.LoginCallback_EstablishesAnAuthenticatedSession()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "725ed174ad6b1cae51e3fe671bb1ac322b121635a035eae50ff2412e7abc5d5b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Update_InvalidLimits_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "72f7bd57d8442b1c19d6e25a243542b9c388da6391771531d106114716941042": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanDefinitionAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanDefinitionAuthorizationTests.RootAdmin_CreatingPlan_ForwardsToPlans()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7519a1fd69989cc9725809c9c4d2be9f49bb052b1a1126b968ef742f24efa585": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_Root_WithoutParent_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "759d34f2e858ad5774b3c1967415ba6d5627aa7f8e607da4f84ed7343b80fda8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Hierarchy/TenantHierarchyReadModelTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Hierarchy.TenantHierarchyReadModelTests.GetSubtreeAsync_ReturnsRootAndDescendants()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "767a6afee4fb26a99cb5b2c3afdb00fc3a6af0b7dd918760a1732a2659ed3982": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Quota/QuotaWindowCalculator.cs"
+        ],
+        "message": {
+          "text": "The behavior of 'DateTime.ToString(string)' could vary based on the current user's locale settings. Replace this call in 'QuotaWindowCalculator.Hourly(DateTime)' with a call to 'DateTime.ToString(string, IFormatProvider)'."
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1305",
+        "severity": "warning"
+      }
+    },
+    "76d26c8a88cce17ad0b34db92ac38039f30d1fe112c7f964f94d958cd6fbd590": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/BffAuthHardeningTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.BffAuthHardeningTests.MutatingRequest_WithoutAntiForgeryHeader_IsRejected_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7779c32a931d3ba141e8096fbaf18123bbd23e838a7a2357f0a66de7e335b922": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/UsagePartitionManager.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "77ecfeca0cd568a3ddb976d9ed8d2dd43a7fc226c99d6d0f55ccd9e5280d3355": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogDebug(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "7825f5eabd29cb4391a2cc93de2b091aa0b272b27c0dbd9ab088dbbb3485ede4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Aggregation/UsageAggregationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Aggregation.UsageAggregationServiceTests.AggregatePeriodAsync_ComputesPerTenantCounts()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "796b10e846fcb2464c155a6f762a8b80a45faebbf9fd60f5cd5c67b8325fca81": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.ResellerOrAbove_Allows_ResellerAndAbove(string)"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "79a86defbb00179f73cd098aea6eb35db241d2b9d01dd9ee365ded3e6bd69a47": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/ApiKeys/ApiKeyGraceRevocationWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "79b94f57f97516342370ea08881918d0e5a8b060a5934bc78e668b74cd161083": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Update_ValidRequest_UpdatesAndSaves()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "79c48a073baf4a74c5aca8983e017554451b95004f1d4de0c318d8ed3567f684": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Aggregation/UsageAggregationWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "7b9ad4a30fc38cb98b2260ed2928109c96c7adab330017007a923ee00608a230": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.TargetInSubtree_WithRole_Allows()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7bf5a25ae4a93cdf7d9535f6e949cbd2a2063c9d819656ddfaf4ed96a1c1dfcc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.ResellerOrAbove_Rejects_Unauthenticated()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7ca6a452d34f751554b3bf75aac08048fafc9898b444d9c13a060128081b7f50": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.Rotate_AlreadyRevokedKey_ThrowsDomainException()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7cf24d5957b2364f4f7fa68b9c7ceabbfc3bef6de0b72ec55ed7b53c930bc4ca": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/KafkaOutageToleranceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.KafkaOutageToleranceTests.OutboxPublisher_OnKafkaRecovery_DrainsEventsToKafkaInOrder()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7e3fabee43157ba25c00bec222748e562674184ac49cee1c307a289a3fd22d4e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlanUpdatedHandler.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "7e5f668b4f5208cab2287133707fdd603d7cb4c994643ab4f6bb48425c452bcf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.Reseller_CannotMoveUnderForeignParent_Denies()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "7ed47852c59a18547a79f1701d4ccc357c43770aaf36ba8dc12a94a1327190dd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Delete_HasDescendants_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8017a90ac67c0cab537c82452f7c24024c0f0ac87ff3296d3a6877ad9dc5e58b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "805c6e33d184d88627d92cf0c8e60af2b55a33f70cd77948b3cd60f40baf1268": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.RecentCompleted_ZeroCount_IsEmpty()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8199c113d6b900e73d7ba0b4cb4e60985fdfd4b34625d824ffca56411daf449a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_Allowed_ReturnsAllowed()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "820eb904da5296941480a85a6155f6a964fe60fed831185b5f6585604970b09b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.Reseller_Succeeds_WhenTargetIsOwnTenant()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8268f33f2ac6c395e259cd67a88ce9ecb243143bb865c4a63cda496492a76cba": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "benchmarks/Enforcement/Benchmarks.Enforcement/CheckBenchmarks.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Benchmarks.Enforcement",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "829eb97e90eba2565bf104ee000a07ad138270039c34f98c6dd0f7f58bacc427": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.MissingTenantClaim_Denies()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "83b2c2f2085377820ca0433283c5e8f9f1bd8f63910e4c61a22053b6492ad0f6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_InitialBucketStartsAtCapacity()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "849099d63eee60c28025173f49b05a0a20f76720afda8eff0c16785a985c8f3a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_RateLimited_DoesNotIncrementQuotaCounter()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "84e6925820be50fa705e9cfbdca6076f0de6399d09a2781b195b2461e09cef5f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Events/PersistingUsageEventHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Events.PersistingUsageEventHandlerTests.HandleAsync_DuplicateEvent_IsIgnored()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "86442eb73847ef29633ec39f7a628e5607550ee2994b62639c6b843931d85875": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "86ceeb1db1db4c205029f97cbeccffd6f9869f19446c01b71f01df44454d65b4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_QuotaExceeded_ReturnsDeniedQuotaExceeded()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8816a6c2c5e73dae7933c790ab749af959d9d7f09e12cf3d4ab705d06c2bd257": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.RecentCompleted_Daily_CrossesMonthBoundary()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8928f7513f054cadb88cf00f27738d55b7d219e80fd42c045ad9ddacbe2dd58d": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "8b275b8628cafbe87b33a0563f849574e5134fe650192082bd5788650e740066": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "8be9aba4d79c2eaa2628965bf686a0c36e75204d9dc331653778d9cbf12c90fc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/ApiKeys/ApiKeyRotationIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.ApiKeys.ApiKeyRotationIntegrationTests.RevokeAsync_DuringGrace_RevokesOldAndNewKey()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8c9d877ce5412972a9da23a8e816693394681bf5c83068eab982512054e31011": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "benchmarks/Enforcement/Benchmarks.Enforcement/SustainedThroughputBenchmarks.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Benchmarks.Enforcement.SustainedThroughputBenchmarks.CacheHit_Concurrency10()"
+        },
+        "project": "Benchmarks.Enforcement",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8cad8332339de5e4c01a8a95c3b1ee4d365cbf1e870a08ffb1824b39d938a103": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Messaging/MessagingDiagnosticsTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Messaging.MessagingDiagnosticsTests.StartConsumeActivity_StartsRootSpan_WhenNoTraceParentHeader()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8cfad1b449a31dd11a4a08263bc6b7b0a7aa50aa14c986ab8a6aee9a4c021e90": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.Sibling_OutsideRoot_IsNotContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8d9df98b7e94d0f6de5d11624e6dc43a55a3385f811edd506e17238c1b9118cb": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_AtExactQuotaLimit_ReturnsAllowed()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8da7c16638a9f9241a5d3f6bbda4683c0506c7756fe0e6c420a15ab53c05c1cd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/PartitionWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "8dc962a3da5861b24aa98d6d9cb9174d724a5f779bf598b6d782b02b434629f8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.TenantAdmin_Allows_AnyAdminRole(string)"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8e40c2ad14d675c533538fa3e9c06ba12d2a879fc56d1e2c5cafbefbb3247c40": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "benchmarks/Enforcement/Benchmarks.Enforcement/SustainedThroughputBenchmarks.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Benchmarks.Enforcement.SustainedThroughputBenchmarks.CacheHit_Concurrency1()"
+        },
+        "project": "Benchmarks.Enforcement",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8fc8e0969883acd836e44a4f23c38eabe93bfeae35f9deb2d2f2540abaae79d4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/CheckDemoTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.CheckDemoTests.Check_ForwardsToEnforcement_WithServerHeldDemoKey()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "8ffd8da1589a3befe4c158f52067e9acba9c0022eace1272086d5cbacd4ac004": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Start_ConvertsToUtcBeforeAligning()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "90a801514ef3a71848b06c0e96d98667df44c2e961eafa34e33bb8f511b8bb5c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.ResellerOrAbove_Rejects_CustomerAdmin()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "90bc013fce7a3c1b4cbbdb78598069765a67d69ccb7631762d6344087734a081": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.Reseller_CannotCreateUnderForeignParent_Denies()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "91239266af355e7ec13bc6469c3c749c4dc557a6646769d84c9cbd5c8761d2b7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_AggregateOverbooking_SucceedsWithWarning()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "921d1b4d6af2ae8d658b7da6d3e40763b6999754216ac83d6a0aaee53f37e0a2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/KafkaOutageToleranceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.KafkaOutageToleranceTests.PublishAsync_KafkaDown_BufferFull_DropsEvent()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "93d282a82545396c169a9f40457b77af8ad39c29d8193d90abcfee523632ebfc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.InsufficientRole_Denies_WithoutCallingPlans()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "972915e19f4fea82c9435e461d8295e582283b5ab0f260dbe69c4788d61b2c52": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Application/Reports/IUsageReportQuery.cs"
+        ],
+        "message": {
+          "text": "In virtual/interface member IUsageReportQuery.GetSubtreeReportAsync(Guid, AggregationGranularity, DateTimeOffset?, DateTimeOffset?, DateTimeOffset?, int, CancellationToken), rename parameter to so that it no longer conflicts with the reserved language keyword 'To'. Using a reserved keyword as the name of a parameter on a virtual/interface member makes it harder for consumers in other languages to override/implement the member."
+        },
+        "project": "Usage.Application",
+        "rule": "CA1716",
+        "severity": "warning"
+      }
+    },
+    "97af29b974419abfa6b9fab0fa952aad66ef3df81839cdf62e2ef0cbe4edcce9": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.RotateAsync_ReturnsNewKeyWithPlaintext()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "97d9a3b55d0479c94bfaa9116a7bd81f32f8ed278079b8c43d6b0fc8ff3fead1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_RevokedKey_ReturnsDeniedWithRevokedKeyReason()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "99dfe986c9b0cb50c6613c08d8015275f98e0a253dc292dfc511cd950142ea19": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/PartitionWorker.cs"
+        ],
+        "message": {
+          "text": "Forward the 'consumerToken' parameter to the 'Run' method or pass in 'CancellationToken.None' explicitly to indicate intentionally not propagating the token"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA2016",
+        "severity": "warning"
+      }
+    },
+    "9e678ddc6423b2c3878bdab8f154bd770a0bb827cf29c95a43bc2b3d077f5925": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_DuringGracePeriod_RevokesSuccessorToo()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "9e6abb1693a1545add4376fe5b995a9f4acbf63b73b293848aab02518cc3c1fa": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Migrations/20260601132551_AddUsageAggregates.cs"
+        ],
+        "message": {
+          "text": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1861",
+        "severity": "warning"
+      }
+    },
+    "9e9589953c0295bd26e40df96390b753670bda10890b5c9305022e236f7bd657": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_RateLimited_ReturnsDeniedRateLimited()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "9fa410e57ddc1bcf7f306bd614cac8d3f46d2e520fcbd03c9542602766e5c88d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Messaging/KafkaProducer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogDebug(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "9ffded3222d560ce0847a0fcc62d36c4a5957f2e0dccf7760bad96749db56d69": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_AfterRefill_AllowsAgain()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a0639e9baa3f4f800ae9c3a7eaf91fa2b2066a9fc7e0bd33489e59b10291b047": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "a0cdfa4c42fc2c2cd15dec92520e9fbcbaff5dd92c7e004d8bc004ae862696fd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_QuotaExceeded_ReturnsDeniedAndRollsBack()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a1098af7cd4c99033f4b7fd759f55c0eb3f48f04e071993b66afecaec9af3aa2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Architecture/Tests.Architecture/LayerDependencyTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Architecture.LayerDependencyTests.Contracts_do_not_depend_on_other_layers(string)"
+        },
+        "project": "Tests.Architecture",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a27a6b6dd6dc9594c27f2ca8bc1b9d350854a4668e9431e15f321cbebe88322b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/ReportsApiAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.ReportsApiAuthorizationTests.RootAdmin_CanRead_AnyReport()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a30bf6ff12bbbfc1a4c3d0e55ce3ee6fe944a55020477f975d07c46d90f9b0a5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "a40d45ebbdf11645f91653edd0b714095f61a325565bb09640beaaa5161978ca": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/CacheInvalidationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.CacheInvalidationTests.PlanUpdated_EvictsAllCacheKeysTaggedWithPlan()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a428ff4ccfe4f758c20a4afbe874d7858d7b8cd158b8f9ec21223b6c9c99110f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Plans/PlanAssignmentService.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "a657a6b140032a790ce03e944a3692e44706995d0293e62e44dbe1959187b47b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantServiceTests.Create_Reseller_WithValidParent_Succeeds()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a6793273a85efad46607deda3f11766c6251d6b38336dff6f3ee666714efbd2b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanDefinitionAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanDefinitionAuthorizationTests.Reseller_EditingPlan_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a7d41d8a25e737f7abbbb7f518169b1fdca39d47928b2060b6223e71a4d39de6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.DirectCycle_SelfAsParent_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a80c514391238285b5c43deaecb1fb0a85eef6a3903233ae92ebf81224ec6a4c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Messaging/MessagingDiagnosticsTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Messaging.MessagingDiagnosticsTests.StartConsumeActivity_ContinuesTrace_FromProducerInjectedHeader()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "a921e66757227129b762365cd44f778df1a2a26ac9d1028e5cbe5c08beb16b4a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Plans/SubtreeScopeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Plans.SubtreeScopeTests.InnerNode_ReturnsThatNodeRerooted_WithoutAncestors()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ad1e210e312555cfdbe3db426effff849356b363bbf9d4b27d28781a4832ed3d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/ReportsApiAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.ReportsApiAuthorizationTests.Customer_CannotRead_OtherCustomerReport_Forbidden()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ae0180e2dc1b26c54cdd9f939823466b9b19277b648c6917ecc8e4faddc0cb01": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/CacheInvalidationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.CacheInvalidationTests.ApiKeyRevoked_EvictsSpecificCacheKey()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b08794a6bfb1e6b022a21164879b6c72059cf11017066fb8348faf6443387a1e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Plans/SubtreeScopeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Plans.SubtreeScopeTests.CallerOwnRoot_EmptyHierarchy_ReturnsEmpty_NotError()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b0ea64affdffc747c1558f6e5233ecd427d97694a88fa5183e23e490677d01e5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Tenants/RedisTenantHierarchyCache.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "b167fc0a13535762c057244e57fc2fe723f1d6608575d5ab928aa3ec0a1f90e7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_Cycle_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b25c11af4671799a845735dc6646d5b3531bfd0edf3363e9b8dcf9b0ca76545b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Infrastructure/DevDataSeederIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Infrastructure.DevDataSeederIntegrationTests.Seed_IsIdempotent_NoDuplicatesOnRepeatedRuns()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b2af633fc188e7cf82fc45aae4b3a99c354900d4d1294e739db7e3d0bfcacd10": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Tenants/TenantMoveService.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "b420c56286c6aa717595a653c380d60ffa5a813808f938c925c57d4988818500": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Events/PersistingUsageEventHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Events.PersistingUsageEventHandlerTests.HandleAsync_NewEvent_InsertsRow()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b4b222a1e8bfe78e84a75c7bf448da183b632aade9423d06706673154cb4b27c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/TenantHierarchyProjection.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "b6d618264a5980d7b42773a177c617680629561dabb6e680ae8b900d62989ade": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.UnrelatedEvent_NotRepublished()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "b7337b0b4e9a82f1a0eb4b3125831880f12666befb72a8a58a03c3841523d6f1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "b7ab731c55d034ef1b0bbd598da75d8f3beb697b3f0ee85b0fb42110819f88d4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/ReportsApiAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.ReportsApiAuthorizationTests.Reseller_CanRead_SubTenantReport()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ba87b16e74cdda490b5c516b50e8819bc8ba216a2fb9bb09b0ad958939e18d37": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "Change type of parameter 'partitions' from 'System.Collections.Generic.IReadOnlyList<Confluent.Kafka.TopicPartition>' to 'System.Collections.Generic.List<Confluent.Kafka.TopicPartition>' for improved performance"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "bab6c03a12df38b36ea5e527cfa06d50cb7a3974e4a54764671056c94a09acea": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/AuthFlowTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.AuthFlowTests.User_WithoutSession_ReturnsUnauthorized()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "baf4eada3b4616982f7d602e52a00235d30436c31821f2ce52d12d18d958573a": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRevokeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRevokeTests.RevokeAsync_AlreadyRevoked_IsIdempotent()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "bbca3b3f59dfc8859a9c7403ec3f5705a0ab033390cba5d86750ff722e6902f8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Outbox/OutboxPublisherIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Outbox.OutboxPublisherIntegrationTests.RevokeKey_OutboxEntryPublishedToKafka()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "bc6bd49961f1cedd6247751f891c4a0d18c402fbdf6b40e5b22cf6ac7239ac72": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantMoveServiceTests.Move_DepthExceeded_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "bee437da9a3b4073e3e09bdbf8108b2370c475077d80b3ffb84f55abaabf39d0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.TenantHierarchyChanged_RepublishedToRedisChannel()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c138ee3e96e60d6371058075e5742fb54a5363949f7018d6bda53316a94ff3f3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Architecture/Tests.Architecture/ServiceIsolationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Architecture.ServiceIsolationTests.Service_layer_does_not_depend_on_other_services(string, string)"
+        },
+        "project": "Tests.Architecture",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c1a453553d13c36a4983e2cdacf6167b84f6c37ef19572d6145ace7ae566a2dd": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/TenantHierarchyProjection.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "c1b6b1f86d5edbef0616a679e1ff05cc872bf82df3f0b6dc566877668f43e319": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Hierarchy/TenantHierarchyReadModelTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Hierarchy.TenantHierarchyReadModelTests.ApplyHierarchyChanged_ReParentsNodeInReadModel()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c1c339d7a5e6caa1ba5d5bbfaae6e06ac091394f5292f4a71616d47e0a4a3143": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/EffectivePlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.EffectivePlanServiceTests.GetSubtree_ResolvesOwnPlans_UnassignedChildHasNoEffectivePlan()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c21a5504180058f293e10c108a998bc025130f2d08ade77a5dd9addfa942488f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Quota/QuotaWindowCalculator.cs"
+        ],
+        "message": {
+          "text": "The behavior of 'DateTime.ToString(string)' could vary based on the current user's locale settings. Replace this call in 'QuotaWindowCalculator.Monthly(DateTime)' with a call to 'DateTime.ToString(string, IFormatProvider)'."
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1305",
+        "severity": "warning"
+      }
+    },
+    "c2eb3b751607f10a998a802fd987a333fc31c82b76aa7f3c26559ea4635f2f52": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.TraceContext_PropagatesFromKafkaHeaderToInvalidationSpan()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c3076e0f9ddf343d386cf9f347e45a68105b23ea07d35ec7ca9685597e0e1ef3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.CallerInAncestorChain_Succeeds()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c3dcca5dfb1f5be921602862c6dcc1ed452a540dcb425bc484dcf5ba83032c5c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.Reseller_Succeeds_WhenCallerIsAncestorOfTarget()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c4bdf1507e874f27e9ed4251d5f949332eb78382f4a45e4cbf0d90f0fadb6720": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Hourly_TtlExpiresAtHourBoundary()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c5d223e0813cde731dfeb235c1aa36e8fc3f7d2c7e02acae91fc9fcf61e4f184": {
+      "count": 2,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "c7fdc8626ddf594a1413a218a8c3864038eaa29f27a3d25c84c8bf9132058d5e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/ReportsApiAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.ReportsApiAuthorizationTests.Unauthenticated_IsRejected()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "c91d01255a55b632a210252909f821e6f8a73d3235649d66615fc8194ec9ff6e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/PlansChangesInvalidationBridge.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "c9cf53121a3ee6f893651c59e87b47c8b90ada88db56b5ed78a26b3850e28f79": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Bff/Enforcement/CheckEndpoints.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Bff",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "ca48d9c24be4bdb0623ea1e380e77c378d5ed11423ea8677b225d005b8ae74df": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.PlanUpdated_EvictsTaggedCacheEntryEndToEnd()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "cac9f5c1e924ce8db046db2778ef78e738b3206506119848d3c84141ae9cc834": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/KeyResolutionCacheTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Cache.KeyResolutionCacheTests.ResolveAsync_StaleCache_PlansUnavailable_ReturnsStaleResult()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "cc2499e8850abf977aaada9b25f90ae10cf1bde75e2c3126bb103862fc3ef7ee": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/TenantMoveAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.TenantMoveAuthorizationTests.Reseller_MovingWithinItsSubtree_ForwardsToPlans()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ccc1780521b3361e0ad7da664efcf3faee9b09e5cc595bbda43953ca7047d344": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.RecentCompleted_Monthly_ReturnsPreviousMonths()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "cd42eefca67a2ecfb513cde7d8ee4e001f5d13bec119f21c26caf7547bb829dc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Application/Events/IUsageEventHandler.cs"
+        ],
+        "message": {
+          "text": "Rename type name IUsageEventHandler so that it does not end in 'EventHandler'"
+        },
+        "project": "Usage.Application",
+        "rule": "CA1711",
+        "severity": "warning"
+      }
+    },
+    "cd7c9d778fb21cf0e513f0c4c6d51c44343e128e8bb85335db9dc66c305bd4ec": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Aggregation/UsageAggregationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Aggregation.UsageAggregationServiceTests.AggregatePeriodAsync_RerunForCompletedPeriod_IsIdempotent()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "cf530f8754277e87faaa53eedeeff1bf9bef05b5f0e1d072e01e165fa797e53e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/AuthFlowTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.AuthFlowTests.Logout_EndsTheSession()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "d0d751b9be932c93b4102bff8c33ea83b786bae1901be7930277bb970468929f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/CheckDemoTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.CheckDemoTests.Check_WithoutCsrfHeader_IsRejected_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "d221ca4166a2d4d6fecd78f0b72271a6e73034d7ce2dec7901f73c0d438f98fe": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/PartitionMaintenanceWorker.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "d34f27b3f1c68baac85f146956f9bb6483959498c13770f6b1a8648a470345c4": {
+      "count": 3,
+      "identity": {
+        "locations": [
+          "src/Bff/Auth/AdminAuthorizationService.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Bff",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "d400c3d0cd21123c81285c593770c3e41c2b1dcff5f71b49804237c1194f76b8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Migrations/20260529113029_AddOutboxEntries.cs"
+        ],
+        "message": {
+          "text": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1861",
+        "severity": "warning"
+      }
+    },
+    "d4107755ff341fda1adb9561b6efa92336c45eeec8df82a6f6165e5e769286a7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Messaging/UsageEventOutboxPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "d4561cf244185eed005b7e4b4b151cf7be1272e9efb86d29efc735375810d6a7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/Plans/PlanAssignmentService.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "d5613c109cd1c702ab07ce17ff9e2ed4ae13519e12fc23137d761b441ae95640": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Pipeline.EnforcementPipelineTests.CheckAsync_Allowed_IncrementsQuotaCounter()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "d580120f9ec3f90dbc5931c199e92b3078a59dd21c8357309fa661b53dbec60d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.RotateAsync_NewKeyInheritsScopes()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "d739427d524ebbb48d064d736071a6ae4db3c01cc9f86e497beaa5eba50a2a04": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Tenants/RedisTenantHierarchyCache.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "d79da0da498f2cf091feb8f02c999aa24a0ec54729570d17261a5c1089f82b5e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_ConcurrentRequests_ExactlyCapacityAllowed()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "d90065030cf125e113cbddf9960460a5f6d4f8469575449a69ecb3a77bdbbc2e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/UsagePartitionManager.cs"
+        ],
+        "message": {
+          "text": "Method 'ExecuteSqlRawAsync' inserts interpolated strings directly into the SQL, without any protection against SQL injection. Consider using 'ExecuteSqlAsync' instead, which protects against SQL injection, or make sure that the value is sanitized and suppress the warning."
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "EF1002",
+        "severity": "warning"
+      }
+    },
+    "d98416d1da74c47313abb1cc9c1975561d02d12a15aab386b4f14b96cc8235fa": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_ExceedsCeiling_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "da0e1cb6d43c8fef9683296d8f4f356986b7ceb6b3726cbd97c9e913579def80": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.GetSubtree_NonexistentRoot_ReturnsEmpty()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "da6c449b4569854ab9b466baeb816a506baa6187f221d82a74ca757c65a50e92": {
+      "count": 3,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "dafe18f0d1ed3eecefc1b5c8793033fec63f5ce9aead02d23ba351d14cb82a1d": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/ApiKeys/ApiKeyRotationIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.ApiKeys.ApiKeyRotationIntegrationTests.RotateAsync_OldKeyInactiveAfterGraceExpiry()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "db173204deac602832b931c01d4556612d463237e535c996fde1b1ae3c58caa0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.IndirectCycle_TenantInAncestorChain_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "db518a605735896c91f920c1464f4cd1a00bf06dfbf826f75aad54aa80d7a2d4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "db6c47e212f9afa9deb6d645012155caee883f58f0e17806ebe37aa247370981": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Start_Hourly_TruncatesToHour()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "dbc69d436fcd91dbd38093138481f9be2042dbe3c4691f5db6de3df2315a1a03": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.RootAdminOnly_Rejects_NonRoot(string)"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "dc6c1af8487fdbd4bd97ece3f65520161c99c6ca57dd7c865a3d7d9f45bc64d2": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Application/ApiKeys/ApiKeyGraceRevocationWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Plans.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "dd6ae82308b939e73ae50fcebae4cf2bc83ad13743564738c8cb672395dc8afc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/RateLimit/TokenBucketTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.RateLimit.TokenBucketTests.IsAllowedAsync_ReportsTokensRemainingAfterConsumption()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "de677153f06801a90acdbfaf3a2c29a6164d5115e9471d40841def983ef59aa1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanAssignmentServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanAssignmentServiceTests.Assign_PlanNotFound_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "df015fb4d5137866f41b19a6f31919cc8dabd954f339700b8aa06a3dfc1af52b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_handlers' from 'System.Collections.Generic.IReadOnlyDictionary<string, Enforcement.Application.Invalidation.IInvalidationHandler>' to 'System.Collections.Generic.Dictionary<string, Enforcement.Application.Invalidation.IInvalidationHandler>' for improved performance"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "e24ffe190b7a9ac54c1737d725dda8ff07544904abbfac0bb1285999c75e8797": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Infrastructure/Messaging/KafkaProducer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogDebug(ILogger, string?, params object?[])'"
+        },
+        "project": "Plans.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "e25c91c27d686bc825d39388ca0efc743380b4290b6d80428844c27f853cb150": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/AuthorizationPoliciesTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.AuthorizationPoliciesTests.RootAdminOnly_Allows_RootAdmin()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "e28a85606fde839ad7eed5287b5be1ffdf1841453f108302def19e0a2489612f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Next_Hourly_AddsOneHour()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "e5749afc326daf2efe1489d47cbf6a190ad47a27f39f04e152281a6ea2f984c4": {
+      "count": 3,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "e64581fab51a12230dda0426a2a3463542b5d80c58f2e769424ce510259afe2c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.RootWithParent_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "e64800a7b9274b7a5fc02cc73e1852053845152762af5edeb39263592a654d59": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.AdminAuthorizationServiceTests.Reseller_CannotMoveTenantOutsideSubtree_Denies()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "e71a43832ebd7622db375dcdaf867ec88b09a2cee65f284da2de9f46b6ed0645": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.List_WithOwnerFilter_DelegatesToRepository()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "e74e3c4d234d97eaaa06285a8bf0e7e2c0fca0a7ad546bf24b587ffa5ef5c223": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Persistence/PartitionMaintenanceWorker.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "e82d85b46e5dd8db9947de445d83a2dba4ad6a3f384e03ad7ddadca4e803d550": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/TenantHierarchyChangedHandler.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "ea305e37a0e7ed89bb6326a88914a280454d63067a49b7f860bc2522a0df4400": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.Rotate_AlreadyRotatedKey_ThrowsDomainException()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "eb24fcb803639cd21f6d733244734639f70bd9a4c1a38f41f1f0f3c2b8d3c415": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Events/UsageEventConsumerEndToEndTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Events.UsageEventConsumerEndToEndTests.ConsumesProducedEvent_AndDeduplicatesRedelivery()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ebdced1bf40c6e1003530503f33ebef54dda11684c2e2248d1e7964aefcadd82": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/ReportsApiAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.ReportsApiAuthorizationTests.Customer_CanRead_OwnReport()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "eda9fb5319d5cdc41c9ec8b9a7790cb54cc8105ae6c56d5adc56cca8ae099b7b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Unit.Auth.SubtreeContainmentTests.EmptyHierarchy_TargetEqualsRoot_IsNotContained()"
+        },
+        "project": "Tests.Bff.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ee6a7840d2e03eff6c5167502d51c6de8ca2b7e4d797ae766709714b81d93fe5": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/ApiKeyRevokedHandler.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "efa50b6622d148c2fdf983306099d85e6ef8448979f4143ae32af1e42238dab7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_Denied_HasNoCounterState()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "efe83012f58691fd446177eee16e88ca81b88d1b7c67e4d96e14eb12b92e33e7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/PlanDefinitionAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.PlanDefinitionAuthorizationTests.Reseller_CreatingPlan_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f0318a0450923ad7b14cc91cbddb0e442bc6eb59b040bb572a11d6fe0015c106": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.Reseller_Fails_WhenTenantIdClaimMissing()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f20a0e540e187475a585493f8272e28913ff6cd2eb5036f63946ca21c3ae38fc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Daily_KeySegmentContainsDay()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f265df54f177d76b6efb10e8f2af0d5db0dbbd9020d86260142229b44ae782f4": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Check/RedisKeyResolutionService.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "f30ef5cba9e2b6ebc2f0b6f008a9e673293d6f25d376fb0d7a9771f8e57273e1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Integration/Reports/UsageReportQueryTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Integration.Reports.UsageReportQueryTests.GetSubtreeReportAsync_PagesByCursor()"
+        },
+        "project": "Tests.Usage.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f3176ddaa4e31ef2d644af1da3db0c48acbe91a476e5c0d655a18963b934ac6b": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Start_Daily_TruncatesToMidnightUtc()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f3d12008392f5be73f038d9da0116d0f1e3114bc347ac91ccd03cdeb9efe47bc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "f3f295813f1616d658020cc475badc2f956354abf2a84ca2e52bcde5d561536e": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantHierarchyServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Tenants.TenantHierarchyServiceTests.CustomerUnderCustomer_Throws()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f3ffc5aa31086944c226c8129ec4250da3dc0565e32d9cec45dea18cac1ad699": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Architecture/Tests.Architecture/LayerDependencyTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Architecture.LayerDependencyTests.Infrastructure_does_not_depend_on_api(string)"
+        },
+        "project": "Tests.Architecture",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f43d4d2b27afb69a2603775fad8ae6bb4719dd6c8d0440f293d3728d0cb18052": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogInformation(ILogger, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "f43ec54b70f811232e32d1e761b90ccef13179d4e528479e4f8ad9ac1e067560": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Health/KafkaConsumerHealthCheckTests.cs"
+        ],
+        "message": {
+          "text": "Possible null reference argument for parameter 'actual' in 'void ShouldBeStringTestExtensions.ShouldContain(string actual, string expected, Case caseSensitivity = Case.Insensitive, string? customMessage = null)'."
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CS8604",
+        "severity": "warning"
+      }
+    },
+    "f4485f99d0a0cef3ff65360401b261f5c9eef52e9373f677ac374c289f943bd1": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Infrastructure/Persistence/Migrations/20260507092843_AddPlansAndAssignments.cs"
+        ],
+        "message": {
+          "text": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array"
+        },
+        "project": "Plans.Infrastructure",
+        "rule": "CA1861",
+        "severity": "warning"
+      }
+    },
+    "f4a7faf05003d58bb0fb4dea6036a80ac7ad0f2b0c253ad1eb7cdad1c9e4cab6": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Hierarchy/PlansChangesConsumer.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "f53307c917a909ff55cadd5dffa3c78ece7af043907658de682bc5ec84c32fbb": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/Hierarchy/TenantHierarchyIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.Hierarchy.TenantHierarchyIntegrationTests.CreateTenant_AtDepth3_Customer_Succeeds()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f54c47c6d0bfde16688661e56dada5b916372cc0fddf56df978dacea466ad95f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/InvalidationSubscriber.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogError(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "f569ddd6e50b5b5d4dd8495528c28348c918125eab5919ca5e421750b8d16fab": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Integration/ApiKeys/ApiKeyRotationIntegrationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Integration.ApiKeys.ApiKeyRotationIntegrationTests.RotateAsync_ReturnsNewPlaintextKey()"
+        },
+        "project": "Tests.Plans.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f58db2600c3511c567897d6970b0b1f90e5902650890a0bd4c7276e77eb73e1f": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Plans/PlanServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Plans.PlanServiceTests.Create_InvalidLimits_Throws(int, int, double, string)"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f6fb7c3bb580de39ae64495f3a42a8798fcc39a1c57c6da214474660105df9d8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Check/CheckServiceTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Check.CheckServiceTests.CheckAsync_Allowed_ReturnsCounterStateWithRemainingBudget()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "f78b021bdf068b1f848e7095bb3d352a973d8116dd49d6704eaba5e271e0a358": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Tenants/TenantMoveServiceTests.cs"
+        ],
+        "message": {
+          "text": "Change return type of method 'Chain' from 'System.Collections.Generic.IReadOnlyList<Plans.Domain.Tenants.TenantId>' to 'Plans.Domain.Tenants.TenantId[]' for improved performance"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "f7aeeaaf58739471535b29022b05c1ac623019bb48621eeb3373781603dfbe77": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Usage/Usage.Infrastructure/Messaging/UsageEventConsumer.cs"
+        ],
+        "message": {
+          "text": "Change type of parameter 'partitions' from 'System.Collections.Generic.IReadOnlyList<Confluent.Kafka.TopicPartitionOffset>' to 'System.Collections.Generic.List<Confluent.Kafka.TopicPartitionOffset>' for improved performance"
+        },
+        "project": "Usage.Infrastructure",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "f80f04703a7c542ee9d63af4d602b93a0da3d998e2fec56b2b773ecfd13f9104": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Auth/TenantSubtreeAuthorizationHandlerTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Auth.TenantSubtreeAuthorizationHandlerTests.RootAdmin_Succeeds_WithoutHierarchyLookup()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fa4a50ce86a4fb120d4d294002a272255ef7e1841d523bc259dffee5c2cf7b00": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Pipeline/EnforcementPipelineTests.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "fb0d984e3c2f65025259b1b2210bf546423f676edec9cc156e98419e076aa565": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Unit/Quota/QuotaWindowCalculatorTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Unit.Quota.QuotaWindowCalculatorTests.Calculate_Monthly_LastDayOfMonth_TtlExpiresAtNextMonthStart()"
+        },
+        "project": "Tests.Enforcement.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fb807c770910c2eba52b3b1bfe1bf165480f28fc4ec546c6caccb9eb445a4c95": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Messaging/PlansChangesBridgeTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Enforcement.Integration.Messaging.PlansChangesBridgeTests.PlanUpdated_RepublishedToRedisChannel()"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fc02f2665c7bb676400b5c4a88a057c9f14942f3eec1c64d526d140585d7eed7": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Plans/Plans.Infrastructure/Persistence/Migrations/20260521141036_AddOutboxEntries.cs"
+        ],
+        "message": {
+          "text": "Prefer 'static readonly' fields over constant array arguments if the called method is called repeatedly and is not mutating the passed array"
+        },
+        "project": "Plans.Infrastructure",
+        "rule": "CA1861",
+        "severity": "warning"
+      }
+    },
+    "fc4290c0a6f5c7b4956269e81c7c9119f8e30a53bc0692fd4d5a81036e03ccbf": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Enforcement/Tests.Enforcement.Integration/Cache/CacheInvalidationTests.cs"
+        ],
+        "message": {
+          "text": "Change type of field '_redis' from 'StackExchange.Redis.IConnectionMultiplexer' to 'StackExchange.Redis.ConnectionMultiplexer?' for improved performance"
+        },
+        "project": "Tests.Enforcement.Integration",
+        "rule": "CA1859",
+        "severity": "warning"
+      }
+    },
+    "fc653a8af4ae5531a4a2294c23cab9fe4d110a70f24fef86bbaf75fefe980859": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Messaging/KafkaProducer.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "fc9b7b924cc3b4d804176e9929a91c27465f8ba24a4b0ba04f72368c3c4187f8": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/Resolution/TenantEffectivePlanResolverTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.Resolution.TenantEffectivePlanResolverTests.Resolve_OwnCurrentAssignment_ReturnsItsPlan()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fd44a4cb2b95b8887e02c0583552fecc38428edc26f23077ac80d87a0636b3dc": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Infrastructure/Invalidation/ApiKeyRevokedHandler.cs"
+        ],
+        "message": {
+          "text": "Evaluation of this argument may be expensive and unnecessary if logging is disabled (array creation)"
+        },
+        "project": "Enforcement.Infrastructure",
+        "rule": "CA1873",
+        "severity": "warning"
+      }
+    },
+    "fd6a3ec68e0e57eb87a85e8fa05e7ad950d6a79f668c3c4fc416a58871cd8ef3": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Plans/Tests.Plans.Unit/ApiKeys/ApiKeyRotationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Plans.Unit.ApiKeys.ApiKeyRotationTests.GraceRevocationWorker_RevokesKeyAfterGraceExpiry()"
+        },
+        "project": "Tests.Plans.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fe182444456b9806c50dd86a6dfda3a94137654d2d6dec660815d14c9356350c": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/TenantMoveAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.TenantMoveAuthorizationTests.Reseller_MovingTenantUnderForeignParent_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "fea0f3a8b2ce43779ca6f4087731a059e6879a2c68c9af0a78e61d2139643b63": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "src/Enforcement/Enforcement.Application/Messaging/UsageEventOutboxPublisher.cs"
+        ],
+        "message": {
+          "text": "For improved performance, use the LoggerMessage delegates instead of calling 'LoggerExtensions.LogWarning(ILogger, Exception?, string?, params object?[])'"
+        },
+        "project": "Enforcement.Application",
+        "rule": "CA1848",
+        "severity": "warning"
+      }
+    },
+    "ffd59b14ce7fbbf1d1b23967d83eff73489d2140b9c2ddd6b80b546498bb73df": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Usage/Tests.Usage.Unit/Aggregation/AggregationPeriodTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Usage.Unit.Aggregation.AggregationPeriodTests.Start_Monthly_TruncatesToFirstOfMonth()"
+        },
+        "project": "Tests.Usage.Unit",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    },
+    "ffe316950c2d623bb1148a515a11ebff4f861871d27d6101187608346bbbc2f0": {
+      "count": 1,
+      "identity": {
+        "locations": [
+          "tests/Bff/Tests.Bff.Integration/TenantMoveAuthorizationTests.cs"
+        ],
+        "message": {
+          "text": "Remove the underscores from member name Tests.Bff.Integration.TenantMoveAuthorizationTests.Reseller_MovingTenantOutsideItsSubtree_Returns403_AndDoesNotForward()"
+        },
+        "project": "Tests.Bff.Integration",
+        "rule": "CA1707",
+        "severity": "warning"
+      }
+    }
+  },
+  "initial_commit": "120e804bd0b391829f1a415e1880742d614c709a",
+  "initial_working_tree_dirty": true,
+  "schema_version": 1
+}

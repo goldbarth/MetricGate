@@ -1,0 +1,6 @@
+<Project>
+  <!-- Imported only for the baseline build; does not change ordinary builds. -->
+  <PropertyGroup Condition="'$(BaselineSarifDirectory)' != '' and '$(MSBuildProjectExtension)' == '.csproj'">
+    <ErrorLog>$(BaselineSarifDirectory)/$(MSBuildProjectName).sarif,version=2.1</ErrorLog>
+  </PropertyGroup>
+</Project>

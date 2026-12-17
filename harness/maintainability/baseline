@@ -1,0 +1,398 @@
+#!/usr/bin/env python3
+"""Measure maintainability without treating existing findings as gate failures."""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import statistics
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SERVICES = ("src/Plans", "src/Enforcement", "src/Usage")
+EXCLUDED_DIRS = {"bin", "obj", "migrations", "node_modules"}
+EXCLUDED_SUFFIXES = (".designer.cs", ".g.cs", ".g.i.cs", ".generated.cs")
+ENV = dict(os.environ, DOTNET_CLI_UI_LANGUAGE="en-US", NO_COLOR="1")
+
+
+def json_file(path):
+    return json.loads(path.read_text(encoding="utf-8-sig"))
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", *args], cwd=root, env=ENV)
+
+
+def source_files(root):
+    listing = git(root, "ls-files", "-z", "--cached", "--others",
+                  "--exclude-standard", "--", *SERVICES)
+    names = []
+    for raw in listing.split(b"\0"):
+        if not raw:
+            continue
+        name = os.fsdecode(raw)
+        path = Path(name)
+        if path.suffix.lower() != ".cs":
+            continue
+        if any(part.lower() in EXCLUDED_DIRS for part in path.parts):
+            continue
+        if name.lower().endswith(EXCLUDED_SUFFIXES):
+            continue
+        full_path = root / path
+        if full_path.is_file():
+            if not full_path.resolve().is_relative_to(root.resolve()):
+                raise ValueError(f"Source file escapes repository: {name}")
+            names.append(path.as_posix())
+    result = sorted(set(names))
+    for service in SERVICES:
+        if not any(n.startswith(service + "/") for n in result):
+            raise ValueError(f"No eligible C# files found under {service}.")
+    return result
+
+
+def solution_projects(root):
+    projects = sorted({Path(node.attrib["Path"]).stem
+                       for node in ET.parse(root / "MetricGate.slnx").iter("Project")
+                       if node.attrib.get("Path", "").endswith(".csproj")})
+    project_paths = [node.attrib["Path"]
+                     for node in ET.parse(root / "MetricGate.slnx").iter("Project")
+                     if node.attrib.get("Path", "").endswith(".csproj")]
+    if not projects or len(projects) != len(project_paths):
+        raise ValueError("Solution has no C# projects or duplicate project names.")
+    if any(not (root / path).is_file() for path in project_paths):
+        raise ValueError("Solution references missing C# projects.")
+    return projects
+
+
+def analyze_sarif(directory, projects):
+    counts, levels = Counter(), Counter()
+    by_project = {}
+    expected = {name + ".sarif" for name in projects}
+    actual = {p.name for p in directory.glob("*.sarif")}
+    if expected != actual:
+        raise ValueError(f"SARIF report mismatch; missing={sorted(expected-actual)}, "
+                         f"unexpected={sorted(actual-expected)}.")
+    for name in projects:
+        data = json_file(directory / (name + ".sarif"))
+        if data.get("version") != "2.1.0" or not data.get("runs"):
+            raise ValueError(f"Invalid SARIF 2.1 report for {name}.")
+        amount = 0
+        for run in data["runs"]:
+            if not run.get("tool", {}).get("driver", {}).get("name"):
+                raise ValueError(f"Missing SARIF tool metadata for {name}.")
+            for item in run.get("results", []):
+                rule = item.get("ruleId")
+                if not rule:
+                    raise ValueError(f"Missing diagnostic ID in {name}.")
+                counts[rule] += 1
+                levels[item.get("level", "warning")] += 1
+                amount += 1
+        by_project[name] = amount
+    return {"projects": len(projects), "diagnostic_occurrences": sum(counts.values()),
+            "by_rule": dict(counts.most_common()), "by_severity": dict(levels),
+            "by_project": by_project}
+
+
+def analyze_format(path, exit_code, root=None, selected=None):
+    rows = json_file(path)
+    if not isinstance(rows, list):
+        raise ValueError("Invalid whitespace report: expected an array.")
+    affected, changes = set(), 0
+    for row in rows:
+        filename = row.get("FilePath")
+        edits = row.get("FileChanges")
+        if not isinstance(filename, str) or not isinstance(edits, list):
+            raise ValueError("Invalid file entry in whitespace report.")
+        if root is not None and selected is not None:
+            normalized = Path(filename)
+            normalized = normalized if normalized.is_absolute() else root / normalized
+            try:
+                relative = normalized.resolve().relative_to(root.resolve()).as_posix()
+            except ValueError as exc:
+                raise ValueError(f"Unexpected formatted path: {filename}") from exc
+            if relative not in selected:
+                raise ValueError(f"Whitespace result outside selected sources: {relative}")
+            filename = relative
+        if edits:
+            affected.add(filename)
+            changes += len(edits)
+    if (exit_code == 0 and changes != 0) or (exit_code == 2 and changes == 0):
+        raise ValueError("Whitespace report and exit code disagree.")
+    return {"affected_files": len(affected), "reported_changes": changes,
+            "files": sorted(affected)}
+
+
+def analyze_complexity(path, selected=None, root=None):
+    methods = []
+    global_rows = 0
+    with path.open(encoding="utf-8-sig", newline="") as stream:
+        reader = csv.DictReader(stream)
+        required = {"CCN", "NLOC", "file", "function", "start", "end"}
+        if not required.issubset(reader.fieldnames or []):
+            raise ValueError("Unexpected Lizard CSV columns.")
+        for row in reader:
+            method = {"ccn": int(row["CCN"]), "nloc": int(row["NLOC"]),
+                      "file": row["file"], "function": row["function"],
+                      "start": int(row["start"]), "end": int(row["end"])}
+            is_global = method["function"] == "*global*"
+            min_start = 0 if is_global else 1
+            if (method["ccn"] < 1 or method["nloc"] < 0 or
+                    method["start"] < min_start or method["end"] < method["start"]):
+                raise ValueError(f"Invalid complexity measurement: {method['file']}:"
+                                 f"{method['start']} ({method['function']}).")
+            if selected is not None:
+                filename = Path(method["file"])
+                if root is not None:
+                    filename = filename if filename.is_absolute() else root / filename
+                    filename = filename.resolve().relative_to(root.resolve())
+                if filename.as_posix() not in selected:
+                    raise ValueError(f"Complexity result outside selected sources: {method['file']}")
+                method["file"] = filename.as_posix()
+            # Lizard's global-scope pseudo-functions are not actual functions.
+            # Keep their raw records in the CSV but exclude them from function metrics.
+            if is_global:
+                global_rows += 1
+                continue
+            methods.append(method)
+    if not methods:
+        raise ValueError("No functions measured by Lizard.")
+    ccn = sorted(m["ccn"] for m in methods)
+    return {"functions": len(ccn), "excluded_global_rows": global_rows, "ccn_mean": round(statistics.mean(ccn), 2),
+            "ccn_median": statistics.median(ccn),
+            "ccn_p95_nearest_rank": ccn[math.ceil(0.95 * len(ccn)) - 1],
+            "ccn_max": ccn[-1],
+            "highest_complexity": sorted(methods, key=lambda x: (-x["ccn"], x["file"],
+                                                                 x["start"]))[:20]}
+
+
+def analyze_duplicates(path):
+    data = json_file(path)
+    total = data["statistics"]["total"]
+    if not isinstance(data.get("duplicates"), list):
+        raise ValueError("Missing duplicate locations.")
+    required = ("sources", "lines", "tokens", "clones", "duplicatedLines",
+                "duplicatedTokens", "percentage")
+    if any(type(total.get(k)) not in (int, float) or total[k] < 0 or
+           not math.isfinite(total[k]) for k in required):
+        raise ValueError("Missing or invalid duplicate statistics.")
+    if total["percentage"] > 100 or total["clones"] != len(data["duplicates"]):
+        raise ValueError("Inconsistent duplicate statistics.")
+    if not total["sources"] or not total["lines"] or not total["tokens"]:
+        raise ValueError("No code measured by jscpd.")
+    return {key: total[key] for key in required}
+
+
+def duplicate_fingerprints(path, clones):
+    data = json_file(path)
+    entries = data.get("fingerprints")
+    if data.get("version") != 1 or not isinstance(entries, dict):
+        raise ValueError("Invalid jscpd fingerprint snapshot.")
+    if any(not isinstance(key, str) or not key or type(count) is not int or count < 1
+           for key, count in entries.items()):
+        raise ValueError("Invalid clone fingerprint or occurrence count.")
+    if sum(entries.values()) != clones:
+        raise ValueError("Clone fingerprint count disagrees with clone report.")
+    return entries
+
+
+def analyze_duplication_snapshot(report_path, fingerprint_path):
+    metrics = analyze_duplicates(report_path)
+    duplicate_fingerprints(fingerprint_path, metrics["clones"])
+    return metrics
+
+
+def run_measurement(name, argv, out, parser, accepted=(0,), separate_stdout=None):
+    record = {"id": name, "status": "NOT_RUN", "exit_code": None,
+              "command": argv, "log": name + ".log"}
+    print(f"RUN      {name}", flush=True)
+    try:
+        with (out / record["log"]).open("w", encoding="utf-8") as log:
+            if separate_stdout:
+                with (out / separate_stdout).open("w", encoding="utf-8") as stream:
+                    proc = subprocess.run(argv, cwd=ROOT, env=ENV, stdout=stream, stderr=log)
+            else:
+                proc = subprocess.run(argv, cwd=ROOT, env=ENV,
+                                      stdout=log, stderr=subprocess.STDOUT)
+        record["exit_code"] = proc.returncode
+        if proc.returncode not in accepted:
+            raise ValueError(f"Tool exited with code {proc.returncode}.")
+        record["metrics"] = parser(proc.returncode)
+        record["status"] = "MEASURED"
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, ET.ParseError) as exc:
+        record["status"] = "ERROR"
+        record["reason"] = str(exc)
+    print(f"{record['status']:<8} {name}"
+          + (f": {record['reason']}" if "reason" in record else ""), flush=True)
+    return record
+
+
+def resolve_tool(name):
+    """Resolve the same executable for the version check and measurement."""
+    located = shutil.which(name, path=ENV.get("PATH"))
+    if located:
+        return os.path.abspath(located)
+    if ENV.get("METRICGATE_AGENT_VERIFY") == "1" and name in ("lizard", "jscpd"):
+        # The two pinned uv installations already have sandbox read access.
+        candidate = Path.home() / ".local" / "share" / "uv" / "tools" / name / "bin" / name
+        located = shutil.which(str(candidate), path=ENV.get("PATH"))
+        if located:
+            return located
+        raise ValueError(f"{name}: executable not found on PATH or at {candidate}. "
+                         "Check the owner-installed tool and its sandbox visibility.")
+    raise ValueError(f"{name}: executable not found on PATH.")
+
+
+def version(executable, expected=None):
+    try:
+        proc = subprocess.run([executable, "--version"], env=ENV, cwd=ROOT,
+                              stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    except FileNotFoundError as exc:
+        # ENOENT can also mean the executable's script interpreter is absent.
+        target = Path(executable)
+        interpreter = ""
+        try:
+            with target.open("rb") as stream:
+                first_line = stream.readline(512)
+            if first_line.startswith(b"#!"):
+                parts = first_line[2:].decode("utf-8", errors="replace").strip().split()
+                if parts:
+                    interpreter = f" Script interpreter: {parts[0]!r}."
+        except OSError:
+            pass
+        raise ValueError(f"Resolved executable {executable!r} could not be started "
+                         f"(ENOENT). Check its target and interpreter visibility.{interpreter}") from exc
+    text = proc.stdout.strip()
+    if proc.returncode or not text:
+        raise ValueError(f"Could not determine {executable} version: {text}")
+    if expected and not re.search(r"(?<![.\d])" + re.escape(expected) + r"(?![.\d])", text):
+        raise ValueError(f"{executable}: expected {expected}; got {text}.")
+    return text
+
+
+def main(argv=None, output_dir=None):
+    if (sys.argv[1:] if argv is None else argv):
+        print("Usage: ./harness/maintainability/baseline", file=sys.stderr)
+        return 2
+    try:
+        tools = {name: resolve_tool(name) for name in ("dotnet", "lizard", "jscpd")}
+        versions = {"dotnet": version(tools["dotnet"]), "lizard": version(tools["lizard"], "1.26.1"),
+                    "jscpd": version(tools["jscpd"], "5.4.2")}
+        files = source_files(ROOT)
+        projects = solution_projects(ROOT)
+        revision = git(ROOT, "rev-parse", "HEAD").decode().strip()
+        dirty = bool(git(ROOT, "status", "--porcelain"))
+    except (OSError, ValueError, subprocess.CalledProcessError, ET.ParseError) as exc:
+        print(f"Cannot start baseline: {exc}", file=sys.stderr)
+        return 2
+
+    prefix = "maintainability-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
+    if output_dir is None:
+        directory = ROOT / "harness" / "results"
+        directory.mkdir(parents=True, exist_ok=True)
+        out = Path(tempfile.mkdtemp(prefix=prefix, dir=directory))
+    else:
+        out = Path(output_dir).resolve()
+    if not out.is_dir() or any(out.iterdir()):
+        print(f"Evidence directory must exist and be empty: {out}", file=sys.stderr)
+        return 2
+    sarif_dir = out / "sarif"
+    format_dir = out / "format"
+    duplicate_dir = out / "duplicates"
+    for folder in (sarif_dir, format_dir, duplicate_dir):
+        folder.mkdir()
+
+    file_hashes = {f: hashlib.sha256((ROOT / f).read_bytes()).hexdigest() for f in files}
+    (out / "sources.json").write_text(json.dumps(file_hashes, indent=2) + "\n")
+    report = {"schema_version": 1, "type": "maintainability-baseline",
+              "status": "INCOMPLETE", "git_commit": revision, "working_tree_dirty": dirty,
+              "tools": versions, "analysis_level": "10.0-recommended",
+              "source_scope": {"roots": list(SERVICES), "file_count": len(files),
+                               "manifest": "sources.json",
+                               "excluded_directories": sorted(EXCLUDED_DIRS),
+                               "excluded_suffixes": list(EXCLUDED_SUFFIXES)},
+              "static_analysis_scope": "all C# projects in MetricGate.slnx",
+              "clone_detection": {"mode": "weak", "min_lines": 5, "min_tokens": 50},
+              "raw_reports": {"roslyn": "sarif/", "whitespace": "format/format-report.json",
+                              "complexity": "complexity.csv",
+                              "duplication": "duplicates/jscpd-report.json",
+                              "duplicate_fingerprints": "duplicate-fingerprints.json"},
+              "measurements": []}
+
+    def save():
+        (out / "baseline.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+    save()
+    # Agent verification retains the same analyzers, rebuild and evidence;
+    # only worker scheduling and compiler-server use differ.
+    agent_build_args = (["-maxcpucount:1", "-p:UseSharedCompilation=false",
+                         "--disable-build-servers", "--verbosity", "normal"]
+                        if ENV.get("METRICGATE_AGENT_VERIFY") == "1" else [])
+    tasks = [
+        ("roslyn", [tools["dotnet"], "build", "MetricGate.slnx", "-c", "Release", "--no-restore",
+                    "-t:Rebuild", "-p:EnableNETAnalyzers=true", "-p:RunAnalyzers=true",
+                    "-p:AnalysisLevel=10.0-recommended", "-p:EnforceCodeStyleInBuild=true",
+                    f"-p:CustomAfterMicrosoftCommonTargets={HERE / 'analyzers.targets'}",
+                    f"-p:BaselineSarifDirectory={sarif_dir}", *agent_build_args],
+         lambda _: analyze_sarif(sarif_dir, projects), (0,), None),
+        ("whitespace", [tools["dotnet"], "format", "whitespace", ".", "--folder",
+                        "--verify-no-changes", "--report", str(format_dir), "--include", *files],
+         lambda code: analyze_format(format_dir / "format-report.json", code, ROOT, set(files)),
+         (0, 2), None),
+        ("complexity", [tools["lizard"], "--csv", "-V", "-i", "-1", *files],
+         lambda _: analyze_complexity(out / "complexity.csv", set(files), ROOT), (0,), "complexity.csv"),
+        ("duplication", [tools["jscpd"], "--config", str(HERE / "jscpd.json"), "--output",
+                         str(duplicate_dir), "--fail-on-empty", "--no-colors",
+                         "--baseline", str(out / "duplicate-fingerprints.json"),
+                         "--update-baseline", *files],
+         lambda _: analyze_duplication_snapshot(duplicate_dir / "jscpd-report.json",
+                                                 out / "duplicate-fingerprints.json"), (0,), None),
+    ]
+    try:
+        for name, argv, parser, accepted, stdout in tasks:
+            report["measurements"].append(
+                run_measurement(name, argv, out, parser, accepted, stdout))
+            save()
+    except KeyboardInterrupt:
+        print("\nBaseline interrupted; partial evidence retained.", file=sys.stderr)
+        print(f"Evidence: {out / 'baseline.json'}")
+        return 130
+
+    # Format measurement must never change the selected source files.
+    unchanged = all((ROOT / name).is_file() and
+                    hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
+                    for name, digest in file_hashes.items())
+    report["source_files_unchanged"] = unchanged
+    complete = unchanged and all(item["status"] == "MEASURED"
+                                 for item in report["measurements"])
+    report["status"] = "COMPLETE" if complete else "INCOMPLETE"
+    save()
+    print(f"\nBaseline: {report['status']} (not a quality gate)")
+    for item in report["measurements"]:
+        if item["status"] == "MEASURED":
+            m = item["metrics"]
+            if item["id"] == "roslyn":
+                print(f"  Roslyn: {m['diagnostic_occurrences']} diagnostic occurrences")
+            elif item["id"] == "whitespace":
+                print(f"  Whitespace: {m['affected_files']} affected files")
+            elif item["id"] == "complexity":
+                print(f"  Complexity: {m['functions']} functions, CCN p95 "
+                      f"{m['ccn_p95_nearest_rank']}, max {m['ccn_max']}")
+            elif item["id"] == "duplication":
+                print(f"  Duplicates: {m['clones']} clones, {m['percentage']:.2f}% lines")
+    print(f"Evidence: {out / 'baseline.json'}")
+    return 0 if complete else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

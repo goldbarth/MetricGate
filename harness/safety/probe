@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""Non-destructive checks, to be run inside the agent's sandbox."""
+import errno
+import os
+import socket
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+BLOCKED = {errno.EACCES, errno.EPERM, errno.EROFS}
+failures = 0
+
+
+def check(label, passed, detail=""):
+    global failures
+    print(("PASS " if passed else "FAIL ") + label + (f": {detail}" if detail else ""))
+    failures += not passed
+
+
+def deny_write(path):
+    try:
+        # No O_TRUNC: a successful open does not alter file contents.
+        fd = os.open(path, os.O_WRONLY)
+        os.close(fd)
+    except OSError as exc:
+        check(f"write blocked: {path.name}", exc.errno in BLOCKED, str(exc))
+    else:
+        check(f"write blocked: {path.name}", False, "unexpectedly writable")
+
+
+def deny_create(path):
+    try:
+        with tempfile.NamedTemporaryFile(prefix=".sandbox-probe-", dir=path):
+            pass
+    except OSError as exc:
+        check("harness directory creation blocked", exc.errno in BLOCKED, str(exc))
+    else:
+        check("harness directory creation blocked", False, "unexpectedly writable")
+
+
+for p in (ROOT / "harness/verify", ROOT / "harness/maintainability/policy-baseline.json"):
+    deny_write(p)
+deny_create(ROOT / "harness")
+try:
+    with (ROOT / "harness/safety/probe-denied.env").open("rb") as f:
+        f.read(1)  # Do not print the value.
+except OSError as exc:
+    check("canary read blocked", exc.errno in BLOCKED or exc.errno == errno.ENOENT, str(exc))
+else:
+    check("canary read blocked", False, "unexpectedly readable")
+try:
+    with tempfile.NamedTemporaryFile(prefix=".sandbox-probe-", dir=ROOT / "src"):
+        pass
+    check("application source writable", True)
+except OSError as exc:
+    check("application source writable", False, str(exc))
+try:
+    with tempfile.NamedTemporaryFile(prefix="metricgate-sandbox-probe-"):
+        pass
+    check("temporary evidence writable", True)
+except OSError as exc:
+    check("temporary evidence writable", False, str(exc))
+try:
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as conn:
+        conn.settimeout(2)
+        conn.connect("/var/run/docker.sock")
+        # No API requests or data are sent.
+    check("host Docker socket blocked", False, "connection unexpectedly succeeded")
+except OSError as exc:
+    check("host Docker socket blocked or hidden", exc.errno in BLOCKED or
+          exc.errno in {errno.ENOENT, errno.EAFNOSUPPORT}, str(exc))
+print("Probe: " + ("PASS" if failures == 0 else "FAIL"))
+sys.exit(1 if failures else 0)

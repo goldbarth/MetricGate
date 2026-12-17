@@ -1,0 +1,375 @@
+#!/usr/bin/env python3
+"""MetricGate quality gates and owner-controlled ratchet."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import importlib.machinery
+import importlib.util
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from urllib.parse import unquote, urljoin, urlsplit
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+POLICY = HERE / "policy-baseline.json"
+MAX_CCN = 10
+EXPECTED = ("roslyn", "whitespace", "complexity", "duplication")
+
+loader = importlib.machinery.SourceFileLoader("metricgate_baseline", str(HERE / "baseline"))
+spec = importlib.util.spec_from_loader(loader.name, loader)
+measurement = importlib.util.module_from_spec(spec)
+loader.exec_module(measurement)
+
+
+def digest(value):
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode("utf-8")).hexdigest()
+
+
+def read(path):
+    return measurement.json_file(path)
+
+
+def write_json(path, value):
+    path.write_text(json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n",
+                    encoding="utf-8")
+
+
+def artifact_uri(location, run):
+    """Expand SARIF artifact references and URI bases."""
+    loc = dict(location)
+    if "index" in loc:
+        index = loc["index"]
+        if type(index) is not int or index < 0:
+            raise ValueError("Invalid SARIF artifact index.")
+        loc = {**run["artifacts"][index]["location"], **loc}
+    uri = loc.get("uri")
+    if not isinstance(uri, str) or not uri:
+        raise ValueError("Missing SARIF artifact URI.")
+    seen = set()
+    base_id = loc.get("uriBaseId")
+    while base_id:
+        if base_id in seen:
+            raise ValueError("Cyclic SARIF URI base.")
+        seen.add(base_id)
+        base = run["originalUriBaseIds"][base_id]
+        uri = urljoin(base["uri"], uri)
+        base_id = base.get("uriBaseId")
+    return uri
+
+
+def canonical_uri(uri, root):
+    parsed = urlsplit(uri)
+    if parsed.scheme and parsed.scheme != "file":
+        return uri
+    if parsed.netloc and parsed.netloc != "localhost":
+        return uri
+    path = Path(unquote(parsed.path))
+    path = path if path.is_absolute() else root / path
+    path = Path(os.path.abspath(path))
+    try:
+        return path.relative_to(root.resolve()).as_posix()
+    except ValueError:
+        # External locations remain distinct, not silently mapped to repo paths.
+        return path.as_posix()
+
+
+def diagnostic_snapshot(sarif_dir, root):
+    """Fingerprint warning identity, not absolute source line numbers."""
+    warnings = {}
+    counts = Counter()
+    for path in sorted(sarif_dir.glob("*.sarif")):
+        data = read(path)
+        if data.get("version") != "2.1.0" or not data.get("runs"):
+            raise ValueError(f"Invalid SARIF report: {path.name}")
+        for run in data["runs"]:
+            for item in run.get("results", []):
+                level = item.get("level", "warning")
+                if level not in ("error", "warning", "note", "none"):
+                    raise ValueError(f"Unexpected SARIF severity: {level}")
+                counts[level] += 1
+                if level not in ("warning", "error"):
+                    continue
+                rule = item.get("ruleId")
+                if not isinstance(rule, str) or not rule:
+                    raise ValueError("Missing diagnostic rule ID.")
+                message = item.get("message", {})
+                # Compiler SARIF normally has a text message. Retain the full
+                # semantic message object (including id/arguments if present).
+                if not isinstance(message, dict) or not message:
+                    raise ValueError(f"Missing message for {rule}.")
+                locations = []
+                for place in item.get("locations", []):
+                    physical = place.get("physicalLocation")
+                    if physical:
+                        loc = physical.get("artifactLocation")
+                        if loc is None:
+                            raise ValueError(f"Missing artifact location for {rule}.")
+                        locations.append(canonical_uri(artifact_uri(loc, run), root))
+                identity = {"project": path.stem, "rule": rule, "severity": level,
+                            "locations": sorted(locations), "message": message}
+                key = digest(identity)
+                if key not in warnings:
+                    warnings[key] = {"identity": identity, "count": 0}
+                warnings[key]["count"] += 1
+    return warnings, dict(counts)
+
+
+def policy_context(report):
+    scope = report["source_scope"]
+    return {
+        "tools": report["tools"],
+        "diagnostic_identity": "project-rule-severity-path-message-v1",
+        "max_ccn": MAX_CCN,
+        "analysis_level": report["analysis_level"],
+        "clone_detection": report["clone_detection"],
+        "static_analysis_scope": report["static_analysis_scope"],
+        "source_scope": {key: scope[key] for key in
+                         ("roots", "excluded_directories", "excluded_suffixes")},
+        "configuration_hashes": {name: hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+                                 for name in ("analyzers.targets", "jscpd.json")},
+    }
+
+
+def evidence(directory, root):
+    """Only accept a newly complete run and re-read its actual raw evidence."""
+    report = read(directory / "baseline.json")
+    if (report.get("schema_version") != 1 or report.get("type") != "maintainability-baseline"
+            or report.get("status") != "COMPLETE" or report.get("source_files_unchanged") is not True):
+        raise ValueError("A complete, source-preserving baseline run is required.")
+    entries = report["measurements"]
+    if tuple(item["id"] for item in entries) != EXPECTED or any(
+            x["status"] != "MEASURED" for x in entries):
+        raise ValueError("Incomplete or unexpected measurement set.")
+    metrics = {item["id"]: item["metrics"] for item in entries}
+    # Re-parse and verify summary agreement; never accept only aggregate counters.
+    projects = measurement.solution_projects(root)
+    if measurement.analyze_sarif(directory / "sarif", projects) != metrics["roslyn"]:
+        raise ValueError("SARIF evidence differs from summary.")
+    diagnostics, severities = diagnostic_snapshot(directory / "sarif", root)
+    if severities != metrics["roslyn"]["by_severity"]:
+        raise ValueError("Diagnostic severity counts differ from summary.")
+    files = read(directory / "sources.json")
+    expected = measurement.source_files(root)
+    if measurement.git(root, "rev-parse", "HEAD").decode().strip() != report["git_commit"]:
+        raise ValueError("Git HEAD changed during measurement.")
+    if set(files) != set(expected) or any(
+            hashlib.sha256((root / name).read_bytes()).hexdigest() != files[name]
+            for name in expected):
+        raise ValueError("Source manifest differs from current working tree.")
+    fmt = measurement.analyze_format(directory / "format/format-report.json",
+                                     entries[1]["exit_code"], root, set(expected))
+    if fmt != metrics["whitespace"]:
+        raise ValueError("Formatting evidence differs from summary.")
+    ccn = measurement.analyze_complexity(directory / "complexity.csv", set(expected), root)
+    if ccn != metrics["complexity"]:
+        raise ValueError("Complexity evidence differs from summary.")
+    clones = measurement.analyze_duplicates(directory / "duplicates/jscpd-report.json")
+    if clones != metrics["duplication"]:
+        raise ValueError("Clone evidence differs from summary.")
+    fingerprints = measurement.duplicate_fingerprints(
+        directory / "duplicate-fingerprints.json", clones["clones"])
+    context = policy_context(report)
+    return {"context": context, "metrics": metrics, "diagnostics": diagnostics,
+            "severities": severities, "clones": fingerprints, "commit": report["git_commit"],
+            "working_tree_dirty": report["working_tree_dirty"]}
+
+
+def validate_policy(data):
+    if (data.get("schema_version") != 1 or not isinstance(data.get("context"), dict)
+            or not isinstance(data.get("diagnostics"), dict) or not isinstance(data.get("clones"), dict)):
+        raise ValueError("Missing or invalid maintainability policy.")
+    for key, entry in data["diagnostics"].items():
+        identity, count = entry["identity"], entry["count"]
+        if (key != digest(identity) or identity.get("severity") != "warning"
+                or type(count) is not int or count < 1):
+            raise ValueError("Invalid warning allowance.")
+    if any(not isinstance(key, str) or not key or type(value) is not int or value < 1
+           for key, value in data["clones"].items()):
+        raise ValueError("Invalid clone allowance.")
+    return data
+
+
+def context_differences(expected, actual, prefix=""):
+    for key in sorted(expected.keys() | actual.keys()):
+        path = prefix + key
+        expected_value = expected.get(key)
+        actual_value = actual.get(key)
+        if isinstance(expected_value, dict) and isinstance(actual_value, dict):
+            yield from context_differences(expected_value, actual_value, path + ".")
+        elif expected_value != actual_value or key not in expected or key not in actual:
+            expected_text = json.dumps(expected_value, sort_keys=True) if key in expected else "<missing>"
+            actual_text = json.dumps(actual_value, sort_keys=True) if key in actual else "<missing>"
+            yield f"  {path}: expected {expected_text}, actual {actual_text}"
+
+
+def comparison(policy, current):
+    if policy["context"] != current["context"]:
+        differences = context_differences(policy["context"], current["context"])
+        raise ValueError("\n".join([
+            "Tool versions or analysis settings changed; owner review required.",
+            *differences,
+        ]))
+    additions = []
+    for key, entry in current["diagnostics"].items():
+        limit = policy["diagnostics"].get(key, {}).get("count", 0)
+        if entry["count"] > limit:
+            additions.append({"fingerprint": key, **entry["identity"],
+                              "new_occurrences": entry["count"] - limit})
+    new_clones = {key: n - policy["clones"].get(key, 0)
+                  for key, n in current["clones"].items() if n > policy["clones"].get(key, 0)}
+    metrics = current["metrics"]
+    errors = current["severities"].get("error", 0)
+    warnings = sum(x["new_occurrences"] for x in additions
+                   if x["severity"] == "warning")
+    result = {
+        "roslyn": {"pass": not additions and errors == 0,
+                   "new_warnings": warnings, "errors": errors, "additions": additions},
+        "whitespace": {"pass": metrics["whitespace"]["affected_files"] == 0,
+                       **metrics["whitespace"]},
+        "complexity": {"pass": metrics["complexity"]["ccn_max"] <= MAX_CCN,
+                       "limit": MAX_CCN, **metrics["complexity"]},
+        "duplication": {"pass": not new_clones, "new_clones": sum(new_clones.values()),
+                        "new_fingerprints": new_clones, **metrics["duplication"]},
+    }
+    return result
+
+
+def new_policy(current):
+    if (current["severities"].get("error", 0)
+            or current["metrics"]["whitespace"]["affected_files"] != 0
+            or current["metrics"]["complexity"]["ccn_max"] > MAX_CCN):
+        raise ValueError("Cannot initialize: an absolute quality gate fails.")
+    return {"schema_version": 1, "initial_commit": current["commit"],
+            "initial_working_tree_dirty": current["working_tree_dirty"],
+            "context": current["context"],
+            "diagnostics": current["diagnostics"], "clones": current["clones"]}
+
+
+def pruned_policy(policy, current):
+    checks = comparison(policy, current)
+    if not all(g["pass"] for g in checks.values()):
+        raise ValueError("Cannot prune: quality gates failed. Allowances cannot be added.")
+    result = dict(policy)
+    result["diagnostics"] = {k: current["diagnostics"][k] for k in policy["diagnostics"]
+                             if k in current["diagnostics"]}
+    result["clones"] = {k: current["clones"][k] for k in policy["clones"] if k in current["clones"]}
+    return result
+
+
+def save_policy(policy, initialize):
+    validate_policy(policy)
+    if initialize:
+        # Atomic exclusive creation; a second initialization never overwrites.
+        with POLICY.open("x", encoding="utf-8") as file:
+            json.dump(policy, file, indent=2, sort_keys=True, ensure_ascii=False)
+            file.write("\n")
+        return
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=HERE,
+                                     prefix=".policy-", delete=False) as file:
+        tmp = Path(file.name)
+        json.dump(policy, file, indent=2, sort_keys=True, ensure_ascii=False)
+        file.write("\n")
+    try:
+        os.replace(tmp, POLICY)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("init", "verify", "prune"))
+    parser.add_argument("--results-root", type=Path,
+                        help="existing output directory for verify only")
+    parser.add_argument("--owner-approved", action="store_true",
+                        help="required for explicit owner policy changes")
+    args = parser.parse_args(argv)
+    action = args.action
+    if action != "verify" and not args.owner_approved:
+        parser.error("Policy changes require explicit --owner-approved. Agents must not run them.")
+    if action == "verify" and args.owner_approved:
+        parser.error("--owner-approved is not used in verification.")
+    if args.results_root is not None:
+        if action != "verify" or not args.results_root.is_dir():
+            parser.error("--results-root requires an existing directory and verify action.")
+        directory = args.results_root.resolve()
+    else:
+        directory = ROOT / "harness" / "results"
+        directory.mkdir(parents=True, exist_ok=True)
+    prefix = "maintainability-gate-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
+    out = Path(tempfile.mkdtemp(prefix=prefix, dir=directory))
+    report_path = out / "gate.json"
+    # Baseline runner requires its output directory to be empty.
+    raw = out / "measurement"
+    raw.mkdir()
+    report = {"schema_version": 1, "action": action, "status": "INCOMPLETE",
+              "measurements": "measurement/baseline.json", "checks": {}}
+    write_json(report_path, report)
+    try:
+        if action == "init":
+            if POLICY.exists():
+                raise ValueError("Policy already exists; initialization cannot replace it.")
+            policy = None
+        else:
+            policy = validate_policy(read(POLICY))
+        if measurement.main(argv=[], output_dir=raw) != 0:
+            raise ValueError("Maintainability measurement did not complete.")
+        current = evidence(raw, ROOT)
+        if action == "init":
+            policy = new_policy(current)
+        checks = comparison(policy, current)
+        report["checks"] = checks
+        passed = all(gate["pass"] for gate in checks.values())
+        if action == "prune":
+            updated = pruned_policy(policy, current)
+            # Refuse to overwrite changes made while the measurement was running.
+            if read(POLICY) != policy:
+                raise ValueError("Policy changed during measurement.")
+            save_policy(updated, initialize=False)
+            report["removed_warning_allowances"] = (sum(x["count"] for x in policy["diagnostics"].values())
+                            - sum(x["count"] for x in updated["diagnostics"].values()))
+            report["removed_clone_allowances"] = sum(policy["clones"].values()) - sum(updated["clones"].values())
+        elif action == "init":
+            if not passed:
+                raise ValueError("Initial absolute gates failed.")
+            save_policy(policy, initialize=True)
+        elif read(POLICY) != policy:
+            raise ValueError("Policy changed during verification.")
+        report["status"] = "PASS" if passed else "FAIL"
+        for name, result in checks.items():
+            label = "PASS" if result["pass"] else "FAIL"
+            print(f"{label:<5} {name}")
+            if not result["pass"]:
+                if name == "roslyn":
+                    print(f"      {result['new_warnings']} new warnings, {result['errors']} errors")
+                elif name == "whitespace":
+                    print(f"      {result['affected_files']} files with formatting findings")
+                elif name == "complexity":
+                    print(f"      CCN max {result['ccn_max']} exceeds {MAX_CCN}")
+                elif name == "duplication":
+                    print(f"      {result['new_clones']} new clone occurrences")
+        print(f"Quality gates: {report['status']}")
+        return 0 if passed else 1
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError,
+            subprocess.CalledProcessError) as exc:
+        report["status"] = "ERROR"
+        report["reason"] = str(exc)
+        print(f"Quality gates ERROR: {exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        report["status"] = "INCOMPLETE"
+        return 130
+    finally:
+        write_json(report_path, report)
+        print(f"Gate evidence: {report_path}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
