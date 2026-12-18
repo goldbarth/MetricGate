@@ -24,7 +24,7 @@ public sealed class UsageReportQueryTests : IAsyncLifetime
     private readonly DateTimeOffset _p1 = new(2026, 6, 1, 10, 0, 0, TimeSpan.Zero);
     private readonly DateTimeOffset _p2 = new(2026, 6, 1, 11, 0, 0, TimeSpan.Zero);
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
         await using var db = CreateDbContext();
@@ -32,7 +32,7 @@ public sealed class UsageReportQueryTests : IAsyncLifetime
         await SeedAsync(db);
     }
 
-    public async Task DisposeAsync() => await _postgres.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _postgres.DisposeAsync();
 
     // ── Subtree rollup ──
 

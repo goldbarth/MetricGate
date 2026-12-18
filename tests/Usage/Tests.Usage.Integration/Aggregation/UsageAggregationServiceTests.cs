@@ -22,14 +22,14 @@ public sealed class UsageAggregationServiceTests : IAsyncLifetime
     private readonly DateTimeOffset _hourStart =
         AggregationPeriod.Start(AggregationGranularity.Hourly, DateTimeOffset.UtcNow);
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
     }
 
-    public async Task DisposeAsync() => await _postgres.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _postgres.DisposeAsync();
 
     // ── Compute ──
 

@@ -38,7 +38,7 @@ public sealed class PlansChangesBridgeTests : IAsyncLifetime
     private PlansChangesInvalidationBridge _bridge = null!;
     private InvalidationSubscriber _subscriber = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_redisContainer.StartAsync(), _redpanda.StartAsync());
         _redis = await ConnectionMultiplexer.ConnectAsync(_redisContainer.GetConnectionString());
@@ -77,7 +77,7 @@ public sealed class PlansChangesBridgeTests : IAsyncLifetime
         await _bridge.StartAsync(CancellationToken.None);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _bridge.StopAsync(CancellationToken.None);
         await _subscriber.StopAsync(CancellationToken.None);

@@ -11,14 +11,14 @@ public sealed class TokenBucketTests : IAsyncLifetime
     private IConnectionMultiplexer _redis = null!;
     private RedisRateLimiter _sut = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
         _redis = await ConnectionMultiplexer.ConnectAsync(_container.GetConnectionString());
         _sut = new RedisRateLimiter(_redis);
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _redis.Dispose();
         await _container.DisposeAsync();

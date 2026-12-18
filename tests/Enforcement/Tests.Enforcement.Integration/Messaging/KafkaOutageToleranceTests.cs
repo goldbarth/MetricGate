@@ -28,14 +28,14 @@ public sealed class KafkaOutageToleranceTests : IAsyncLifetime
     private readonly RedpandaContainer _redpanda = new RedpandaBuilder(
         "docker.redpanda.com/redpandadata/redpanda:v22.2.1").Build();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _redpanda.StartAsync());
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
     }
 
-    public async Task DisposeAsync() =>
+    public async ValueTask DisposeAsync() =>
         await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _redpanda.DisposeAsync().AsTask());
 
     // ── Outbox buffer ──

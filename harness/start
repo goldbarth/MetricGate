@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Owner entrypoint: start one agent session for one GitHub issue.
+
+Fetches the issue, prepares the branch and offline dependencies outside the
+sandbox, then launches the restricted agent with the implementation prompt.
+"""
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workflow  # noqa: E402
+
+ROOT = workflow.ROOT
+TEMPLATE = workflow.HARNESS / "prompts/implement.txt"
+PROFILE = workflow.HARNESS / "safety/metricgate.config.toml"
+
+
+def fail(message: str) -> int:
+    print(f"start: {message}", file=sys.stderr)
+    return 1
+
+
+def run(*argv: str) -> None:
+    print("+ " + " ".join(argv), flush=True)
+    subprocess.run(argv, cwd=ROOT, check=True)
+
+
+def fetch_issue(number: int) -> dict:
+    out = subprocess.run(["gh", "issue", "view", str(number), "--json",
+                          "number,title,body,url,state"],
+                         cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    return json.loads(out)
+
+
+def build_prompt(issue: dict) -> str:
+    text = f"#{issue['number']} {issue['title']}\n{issue['url']}\n\n{issue['body'].strip()}"
+    return TEMPLATE.read_text(encoding="utf-8").replace("{issue}", text)
+
+
+def branch_name(issue: dict) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", issue["title"].lower()).strip("-")[:40].rstrip("-")
+    return f"issue-{issue['number']}-{slug or 'work'}"
+
+
+def codex_profile_drift() -> list[str]:
+    """Repository profile keys whose installed values differ (local extras are kept)."""
+    home = Path(os.environ.get("CODEX_HOME", Path.home() / ".codex"))
+    installed = home / "metricgate.config.toml"
+    if not installed.is_file():
+        return [f"{installed} is missing"]
+    expected = tomllib.loads(PROFILE.read_text(encoding="utf-8"))
+    actual = tomllib.loads(installed.read_text(encoding="utf-8"))
+    return [key for key, value in expected.items() if actual.get(key) != value]
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="./harness/start", description=__doc__.splitlines()[0])
+    parser.add_argument("issue", type=int)
+    parser.add_argument("--agent", choices=("claude", "codex"), default="claude")
+    parser.add_argument("--print", action="store_true",
+                        help="print the prompt only; no branch, restore or launch")
+    parser.add_argument("--no-restore", action="store_true")
+    args = parser.parse_args()
+
+    try:
+        issue = fetch_issue(args.issue)
+    except (subprocess.CalledProcessError, json.JSONDecodeError) as exc:
+        return fail(f"could not read issue #{args.issue}: {exc}")
+    if issue.get("state") != "OPEN":
+        print(f"start: note: issue #{args.issue} is {issue.get('state')}", file=sys.stderr)
+    prompt = build_prompt(issue)
+    if args.print:
+        print(prompt)
+        return 0
+
+    if args.agent == "codex":
+        drift = codex_profile_drift()
+        if drift:
+            return fail("installed Codex profile differs from harness/safety/metricgate.config.toml "
+                        f"({', '.join(drift)}); update it as described in the runbook")
+    if workflow.git(ROOT, "status", "--porcelain").strip():
+        return fail("working tree is not clean; commit or stash first")
+
+    branch = branch_name(issue)
+    try:
+        if workflow.git(ROOT, "branch", "--list", branch).strip():
+            run("git", "switch", branch)
+        else:
+            run("git", "fetch", "origin", "main")
+            run("git", "switch", "-c", branch, "origin/main")
+        if not args.no_restore:
+            # The agent session is offline: dependencies must be restored here.
+            run("dotnet", "restore", "MetricGate.slnx")
+    except subprocess.CalledProcessError as exc:
+        return fail(f"preparation failed: {exc}")
+
+    if args.agent == "claude":
+        argv = [str(workflow.HARNESS / "safety/launch-claude"), "--prompt", prompt]
+    else:
+        argv = ["codex", "--profile", "metricgate", prompt]
+    print(f"Launching {args.agent} on {branch}. Finish with ./harness/finish.", flush=True)
+    os.chdir(ROOT)
+    os.execvp(argv[0], argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

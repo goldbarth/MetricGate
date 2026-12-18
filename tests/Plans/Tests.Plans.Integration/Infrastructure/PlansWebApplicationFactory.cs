@@ -24,7 +24,7 @@ public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>,
     public const string BffInternalKey = "integration-test-bff-key-0123456789-abcdef";
     public const string WebInternalKey = "integration-test-web-key-0123456789-abcdef";
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _redpanda.StartAsync());
 
@@ -35,7 +35,7 @@ public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>,
         await db.Database.MigrateAsync();
     }
 
-    public new async Task DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _redpanda.DisposeAsync().AsTask());

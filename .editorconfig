@@ -1,1 +1,7 @@
 # No repository-wide overrides. Inherited settings remain enabled.
+
+# xunit v3 analyzer rule introduced by the move to Microsoft.Testing.Platform.
+# Test-run cancellation adds no value for these short tests, and threading the
+# token through NSubstitute setups would change argument matching. Owner-approved.
+[tests/**.cs]
+dotnet_diagnostic.xUnit1051.severity = none

@@ -14,9 +14,6 @@
       "MetricGate.slnx",
       "-c",
       "Release"
-    ],
-    "requires": [
-      "harness-self-test"
     ]
   },
   {

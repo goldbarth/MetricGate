@@ -38,7 +38,7 @@ public sealed class UsageEventConsumerEndToEndTests : IAsyncLifetime
 
     private ServiceProvider _provider = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _redpanda.StartAsync());
         await using var db = CreateDbContext();
@@ -51,7 +51,7 @@ public sealed class UsageEventConsumerEndToEndTests : IAsyncLifetime
         _provider = services.BuildServiceProvider();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         await _provider.DisposeAsync();
         await Task.WhenAll(_postgres.DisposeAsync().AsTask(), _redpanda.DisposeAsync().AsTask());
