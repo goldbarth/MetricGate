@@ -16,6 +16,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 var keycloak = builder.Configuration.GetSection("Keycloak");
+var internalTokenValidation = InternalJwtValidation.CreateParameters(builder.Configuration);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -24,9 +25,26 @@ builder.Services
         options.Authority = keycloak["Authority"];
         options.Audience = keycloak["Audience"];
         options.RequireHttpsMetadata = keycloak.GetValue<bool>("RequireHttpsMetadata");
+    })
+    .AddJwtBearer(AuthSchemes.Internal, options =>
+    {
+        // Validates the HS256 token minted by the Rails frontend (issuer "web", #243, ADR-009/ADR-014).
+        // Symmetric key from Internal:Keys:web, no metadata/authority. Raw JWT claim names are
+        // kept so "sub" identifies which service called.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = internalTokenValidation;
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    // Internal service-to-service calls authenticate on the dedicated
+    // Internal scheme only — never via a Keycloak user token.
+    options.AddPolicy(Policies.Internal, policy =>
+    {
+        policy.AddAuthenticationSchemes(AuthSchemes.Internal);
+        policy.RequireAuthenticatedUser();
+    });
+});
 builder.Services.AddTransient<IClaimsTransformation, KeycloakRolesClaimsTransformation>();
 builder.Services.AddScoped<IAuthorizationHandler, TenantSubtreeAuthorizationHandler>();
 

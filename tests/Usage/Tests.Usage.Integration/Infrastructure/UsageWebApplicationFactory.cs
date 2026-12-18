@@ -14,7 +14,8 @@ namespace Tests.Usage.Integration.Infrastructure;
 /// <summary>
 /// Hosts Usage.Api against a Testcontainers PostgreSQL instance for HTTP-level
 /// tests. Background consumers/workers are removed (no Kafka needed) and Keycloak
-/// auth is replaced with <see cref="TestAuthHandler"/>.
+/// auth is replaced with <see cref="TestAuthHandler"/>. The Internal JWT scheme stays real and
+/// validates tokens signed with <see cref="WebInternalKey"/>.
 /// </summary>
 public sealed class UsageWebApplicationFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
@@ -23,6 +24,9 @@ public sealed class UsageWebApplicationFactory : WebApplicationFactory<Program>,
         .WithUsername("usage")
         .WithPassword("usage_secret")
         .Build();
+
+    // Internal-scheme key for issuer "web" (Internal:Keys:web, #243).
+    public const string WebInternalKey = "integration-test-web-key-0123456789-abcdef";
 
     public async ValueTask InitializeAsync()
     {
@@ -49,6 +53,7 @@ public sealed class UsageWebApplicationFactory : WebApplicationFactory<Program>,
         builder.UseSetting("PlansChanges:BootstrapServers", "");
         builder.UseSetting("Keycloak:Authority", "http://localhost:9999/realms/test");
         builder.UseSetting("Keycloak:RequireHttpsMetadata", "false");
+        builder.UseSetting("Internal:Keys:web", WebInternalKey);
 
         builder.ConfigureTestServices(services =>
         {
