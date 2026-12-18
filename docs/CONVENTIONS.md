@@ -74,7 +74,7 @@ within MetricGate.
 
 ## Ruby on Rails
 
-These conventions apply to the planned Rails application
+These conventions apply to the Rails application
 under src/Web/Rails.
 
 ### Framework and Dependencies
