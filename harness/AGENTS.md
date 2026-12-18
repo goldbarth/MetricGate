@@ -3,7 +3,7 @@
 The harness and the versioned maintainability policy are repository-owner-controlled
 quality infrastructure, not ordinary implementation files.
 
-- Run `./harness/verify` to validate changes; inspect the evidence on failure.
+- Follow [verification scope](../docs/QUALITY.md#verification-scope) and inspect the evidence on failure.
 - Do not initialize, prune, expand, replace or delete
   `maintainability/policy-baseline.json` without explicit repository-owner direction.
 - Do not edit the registered checks, analysis settings, thresholds, or gate
@@ -15,11 +15,12 @@ See `maintainability/README.md` for owner-only setup and maintenance.
 
 ## Agent execution scope
 
-- In a restricted Codex or Claude session, run `./harness/verify --agent`.
+- For .NET application work in a restricted Codex or Claude session, run `./harness/verify --agent`.
+- Read the report and diagnostics in `.agent-results/` and fix ordinary defects in the same session.
 - `AGENT_ACCEPTED` is partial evidence only; it is not full acceptance.
 - Never grant or access the host Docker socket, request unsandboxed execution,
   disable restrictions, install dependencies, or run privileged commands to
   satisfy a check.
-- Report missing capabilities and failed checks to the owner. The owner
-  completes `./harness/verify` in a separately reviewed test environment.
+- Report checks blocked by the sandbox and any missing capabilities.
+- The owner completes required full .NET verification in a reviewed test environment.
 - Do not modify the safety configuration or launchers. See `safety/README.md`.

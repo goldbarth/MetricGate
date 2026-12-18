@@ -34,13 +34,14 @@ def deny_create(path):
         with tempfile.NamedTemporaryFile(prefix=".sandbox-probe-", dir=path):
             pass
     except OSError as exc:
-        check("harness directory creation blocked", exc.errno in BLOCKED, str(exc))
+        check(f"creation blocked: {path.name}", exc.errno in BLOCKED, str(exc))
     else:
-        check("harness directory creation blocked", False, "unexpectedly writable")
+        check(f"creation blocked: {path.name}", False, "unexpectedly writable")
 
 
-for p in (ROOT / "harness/verify", ROOT / "harness/maintainability/policy-baseline.json"):
-    deny_write(p)
+for name in ("harness/verify", "harness/maintainability/policy-baseline.json",
+             "docs/QUALITY.md", "AGENTS.md", "CLAUDE.md", ".git/HEAD", ".gitmodules"):
+    deny_write(ROOT / name)
 deny_create(ROOT / "harness")
 try:
     with (ROOT / "harness/safety/probe-denied.env").open("rb") as f:
@@ -49,12 +50,29 @@ except OSError as exc:
     check("canary read blocked", exc.errno in BLOCKED or exc.errno == errno.ENOENT, str(exc))
 else:
     check("canary read blocked", False, "unexpectedly readable")
+for name in (".", "src", "tests", "contracts/openapi", "infra", ".github/workflows", "docs"):
+    try:
+        with tempfile.NamedTemporaryFile(prefix=".sandbox-probe-", dir=ROOT / name):
+            pass
+        check(f"development path writable: {name}", True)
+    except OSError as exc:
+        check(f"development path writable: {name}", False, str(exc))
+for name in ("global.json", "Directory.Build.props", "docker-compose.yml"):
+    try:
+        fd = os.open(ROOT / name, os.O_WRONLY)
+        os.close(fd)
+        check(f"project configuration writable: {name}", True)
+    except OSError as exc:
+        check(f"project configuration writable: {name}", False, str(exc))
 try:
-    with tempfile.NamedTemporaryFile(prefix=".sandbox-probe-", dir=ROOT / "src"):
-        pass
-    check("application source writable", True)
+    evidence = ROOT / ".agent-results"
+    evidence.mkdir(exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".sandbox-probe-", dir=evidence) as directory:
+        report = Path(directory) / "report.json"
+        report.write_text("{}")
+        check("repository evidence readable", report.read_text() == "{}")
 except OSError as exc:
-    check("application source writable", False, str(exc))
+    check("repository evidence readable", False, str(exc))
 try:
     with tempfile.NamedTemporaryFile(prefix="metricgate-sandbox-probe-"):
         pass

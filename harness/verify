@@ -259,8 +259,10 @@ def main() -> int:
     omitted = []
     env = None
     if agent:
-        run_dir = Path(tempfile.mkdtemp(prefix="metricgate-agent-" + prefix))
         try:
+            results = ROOT / ".agent-results"
+            results.mkdir(exist_ok=True)
+            run_dir = Path(tempfile.mkdtemp(prefix=prefix, dir=results))
             checks, omitted = agent_checks(checks, run_dir)
             env = agent_environment(run_dir)
         except (OSError, ValueError, KeyError) as exc:
