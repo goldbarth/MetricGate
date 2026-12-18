@@ -12,7 +12,7 @@ A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independentl
 [![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
 [![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
-[![ADRs](https://img.shields.io/badge/ADRs-13-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
+[![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1C7F8C?style=flat-square&labelColor=141718)](LICENSE)
 
 ![.NET 10](https://img.shields.io/badge/.NET-10-0D6457?style=flat-square&logo=dotnet&logoColor=71E2CA&labelColor=141718)
@@ -158,6 +158,7 @@ The non-trivial case is hierarchy cascade: a single `TenantHierarchyChanged` eve
 | ADR-011 | Frontend state and data fetching (V2): signals/`httpResource` vs. RxJS |
 | ADR-012 | User authorization enforcement at the BFF (V2) |
 | ADR-013 | Subtree containment: shared rule, separate application (V2) |
+| [ADR-014](docs/adrs/014-rails-frontend.md) | Rails frontend replaces Angular and the BFF |
 
 All ADRs are in [`docs/adrs/`](docs/adrs/).
 
