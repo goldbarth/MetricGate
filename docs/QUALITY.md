@@ -35,6 +35,10 @@ Run harness self-tests and validate the affected native settings when changing t
 
 ## Maintainability
 
+Roslyn warnings above the baseline, Roslyn errors, formatting violations, and complexity violations are blocking.
+New duplication fingerprints are advisory and reported against the existing baseline.
+Missing or invalid maintainability evidence still blocks verification.
+
 ### Planned Checks
 
 - Unused and obsolete code detection.

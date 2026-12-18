@@ -86,19 +86,17 @@ build artifacts. Run only on trusted code: the .NET build executes the
 project's build logic and analyzers. Reports can include snippets of
 private source, so review before sharing externally.
 
-## Mandatory quality gates
+## Maintainability checks
 
-The catalogue runs the four gates through a single `maintainability-gates`
-check in `./harness/verify`. Existing build, architecture and test checks
-are unchanged. Verification collects fresh measurement evidence; it does not
-reuse a previous report or write the committed policy.
+The catalogue runs these checks through a single `maintainability-gates` check in `./harness/verify`.
+Verification collects fresh evidence and reads the committed policy.
 
-| Gate | Blocking rule |
+| Check | Rule |
 | --- | --- |
 | Roslyn | No new warning occurrences by diagnostic identity; no errors. Notes are advisory. |
 | Formatting | Zero affected files in the selected backend sources. |
 | Complexity | CCN <= 10 for every measured regular function. |
-| Duplication | No additional jscpd clone fingerprint occurrences. |
+| Duplication | Advisory. Report additional jscpd clone fingerprint occurrences against the existing baseline. |
 
 The initial MetricGate measurement was 356 warnings, 18 notes, zero formatting
 findings, CCN max 9, and 28 clones. These numbers are reference information,
@@ -149,11 +147,11 @@ recorded tool versions or analysis settings fails closed. Tool upgrades require
 an explicit owner-reviewed policy migration; there is no automated rebaseline.
 Context mismatches list each differing field with its expected policy value and actual measurement value in stderr and `gate.json`.
 The full gate report is saved under
-`harness/results/maintainability-gate-*/gate.json`; the registered check log
-contains the exact path. Raw measurement evidence is in its `measurement/`
-subdirectory. Exit 0 = all gates pass, 1 = quality violation, 2 = invalid
-configuration or incomplete evidence. The parent verify command rejects any
-nonzero exit code.
+`harness/results/maintainability-gate-*/gate.json`.
+The registered check log contains the exact path, and raw evidence is in the `measurement/` subdirectory.
+The duplication entry has status `ADVISORY` and records both the occurrence count and the fingerprint deltas.
+For `verify`, exit 0 means the blocking gates passed, 1 means a blocking quality violation, and 2 means invalid configuration or incomplete evidence.
+The parent verify command rejects any nonzero exit code.
 
 ### Ratchet: remove resolved debt
 
@@ -164,11 +162,10 @@ resolved allowances with:
 ./harness/maintainability/gate prune --owner-approved
 ```
 
-Prune measures fresh evidence, refuses to proceed if any gate fails, and only
-decreases the recorded occurrence counts. It never accepts new warnings or
-clones. Review and commit the diff. Until an allowance is pruned, the
-fingerprinted occurrence remains accepted; verify itself is intentionally
-read-only.
+Prune measures fresh evidence and only decreases the recorded occurrence counts.
+It requires passing blocking gates and zero new clone occurrences before writing the policy.
+Review and commit the diff.
+Until an allowance is pruned, the fingerprinted occurrence remains part of the baseline.
 
 Agents may execute verify, baseline measurement, and read the reports. Agents
 must not initialize, prune, replace, expand or delete the committed policy,

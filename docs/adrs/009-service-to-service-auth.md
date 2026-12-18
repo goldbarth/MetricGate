@@ -54,13 +54,13 @@ We authenticate the Enforcement → Plans edge with an **Internal JWT** (HS256, 
 
 - `ValidateIssuer` → `enforcement`
 - `ValidateAudience` → `plans`
-- `ValidateIssuerSigningKey` → symmetric key from config `Internal:JwtSecret`
+- `ValidateIssuerSigningKey` → symmetric key resolved per issuer from config `Internal:Keys:{issuer}` (`IssuerSigningKeyResolver`, #242; previously one shared `Internal:JwtSecret`)
 - `ValidateLifetime` → true, with `ClockSkew` of 30 seconds
 - No `Authority`/metadata — the symmetric secret is self-contained, no Keycloak round-trip
 
 **Authorization (Plans).** The internal resolution endpoint is guarded by the `Internal` policy (`Policies.Internal`), which requires the `Internal` authentication scheme. A Keycloak user token cannot satisfy this policy, and the internal token cannot satisfy the user-facing tenant policies — the two schemes are mutually exclusive by design.
 
-**Secret distribution.** The same secret is configured on both sides: `Internal:JwtSecret` (Plans) and `PlansClient:InternalJwtSecret` (Enforcement). In production both are supplied via environment variables / secret store, never committed. The development value lives in `appsettings.Development.json`.
+**Secret distribution.** Each caller's secret is configured on both sides: `Internal:Keys:enforcement` (Plans) and `PlansClient:InternalJwtSecret` (Enforcement). Since #242, Plans holds one key per issuer (`Internal:Keys:enforcement`, `Internal:Keys:bff`, `Internal:Keys:web`) and validates a token only with the key of its own issuer; an issuer with an empty or missing key is rejected, with no fallback to another issuer's key. In production the keys are supplied via environment variables / secret store, never committed. The development values live in `appsettings.Development.json`.
 
 ---
 

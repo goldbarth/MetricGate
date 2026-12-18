@@ -2,8 +2,8 @@ namespace Bff.Plans;
 
 /// <summary>
 /// Configuration for the BFF → Plans service-to-service edge (#168). The BFF mints a
-/// short-lived Internal JWT signed with <see cref="InternalJwtSecret"/> (the same shared
-/// secret Plans validates under its Internal scheme, ADR-009/ADR-010) and calls Plans at
+/// short-lived Internal JWT signed with <see cref="InternalJwtSecret"/> (the key Plans holds
+/// for issuer "bff" under its Internal scheme, Internal:Keys:bff, ADR-009/ADR-010) and calls Plans at
 /// <see cref="BaseUrl"/>. The secret is supplied via configuration / environment variable
 /// in production, never committed.
 /// </summary>

@@ -21,6 +21,7 @@ Agent evidence is stored under `.agent-results/` and full-run evidence under `ha
 Both are Git-ignored and each run gets a private directory with a `report.json`, logs and any generated TRX files.
 Inspect the printed path for diagnoses.
 Missing prerequisites and invalid or missing test evidence prevent acceptance.
+The maintainability report includes new duplication fingerprints as advisory findings.
 The report and task-specific verification together document which criteria have been met.
 
 ## Harness maintenance

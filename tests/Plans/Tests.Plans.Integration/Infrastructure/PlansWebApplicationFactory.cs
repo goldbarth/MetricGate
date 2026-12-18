@@ -19,6 +19,11 @@ public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>,
 
     public string KafkaBootstrapServers => _redpanda.GetBootstrapAddress();
 
+    // Distinct per-issuer Internal-scheme keys (Internal:Keys:{issuer}, #242).
+    public const string EnforcementInternalKey = "integration-test-enforcement-key-0123456789";
+    public const string BffInternalKey = "integration-test-bff-key-0123456789-abcdef";
+    public const string WebInternalKey = "integration-test-web-key-0123456789-abcdef";
+
     public async Task InitializeAsync()
     {
         await Task.WhenAll(_postgres.StartAsync(), _redpanda.StartAsync());
@@ -42,6 +47,9 @@ public sealed class PlansWebApplicationFactory : WebApplicationFactory<Program>,
         builder.UseSetting("Kafka:BootstrapServers", KafkaBootstrapServers);
         builder.UseSetting("Keycloak:Authority", "http://localhost:9999/realms/test");
         builder.UseSetting("Keycloak:RequireHttpsMetadata", "false");
+        builder.UseSetting("Internal:Keys:enforcement", EnforcementInternalKey);
+        builder.UseSetting("Internal:Keys:bff", BffInternalKey);
+        builder.UseSetting("Internal:Keys:web", WebInternalKey);
     }
 }
 

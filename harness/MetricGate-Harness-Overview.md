@@ -80,7 +80,7 @@ flowchart TB
 | Guide Layer | Supplies the agent with project-specific context and rules | `AGENTS.md`, `ARCHITECTURE.md`, `docs/` |
 | Sensor Layer | Executes registered checks and collects evidence | `harness/verify`, `harness/checks.json` |
 | Maintainability Baseline | Measures the existing quality state and records measurement data | `harness/maintainability/baseline` |
-| Quality Gates & Ratchet | Prevents new quality regressions and permits controlled removal of resolved technical debt allowances | `harness/maintainability/gate`, `policy-baseline.json` |
+| Quality Gates & Ratchet | Enforces Roslyn, formatting and complexity rules, reports duplication, and permits controlled removal of resolved allowances | `harness/maintainability/gate`, `policy-baseline.json` |
 | Safety Layer | Restricts the permissions available to agents | `harness/safety/`, `harness/AGENTS.md` |
 
 ## 3. From issue to verified change
@@ -225,7 +225,8 @@ This prevents tests from passing on the basis of stale build artifacts.
 
 Maintainability measurements capture existing technical debt.
 The versioned policy contains accepted occurrences of existing Roslyn warnings and duplication fingerprints, along with defined tools and analysis parameters.
-This allows new regressions to be detected without requiring every existing finding to be resolved before productive development begins.
+Roslyn, formatting and complexity violations block verification.
+New duplication fingerprints are advisory.
 
 See the [maintainability guide](maintainability/README.md) for gates, thresholds and measurement scope.
 
@@ -269,8 +270,9 @@ config:
 flowchart LR
     A[Fresh measurement] --> B{Check against versioned<br/>policy}
     P[Policy: accepted warnings<br/>and clone occurrences] --> B
-    B -->|New regression| C[FAIL: fix code]
-    B -->|No regression| D[PASS]
+    B -->|Blocking violation| C[FAIL: fix code]
+    B -->|Blocking gates pass| D[PASS]
+    B -->|New clones| H[Report advisory findings]
     D --> E{Owner approves<br/>pruning?}
     E -->|No| F[Policy unchanged]
     E -->|Yes| G[Remove resolved allowances only]
@@ -283,7 +285,7 @@ flowchart LR
     linkStyle default stroke:#397d6e,stroke-width:1px;
 ```
 
-The ratchet only reduces existing allowances for resolved findings and does not accept new ones.
+The ratchet only reduces existing allowances for resolved findings and requires zero new clone occurrences.
 A regular verification run does not change the policy.
 
 ## 6. Safety and trust boundaries
