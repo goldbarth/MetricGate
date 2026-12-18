@@ -1,3 +1,5 @@
+using System.Reflection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -33,6 +35,12 @@ builder.Services
     .AddInfrastructure(builder.Configuration);
 
 builder.Services.AddObservability(builder.Configuration);
+
+// ApiDescription.Server hosts the API in GetDocument.Insider to discover its routes.
+if (Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+{
+    builder.Services.RemoveAll<IHostedService>();
+}
 
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database")

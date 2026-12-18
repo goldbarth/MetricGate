@@ -1,3 +1,5 @@
+using System.Reflection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Enforcement.Api.Endpoints;
 using Enforcement.Api.Exceptions;
 using Enforcement.Api.Health;
@@ -32,6 +34,12 @@ builder.Services.AddObservability(builder.Configuration);
 var plansBaseUrl = builder.Configuration["PlansClient:BaseUrl"]
     ?? throw new InvalidOperationException("PlansClient:BaseUrl is not configured.");
 builder.Services.AddHttpClient<PlansHealthCheck>(client => client.BaseAddress = new Uri(plansBaseUrl));
+
+// ApiDescription.Server hosts the API in GetDocument.Insider to discover its routes.
+if (Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider")
+{
+    builder.Services.RemoveAll<IHostedService>();
+}
 
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database")

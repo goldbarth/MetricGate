@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -60,6 +62,13 @@ builder.Services
 
 builder.Services.AddObservability(builder.Configuration);
 
+// ApiDescription.Server hosts the API in GetDocument.Insider to discover its routes.
+var generatingOpenApi = Assembly.GetEntryAssembly()?.GetName().Name == "GetDocument.Insider";
+if (generatingOpenApi)
+{
+    builder.Services.RemoveAll<IHostedService>();
+}
+
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database");
 
@@ -74,7 +83,7 @@ var app = builder.Build();
 // In Development, apply EF migrations on startup so `docker compose up` / a local run yields a ready
 // schema without a manual `dotnet ef database update` (#190). Production keeps schema changes an
 // explicit, reviewed deployment step — never an implicit app-startup side effect.
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() && !generatingOpenApi)
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<PlansDbContext>();

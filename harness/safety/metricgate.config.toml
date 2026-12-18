@@ -35,6 +35,7 @@ glob_scan_max_depth = 8
 "src" = "write"
 "tests" = "write"
 "benchmarks" = "write"
+"contracts/openapi" = "write"
 "harness" = "read"
 ".git" = "read"
 ".codex" = "read"
