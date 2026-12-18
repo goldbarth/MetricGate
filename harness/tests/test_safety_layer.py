@@ -134,7 +134,7 @@ else:
                                 cwd=repo, env=env, text=True, capture_output=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Registered sensors: AGENT_ACCEPTED", result.stdout)
-        paths = list(self.out.glob("metricgate-agent-*/report.json"))
+        paths = list(repo.glob(".agent-results/*/report.json"))
         self.assertEqual(len(paths), 1)
         report = json.loads(paths[0].read_text())
         self.assertFalse(report["full_verification"])
@@ -158,6 +158,12 @@ else:
         self.assertIn("harness-self-test: diagnostic log excerpt", rejected.stdout)
         self.assertIn("NOT_RUN  dotnet-build", rejected.stdout)
         self.assertFalse((h / "results").exists())
+        reports = list(repo.glob(".agent-results/*/report.json"))
+        self.assertEqual(len(reports), 2)
+        rejected_report = next(path for path in reports if path != paths[0])
+        self.assertEqual(json.loads(rejected_report.read_text())["status"], "AGENT_REJECTED")
+        self.assertIn("fixture failure detail",
+                      (rejected_report.parent / "harness-self-test.log").read_text())
 
     def test_failure_excerpt_is_bounded_and_strips_control_characters(self):
         log = self.out / "failure.log"
@@ -207,9 +213,20 @@ class NativeConfigTests(unittest.TestCase):
         profile = p["permissions"][p["default_permissions"]]
         self.assertFalse(profile["network"]["enabled"])
         self.assertFalse(profile["network"]["dangerously_allow_all_unix_sockets"])
-        self.assertEqual(profile["filesystem"][":workspace_roots"]["harness"], "read")
-        self.assertEqual(profile["filesystem"][":workspace_roots"]["src"], "write")
-        self.assertEqual(profile["filesystem"][":workspace_roots"]["harness/safety/probe-denied.env"], "deny")
+        self.assertEqual(profile["network"]["unix_sockets"],
+                         {"/run/docker.sock": "deny", "/var/run/docker.sock": "deny"})
+        paths = profile["filesystem"][":workspace_roots"]
+        self.assertEqual(paths["."], "write")
+        for name in ("harness", ".git", ".gitmodules", ".agents", ".codex", ".claude",
+                     ".mcp.json", "AGENTS.md", "CLAUDE.md", "docs/QUALITY.md",
+                     "docs/PRINCIPLES.md", ".aws"):
+            self.assertEqual(paths[name], "read")
+        for name in (".aws/**", ".env", "**/.env", "**/.env.*", "**/*.pfx", "**/*.p12",
+                     "harness/safety/probe-denied.env"):
+            self.assertEqual(paths[name], "deny")
+        self.assertFalse(set(paths) & {"src", "tests", "contracts", "infra", ".github",
+                                      "docs", "global.json", "Directory.Build.props",
+                                      "docker-compose.yml", ".agent-results"})
 
     def test_claude_settings_static_contract(self):
         result = subprocess.run([sys.executable, str(HARNESS / "safety/launch-claude"),
@@ -218,14 +235,26 @@ class NativeConfigTests(unittest.TestCase):
         self.assertTrue(s["sandbox"]["enabled"])
         self.assertTrue(s["sandbox"]["failIfUnavailable"])
         self.assertFalse(s["sandbox"]["allowUnsandboxedCommands"])
+        self.assertTrue(s["sandbox"]["autoAllowBashIfSandboxed"])
         self.assertFalse(s["sandbox"]["network"]["allowAllUnixSockets"])
+        self.assertEqual(s["sandbox"]["network"]["allowedDomains"], [])
+        self.assertTrue(s["sandbox"]["network"]["strictAllowlist"])
         self.assertIn(str(HARNESS), s["sandbox"]["filesystem"]["denyWrite"])
-        for name in ("global.json", "Directory.Build.props", "Directory.Build.targets",
+        for name in (".git", ".gitmodules", ".agents", ".codex", ".claude", ".mcp.json",
+                     "AGENTS.md", "CLAUDE.md", "docs/QUALITY.md", "docs/PRINCIPLES.md"):
+            path = str(HARNESS.parent / name)
+            self.assertIn(path, s["sandbox"]["filesystem"]["denyWrite"])
+            self.assertIn(f"Edit(/{path})", s["permissions"]["deny"])
+        for name in ("src", "tests", "contracts", "infra", ".github", "docs",
+                     "global.json", "Directory.Build.props", "Directory.Build.targets",
                      "Directory.Packages.props", "nuget.config", "NuGet.config", "NuGet.Config",
-                     ".editorconfig", ".gitmodules"):
-            self.assertIn(str(HARNESS.parent / name), s["sandbox"]["filesystem"]["denyWrite"])
+                     ".editorconfig", "docker-compose.yml", ".agent-results"):
+            self.assertNotIn(str(HARNESS.parent / name), s["sandbox"]["filesystem"]["denyWrite"])
         self.assertIn(str(HARNESS / "safety/probe-denied.env"), s["sandbox"]["filesystem"]["denyRead"])
+        self.assertIn(f"Edit(/{HARNESS.parent}/**)", s["permissions"]["allow"])
         self.assertIn("Bash(./harness/verify --agent)", s["permissions"]["allow"])
+        self.assertIn("Bash(sudo *)", s["permissions"]["deny"])
+        self.assertIn("Bash(docker *)", s["permissions"]["deny"])
         self.assertEqual(s["permissions"]["defaultMode"], "dontAsk")
 
 

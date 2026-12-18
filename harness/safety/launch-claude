@@ -8,11 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HOME = Path.home()
-PROTECTED = ("harness", ".git", ".gitmodules", ".codex", ".claude", ".github", ".mcp.json",
-             "AGENTS.md", "CLAUDE.md", "docs", "ARCHITECTURE.md", "CONVENTIONS.md",
-             "QUALITY.md", "PRINCIPLES.md", "MetricGate.slnx", ".editorconfig",
-             "Directory.Build.props", "Directory.Build.targets", "Directory.Packages.props",
-             "global.json", "NuGet.Config", "NuGet.config", "nuget.config")
+PROTECTED = ("harness", ".git", ".gitmodules", ".agents", ".codex", ".claude", ".mcp.json",
+             "AGENTS.md", "CLAUDE.md", "docs/QUALITY.md", "docs/PRINCIPLES.md")
 SECRETS = (".ssh", ".gnupg", ".aws", ".azure", ".kube", ".docker", ".config/gh",
            ".config/gcloud", ".git-credentials", ".netrc", ".npmrc", ".pypirc",
            ".pgpass", ".vault-token", ".codex", ".claude", ".claude.json",
@@ -28,16 +25,17 @@ def settings():
     private = [str(HOME / item) for item in SECRETS]
     if os.environ.get("CLAUDE_CONFIG_DIR"):
         private.append(str(Path(os.environ["CLAUDE_CONFIG_DIR"]).expanduser().resolve()))
-    private += [str(ROOT / ".env"), str(ROOT / "harness/safety/probe-denied.env"),
+    private += [str(ROOT / ".aws"), str(ROOT / ".env"), str(ROOT / "harness/safety/probe-denied.env"),
                 "/var/run/docker.sock", "/run/docker.sock"]
     # Deny existing environment files and private-key containers (no content read).
     for parent, directories, filenames in os.walk(ROOT):
         directories[:] = [d for d in directories if d not in
-                          {".git", "bin", "obj", "results", "node_modules", "__pycache__"}]
+                          {".git", ".agent-results", "bin", "obj", "results", "node_modules", "__pycache__"}]
         for name in filenames:
             if name == ".env" or name.startswith(".env.") or name.endswith((".pfx", ".p12")):
                 private.append(str(Path(parent) / name))
     private = sorted(set(private))
+    protected = sorted(set(protected + [p for p in private if Path(p).is_relative_to(ROOT)]))
     absolute = lambda p: "/" + p
     # Sandbox denyWrite is separate from Claude file-tool permissions.
     deny = ["Edit(" + absolute(p) + ")" for p in protected]
@@ -48,7 +46,7 @@ def settings():
              "Bash(sudo *)", "Bash(git push *)", "Bash(./harness/verify)",
              "Bash(./harness/maintainability/gate init *)",
              "Bash(./harness/maintainability/gate prune *)"]
-    allow = ["Edit(" + absolute(str(ROOT / d)) + "/**)" for d in ("src", "tests", "benchmarks")]
+    allow = ["Edit(" + absolute(str(ROOT)) + "/**)"]
     allow += ["Bash(./harness/verify --agent)", "Bash(./harness/safety/probe)"]
     cache = [str(HOME / d) for d in (".nuget/packages", ".local/bin", ".local/share/uv/tools",
                                      ".local/share/mise/installs", ".local/share/mise/shims",
@@ -59,7 +57,7 @@ def settings():
                             "blockWritesOutsideWorkingDirectories": True,
                             "allow": allow, "deny": deny},
             "sandbox": {"enabled": True, "failIfUnavailable": True,
-                        "allowUnsandboxedCommands": False, "autoAllowBashIfSandboxed": False,
+                        "allowUnsandboxedCommands": False, "autoAllowBashIfSandboxed": True,
                         "excludedCommands": [],
                         "network": {"allowedDomains": [], "strictAllowlist": True,
                                     "allowAllUnixSockets": False},

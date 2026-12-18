@@ -435,3 +435,6 @@ fabric.properties
 
 # Local environment secrets – copy .env.example to .env and fill in values
 .env
+
+# Local agent verification evidence
+/.agent-results/

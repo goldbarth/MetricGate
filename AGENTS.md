@@ -33,6 +33,11 @@ decisions. Resolve material ambiguities before proceeding.
 
 ## Execution Workflow
 
+One coding agent owns each issue by default.
+It implements, verifies, diagnoses failures and corrects defects in the same session.
+Use a second agent only when an independent review would help with a complex, architectural or security-sensitive change.
+Reviewers use the existing evidence and run additional checks only when needed.
+
 ### 1. Understand
 
 - Identify the objective and acceptance criteria.
@@ -52,8 +57,8 @@ decisions. Resolve material ambiguities before proceeding.
 ### 3. Verify
 
 - Execute all applicable mandatory quality checks.
-- Use the central harness verification entry point
-  once available.
+- Choose verification by affected components and dependencies, as defined in [docs/QUALITY.md](docs/QUALITY.md#verification-scope).
+- Use the central harness for .NET application changes.
 - Inspect the actual verification results.
 - Correct failures and repeat the affected checks.
 

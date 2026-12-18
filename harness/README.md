@@ -1,63 +1,31 @@
-# MetricGate sensor layer — initial implementation
+# MetricGate development harness
 
-## Usage
+Use one coding agent per issue to implement, verify and fix defects.
+Choose checks using the [quality policy](../docs/QUALITY.md#verification-scope).
+Start either agent from the repository root using the [runbook](MetricGate-Harness-Runbook.md).
 
-Copy this directory into the MetricGate repository root as `harness/`.
+## .NET verification
 
-Requires Python 3.10+ (standard library only), .NET SDK `11.0.101`, and Docker for Testcontainers integration tests.
+| Command | Scope | Success status |
+|---|---|---|
+| `./harness/verify --list` | List the registered checks | |
+| `./harness/verify --agent` | Offline checks permitted in the restricted session | `AGENT_ACCEPTED` |
+| `./harness/verify` | Entire catalogue in the owner-reviewed environment | `ACCEPTED` |
 
-From the repository root:
+The [check catalogue](checks.json) defines the registered checks and their prerequisites.
+The [CI workflow](../.github/workflows/ci.yml) defines CI checks and their scope.
+Agent mode uses previously restored dependencies and omits the Docker-backed suites listed in its report.
+Full mode requires the SDK pinned by [global.json](../global.json), the pinned analysis tools and a Docker-compatible runtime for Testcontainers.
 
-```bash
-chmod +x harness/verify
-./harness/verify --list
-./harness/verify
-```
+Agent evidence is stored under `.agent-results/` and full-run evidence under `harness/results/`.
+Both are Git-ignored and each run gets a private directory with a `report.json`, logs and any generated TRX files.
+Inspect the printed path for diagnoses.
+Missing prerequisites and invalid or missing test evidence prevent acceptance.
+The report and task-specific verification together document which criteria have been met.
 
-The runner executes all registered sensors, not a path-filtered subset.
-A failing build blocks tests so they cannot pass using stale binaries.
-Each test suite must produce a fresh, valid TRX result with passing
-executions. Skipped test counts remain visible in the report.
+## Harness maintenance
 
-Evidence is stored in a unique, Git-ignored directory beneath
-`harness/results/`: one log per executed check, TRX files for .NET
-tests, and a machine-readable `report.json`. The exit code is zero only
-if every registered check passes. A rejected or interrupted run never
-produces an accepted final report.
-
-`checks.json` is the explicit check catalogue. Entries are mandatory,
-and prerequisites must appear earlier in the catalogue. Test projects
-are named explicitly; a missing expected project is a failure of
-verification, not an accepted skip.
-
-## Initial catalogue
-
-- Harness self-tests.
-- .NET Release solution build.
-- NetArchTest architecture checks.
-- Unit and integration suites for Plans, Enforcement and Usage.
-- Existing BFF unit and integration suites until the planned cutover.
-
-Remove BFF catalogue entries alongside the other BFF removal work in
-issue #274.
-
-The first version does not yet include C# linting, standalone security
-scanning, OpenAPI drift, Rails checks, Compose application E2E, or
-performance benchmarks. These are separate future catalogue entries
-after their prerequisites and baselines are available. An ACCEPTED
-report describes the registered sensors only, not the entire future
-quality policy or task-specific acceptance criteria.
-
-## Runner self-tests
-
-```bash
-python3 -m unittest discover -s harness/tests -v
-```
-
-## Trust boundary
-
-The runner records observed execution results. It does not sandbox agents,
-authenticate the evidence, or mechanically protect the catalogue, tests,
-or policy files from modifications. Run trusted checks in an isolated
-environment and restrict changes to verification controls through review
-and CI permissions. No secrets or production configuration are required.
+Run self-tests with `python3 -m unittest discover -s harness/tests -v`.
+See [safety](safety/README.md) for native sandbox validation and the [maintainability guide](maintainability/README.md) for pinned tools and policy maintenance.
+Treat agent-generated reports as development evidence.
+The trusted acceptance boundary includes the owner's reviewed full run where required and CI.
