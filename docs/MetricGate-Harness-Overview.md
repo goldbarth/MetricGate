@@ -13,7 +13,47 @@ The harness is development infrastructure within the repository, not a component
 
 ## 2. Architecture
 
+Figures follow the Goldbarth Design System v2 dark-theme tokens: neutral ground and surfaces, teal project surfaces and connector lines, bright teal technical labels, IBM Plex Sans for content, and IBM Plex Mono for edge labels.
+The illustrations use the 4px surface radius, 1px standard stroke, 2px accent stroke, and 16/24/48px spacing tokens.
+Dashed outlines and explicit labels distinguish roles and outcomes without using amber or red/green status colours.
+
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: "#141718"
+    mainBkg: "#1a1e1f"
+    primaryColor: "#1a1e1f"
+    primaryTextColor: "#f5f5f5"
+    primaryBorderColor: "#46514e"
+    secondaryColor: "#0e3c36"
+    secondaryTextColor: "#f5f5f5"
+    secondaryBorderColor: "#397d6e"
+    tertiaryColor: "#141718"
+    tertiaryTextColor: "#cecece"
+    tertiaryBorderColor: "#46514e"
+    textColor: "#f5f5f5"
+    lineColor: "#397d6e"
+    clusterBkg: "#141718"
+    clusterBorder: "#46514e"
+    edgeLabelBackground: "#141718"
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 48
+    padding: 16
+    diagramPadding: 16
+    curve: linear
+  themeCSS: |
+    .node rect, .cluster rect { rx: 4px; ry: 4px; }
+    .nodeLabel { font-weight: 400; }
+    .edgeLabel { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #71e2ca; }
+    .edgeLabel p { color: #71e2ca; }
+    .edgeLabel text { fill: #71e2ca; }
+---
 flowchart TB
     ISSUE[Issue and acceptance criteria] --> AGENT[Coding agent<br/>Codex or Claude Code]
     GUIDE[Guide Layer<br/>AGENTS.md, architecture, principles, conventions] --> AGENT
@@ -28,12 +68,14 @@ flowchart TB
     EVIDENCE --> OWNER[Repository owner<br/>Review and full verification]
     SAFETY[Safety Layer<br/>Sandbox and protected files] -. restricts .-> AGENT
     SAFETY -. protects .-> BASE
-    classDef control fill:#EAF0FF,stroke:#4166AB,color:#142744
-    classDef evidence fill:#E5F5EA,stroke:#328452,color:#153F2A
-    classDef actor fill:#FFF2DC,stroke:#B78035,color:#4E3213
+    classDef control fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    classDef evidence fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
+    classDef actor fill:#1a1e1f,stroke:#397d6e,stroke-width:1px,color:#f5f5f5,stroke-dasharray:4 4;
     class GUIDE,VERIFY,QUALITY,BASE,SAFETY control
     class EVIDENCE evidence
     class AGENT,OWNER actor
+    classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    linkStyle default stroke:#397d6e,stroke-width:1px;
 ```
 
 | Component | Responsibility | Implementation |
@@ -47,6 +89,42 @@ flowchart TB
 ## 3. From issue to verified change
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: "#141718"
+    mainBkg: "#1a1e1f"
+    primaryColor: "#1a1e1f"
+    primaryTextColor: "#f5f5f5"
+    primaryBorderColor: "#46514e"
+    secondaryColor: "#0e3c36"
+    secondaryTextColor: "#f5f5f5"
+    secondaryBorderColor: "#397d6e"
+    tertiaryColor: "#141718"
+    tertiaryTextColor: "#cecece"
+    tertiaryBorderColor: "#46514e"
+    textColor: "#f5f5f5"
+    lineColor: "#397d6e"
+    clusterBkg: "#141718"
+    clusterBorder: "#46514e"
+    edgeLabelBackground: "#141718"
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 48
+    padding: 16
+    diagramPadding: 16
+    curve: linear
+  themeCSS: |
+    .node rect, .cluster rect { rx: 4px; ry: 4px; }
+    .nodeLabel { font-weight: 400; }
+    .edgeLabel { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #71e2ca; }
+    .edgeLabel p { color: #71e2ca; }
+    .edgeLabel text { fill: #71e2ca; }
+---
 flowchart TD
     A[Owner assigns issue] --> B[Agent reads relevant guides]
     B --> C[Agent implements code and tests]
@@ -63,10 +141,12 @@ flowchart TD
     K --> C
     J -->|Yes| L[Verify issue acceptance criteria and CI]
     L --> M[Accept change]
-    classDef done fill:#E5F5EA,stroke:#328452,color:#153F2A
-    classDef owner fill:#FFF2DC,stroke:#B78035,color:#4E3213
+    classDef done fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
+    classDef owner fill:#1a1e1f,stroke:#397d6e,stroke-width:1px,color:#f5f5f5,stroke-dasharray:4 4;
     class M done
     class A,H,I,L owner
+    classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    linkStyle default stroke:#397d6e,stroke-width:1px;
 ```
 
 The agent operates in a feedback loop: implement, verify, locate defects, and fix them.
@@ -101,6 +181,42 @@ The agent build runs without restore; the full owner build uses the regular rest
 The four integration checks use Testcontainers and are explicitly excluded from agent verification.
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: "#141718"
+    mainBkg: "#1a1e1f"
+    primaryColor: "#1a1e1f"
+    primaryTextColor: "#f5f5f5"
+    primaryBorderColor: "#46514e"
+    secondaryColor: "#0e3c36"
+    secondaryTextColor: "#f5f5f5"
+    secondaryBorderColor: "#397d6e"
+    tertiaryColor: "#141718"
+    tertiaryTextColor: "#cecece"
+    tertiaryBorderColor: "#46514e"
+    textColor: "#f5f5f5"
+    lineColor: "#397d6e"
+    clusterBkg: "#141718"
+    clusterBorder: "#46514e"
+    edgeLabelBackground: "#141718"
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 48
+    padding: 16
+    diagramPadding: 16
+    curve: linear
+  themeCSS: |
+    .node rect, .cluster rect { rx: 4px; ry: 4px; }
+    .nodeLabel { font-weight: 400; }
+    .edgeLabel { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #71e2ca; }
+    .edgeLabel p { color: #71e2ca; }
+    .edgeLabel text { fill: #71e2ca; }
+---
 flowchart LR
     START[Harness self-tests] --> BUILD[.NET Release Build]
     BUILD --> A[Architecture Fitness]
@@ -111,13 +227,15 @@ flowchart LR
     U --> REPORT
     I --> REPORT
     Q --> REPORT
-    classDef ownerOnly fill:#FFF2DC,stroke:#B78035,color:#4E3213
-    classDef output fill:#E5F5EA,stroke:#328452,color:#153F2A
+    classDef ownerOnly fill:#1a1e1f,stroke:#397d6e,stroke-width:2px,color:#f5f5f5,stroke-dasharray:4 4;
+    classDef output fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
     class I ownerOnly
     class REPORT output
+    classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    linkStyle default stroke:#397d6e,stroke-width:1px;
 ```
 
-Orange indicates the additional owner-only scope.
+A dashed teal outline identifies the additional owner-only scope.
 The dependency graph describes prerequisites, not parallel execution; the current runner processes catalogue entries sequentially.
 Failed self-tests block the build, and a failed build blocks downstream checks.
 This prevents tests from passing on the basis of stale build artifacts.
@@ -152,6 +270,42 @@ Roslyn analyses the current .NET solution.
 Formatting, complexity, and duplication measurements cover the defined C# scope of Plans, Enforcement, and Usage; the BFF, tests, migrations, and generated files excluded by the respective rules are not measured in that scope.
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: "#141718"
+    mainBkg: "#1a1e1f"
+    primaryColor: "#1a1e1f"
+    primaryTextColor: "#f5f5f5"
+    primaryBorderColor: "#46514e"
+    secondaryColor: "#0e3c36"
+    secondaryTextColor: "#f5f5f5"
+    secondaryBorderColor: "#397d6e"
+    tertiaryColor: "#141718"
+    tertiaryTextColor: "#cecece"
+    tertiaryBorderColor: "#46514e"
+    textColor: "#f5f5f5"
+    lineColor: "#397d6e"
+    clusterBkg: "#141718"
+    clusterBorder: "#46514e"
+    edgeLabelBackground: "#141718"
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 48
+    padding: 16
+    diagramPadding: 16
+    curve: linear
+  themeCSS: |
+    .node rect, .cluster rect { rx: 4px; ry: 4px; }
+    .nodeLabel { font-weight: 400; }
+    .edgeLabel { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #71e2ca; }
+    .edgeLabel p { color: #71e2ca; }
+    .edgeLabel text { fill: #71e2ca; }
+---
 flowchart LR
     A[Fresh measurement] --> B{Check against versioned<br/>policy}
     P[Policy: accepted warnings<br/>and clone occurrences] --> B
@@ -161,10 +315,12 @@ flowchart LR
     E -->|No| F[Policy unchanged]
     E -->|Yes| G[Remove resolved allowances only]
     G --> P
-    classDef pass fill:#E5F5EA,stroke:#328452,color:#153F2A
-    classDef fail fill:#FDE8E7,stroke:#B94A48,color:#592221
+    classDef pass fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
+    classDef fail fill:#1a1e1f,stroke:#63706d,stroke-width:1px,color:#cecece,stroke-dasharray:4 4;
     class D,G pass
     class C fail
+    classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    linkStyle default stroke:#397d6e,stroke-width:1px;
 ```
 
 The ratchet only reduces existing allowances for resolved findings and does not accept new ones.
@@ -176,6 +332,42 @@ These initial figures are reference values; for warnings and duplication, the id
 ## 6. Safety and trust boundaries
 
 ```mermaid
+---
+config:
+  theme: base
+  themeVariables:
+    darkMode: true
+    background: "#141718"
+    mainBkg: "#1a1e1f"
+    primaryColor: "#1a1e1f"
+    primaryTextColor: "#f5f5f5"
+    primaryBorderColor: "#46514e"
+    secondaryColor: "#0e3c36"
+    secondaryTextColor: "#f5f5f5"
+    secondaryBorderColor: "#397d6e"
+    tertiaryColor: "#141718"
+    tertiaryTextColor: "#cecece"
+    tertiaryBorderColor: "#46514e"
+    textColor: "#f5f5f5"
+    lineColor: "#397d6e"
+    clusterBkg: "#141718"
+    clusterBorder: "#46514e"
+    edgeLabelBackground: "#141718"
+    fontFamily: "IBM Plex Sans, system-ui, sans-serif"
+    fontSize: "14px"
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 48
+    padding: 16
+    diagramPadding: 16
+    curve: linear
+  themeCSS: |
+    .node rect, .cluster rect { rx: 4px; ry: 4px; }
+    .nodeLabel { font-weight: 400; }
+    .edgeLabel { font-family: 'IBM Plex Mono', ui-monospace, monospace; font-size: 12px; font-weight: 400; color: #71e2ca; }
+    .edgeLabel p { color: #71e2ca; }
+    .edgeLabel text { fill: #71e2ca; }
+---
 flowchart LR
     subgraph HOST[Development host]
         subgraph SBOX[Agent sandbox]
@@ -197,10 +389,16 @@ flowchart LR
     end
     AG -. write access denied .-> P
     AG -. access denied .-> C
-    classDef protected fill:#FDE8E7,stroke:#B94A48,color:#592221
-    classDef owner fill:#FFF2DC,stroke:#B78035,color:#4E3213
+    classDef protected fill:#1a1e1f,stroke:#63706d,stroke-width:1px,color:#cecece,stroke-dasharray:4 4;
+    classDef owner fill:#1a1e1f,stroke:#397d6e,stroke-width:1px,color:#f5f5f5,stroke-dasharray:4 4;
     class P,C protected
-    class O,F,DOCKER owner
+    class O,DOCKER owner
+    classDef verification fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
+    class F verification
+    classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    linkStyle default stroke:#397d6e,stroke-width:1px;
+    style HOST fill:#141718,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
+    style SBOX fill:#1a1e1f,stroke:#397d6e,stroke-width:1px,color:#f5f5f5;
 ```
 
 The native sandbox profiles restrict agents to permitted source and test areas and necessary temporary paths and tools.
