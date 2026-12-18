@@ -1,10 +1,8 @@
 using System.Reflection;
-using System.Text;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Plans.Api;
 using Plans.Api.Auth;
@@ -20,7 +18,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 var keycloak = builder.Configuration.GetSection("Keycloak");
-var internalSecret = builder.Configuration["Internal:JwtSecret"];
+var internalTokenValidation = InternalJwtValidation.CreateParameters(builder.Configuration);
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -32,24 +30,14 @@ builder.Services
     })
     .AddJwtBearer(AuthSchemes.Internal, options =>
     {
-        // Validates the shared HS256 token minted by a trusted internal service. Two callers
-        // hold the secret: Enforcement (issuer "enforcement", #64/ADR-009) for the cache-miss
-        // resolve path, and the BFF (issuer "bff", #168/ADR-010) for its edge to Plans. Both
-        // are legitimate Internal-scheme callers; the issuer is validated against that set.
-        // Symmetric key, no metadata/authority. Raw JWT claim names are kept so "sub"
+        // Validates the HS256 token minted by a trusted internal service: Enforcement (issuer
+        // "enforcement", #64/ADR-009) for the cache-miss resolve path, the BFF (issuer "bff",
+        // #168/ADR-010) and the Rails frontend (issuer "web", #242). Each issuer has its own
+        // key (Internal:Keys:{issuer}), resolved per token; no fallback to another issuer's key.
+        // Symmetric keys, no metadata/authority. Raw JWT claim names are kept so "sub"
         // identifies which service called.
         options.MapInboundClaims = false;
-        options.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuers = ["enforcement", "bff"],
-            ValidateAudience = true,
-            ValidAudience = "plans",
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(internalSecret ?? string.Empty)),
-            ValidateLifetime = true,
-            ClockSkew = TimeSpan.FromSeconds(30),
-        };
+        options.TokenValidationParameters = internalTokenValidation;
     });
 
 builder.Services.AddMetricGatePolicies().AddTenantSubtreeHandler();
