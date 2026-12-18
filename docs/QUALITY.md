@@ -17,33 +17,26 @@ A change is complete only when:
 
 Implementation alone does not constitute completion.
 
-## Quality Gates
+## Verification Scope
 
-Quality checks are classified into four categories:
+Scope verification by affected components and their dependencies.
+Keep every task-specific acceptance criterion.
 
-- Maintainability
-- Architecture Fitness
-- Functional Behaviour
-- Security
+| Change | Required verification |
+|---|---|
+| Documentation only | Check affected claims, links, examples and diagrams. |
+| CI only | Validate workflow syntax and relevant job, filter and gate behaviour. |
+| .NET application | Run the existing harness and applicable CI checks. |
+| Rails only | Run the relevant Rails checks when available, including affected contracts. |
+| Cross-component | Verify affected components and dependencies using the applicable methods above. |
 
-Every mandatory check applicable to a change must pass.
-
-The verification scope is determined by the affected
-components and their dependencies, not solely by the
-files directly modified.
+Use the [check catalogue](../harness/checks.json) and [CI workflow](../.github/workflows/ci.yml) for currently implemented checks.
+Run harness self-tests and validate the affected native settings when changing the harness or sandbox.
 
 ## Maintainability
 
-### Existing Checks
-
-- Successful .NET Release build.
-- Successful compilation of all affected projects.
-
 ### Planned Checks
 
-- C# formatting and static analysis.
-- Duplicate code detection.
-- Complexity analysis.
 - Unused and obsolete code detection.
 - Rails linting through RuboCop (#255).
 
@@ -55,16 +48,8 @@ establishing their relevance to maintainability.
 
 ## Architecture Fitness
 
-### Existing Checks
-
-- Clean Architecture layer dependency tests.
-- Cross-service assembly isolation tests.
-
-Location: tests/Architecture/Tests.Architecture/
-
 ### Planned Checks
 
-- OpenAPI contract drift detection (#241).
 - Rails dependency and persistence boundary checks.
 - Rails controller authorization coverage (#257).
 
@@ -204,16 +189,11 @@ Local verification complements CI but does not replace it.
 
 ## Harness Integration
 
-The planned central verification entry point is:
-
-    ./harness/verify
-
-It must execute registered checks, collect their results,
-and return a non-zero exit code when a mandatory
-applicable check has not passed.
-
-Until implemented, execute the corresponding
-verification commands directly.
+For .NET application changes, run `./harness/verify --agent` in the restricted session and diagnose failures from the generated evidence.
+Full acceptance requires `./harness/verify` in the owner-reviewed test environment.
+Agent results cover only the reported scope.
+Any required checks that remain unexecuted are `NOT_RUN` and block completion.
+See the [harness README](../harness/README.md) for commands, scope and evidence.
 
 ## References
 
