@@ -27,6 +27,18 @@ Host API ports below are the `docker-compose` defaults (`.env.example`: `PLANS_A
 | Redpanda (Kafka) | `localhost:9092`, admin `9644` | console: `metricgate-redpanda-console` |
 | Jaeger UI | `http://localhost:16686` | traces, service `enforcement` |
 
+**Keycloak clients** (realm `metricgate`, seeded from `infra/keycloak/realm-export.json`; dev-only secrets)
+
+| Client | Used by | Dev secret | Redirect / post-logout URIs |
+|---|---|---|---|
+| `metricgate-admin` | BFF (`https://localhost:7003`) | `metricgate-admin-secret` | `/signin-oidc`, `/signout-callback-oidc` |
+| `metricgate-web` | Rails, compose service `web-rails` (`https://localhost:7004`) | `metricgate-web-secret` | `https://localhost:7004/auth/openid_connect/callback`, `https://localhost:7004/` |
+
+`metricgate-web` allows only the Authorization Code flow with PKCE `S256` (no implicit flow, no
+direct access grants, no service account) and only the exact URIs above. Tokens carry the realm
+roles (`realm_access.roles`) and `tenant_id` from the user attribute `tenantId`, like
+`metricgate-admin`.
+
 **Redis keys**
 
 | Key | Holds | Owner |
