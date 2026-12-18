@@ -29,6 +29,7 @@ jobs:
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       bff: ${{ steps.filter.outputs.bff }}
+      openapi: ${{ steps.filter.outputs.openapi }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -49,6 +50,15 @@ jobs:
               - '.github/workflows/ci.yml'
             bff:
               - 'src/Bff/**'
+              - '.github/workflows/ci.yml'
+            openapi:
+              - 'src/Plans/**'
+              - 'src/Usage/**'
+              - 'src/Enforcement/**'
+              - 'contracts/openapi/**'
+              - 'Directory.Build.props'
+              - 'Directory.Build.targets'
+              - 'global.json'
               - '.github/workflows/ci.yml'
 
   unit-tests:
@@ -226,22 +236,57 @@ jobs:
           path: test-results/*.trx
           reporter: dotnet-trx
 
+  openapi-drift:
+    name: OpenAPI Contract Drift
+    needs: changes
+    if: needs.changes.outputs.openapi == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Generate OpenAPI specs
+        run: |
+          # Start with an empty output directory so obsolete specs show as deletions.
+          mkdir -p contracts/openapi
+          mv contracts/openapi "$(mktemp -d)/"
+          mkdir contracts/openapi
+          dotnet build src/Plans/Plans.Api/Plans.Api.csproj -c Release
+          dotnet build src/Usage/Usage.Api/Usage.Api.csproj -c Release
+          dotnet build src/Enforcement/Enforcement.Api/Enforcement.Api.csproj -c Release
+
+      - name: Compare generated OpenAPI specs
+        run: |
+          # Include new specs in the diff while leaving deletions unstaged.
+          git add --intent-to-add --ignore-removal --force -- contracts/openapi/
+          git diff --exit-code -- contracts/openapi/
+
   # Single required status check. Always runs so branch protection never gets
   # stuck pending on a path-filtered skip; fails only if a job that actually
   # ran did not succeed. Skipped jobs (wrong tier) are treated as passing.
   ci-gate:
     name: CI Gate
-    needs: [unit-tests, integration-tests, bff]
+    needs: [changes, unit-tests, integration-tests, bff, openapi-drift]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Verify tier jobs
         run: |
+          changes='${{ needs.changes.result }}'
           unit='${{ needs.unit-tests.result }}'
           integration='${{ needs.integration-tests.result }}'
           bff='${{ needs.bff.result }}'
-          echo "unit-tests=$unit integration-tests=$integration bff=$bff"
-          for r in "$unit" "$integration" "$bff"; do
+          openapi='${{ needs.openapi-drift.result }}'
+          echo "changes=$changes unit-tests=$unit integration-tests=$integration bff=$bff openapi-drift=$openapi"
+          for r in "$changes" "$unit" "$integration" "$bff" "$openapi"; do
             if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then
               echo "A tier job did not succeed."
               exit 1
