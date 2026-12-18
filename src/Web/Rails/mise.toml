@@ -1,0 +1,3 @@
+# Read the pinned Ruby from .ruby-version, the single source of truth.
+[settings]
+idiomatic_version_file_enable_tools = ["ruby"]
