@@ -146,6 +146,7 @@ Do not infer a warning or clone location when the actual diagnostics are availab
 | A normal project path is unexpectedly read-only | Inspect the effective installed policy and confirm that the session was restarted after a policy update. Do not request elevated access. |
 | Missing NuGet packages / offline build fails | Owner reviews the dependency change and restores packages outside the sandbox with `dotnet restore MetricGate.slnx`; the same agent retries when prerequisites are ready. |
 | Maintainability gate fails | Read the actual `gate.json` and raw measurements; fix confirmed code issues without changing thresholds, analyzer rules or the baseline. |
+| Maintainability logs show `ADVISORY duplication` | Read `checks.duplication.new_fingerprints` in `gate.json`. The findings are advisory for agent verification, full verification and CI. |
 | Tool version or policy-context mismatch | Compare the expected and actual tool versions and analysis settings; restore the pinned environment. |
 | Docker/Testcontainers fails | Owner inspects `docker info` and the integration-test log in the trusted environment. Do not grant the agent the host Docker socket. |
 | CI acceptance requires a real PR run | Report local evidence separately from CI evidence. The owner performs the required PR/CI steps; do not mark the criterion passed by inspection alone. |

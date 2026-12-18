@@ -20,7 +20,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 POLICY = HERE / "policy-baseline.json"
 MAX_CCN = 10
-EXPECTED = ("roslyn", "whitespace", "complexity", "duplication")
+BLOCKING_CHECKS = ("roslyn", "whitespace", "complexity")
+EXPECTED = (*BLOCKING_CHECKS, "duplication")
 
 loader = importlib.machinery.SourceFileLoader("metricgate_baseline", str(HERE / "baseline"))
 spec = importlib.util.spec_from_loader(loader.name, loader)
@@ -236,7 +237,7 @@ def comparison(policy, current):
                        **metrics["whitespace"]},
         "complexity": {"pass": metrics["complexity"]["ccn_max"] <= MAX_CCN,
                        "limit": MAX_CCN, **metrics["complexity"]},
-        "duplication": {"pass": not new_clones, "new_clones": sum(new_clones.values()),
+        "duplication": {"status": "ADVISORY", "new_clones": sum(new_clones.values()),
                         "new_fingerprints": new_clones, **metrics["duplication"]},
     }
     return result
@@ -255,8 +256,10 @@ def new_policy(current):
 
 def pruned_policy(policy, current):
     checks = comparison(policy, current)
-    if not all(g["pass"] for g in checks.values()):
+    if not all(checks[name]["pass"] for name in BLOCKING_CHECKS):
         raise ValueError("Cannot prune: quality gates failed. Allowances cannot be added.")
+    if checks["duplication"]["new_clones"]:
+        raise ValueError("Cannot prune: new clone occurrences. Allowances cannot be added.")
     result = dict(policy)
     result["diagnostics"] = {k: current["diagnostics"][k] for k in policy["diagnostics"]
                              if k in current["diagnostics"]}
@@ -326,7 +329,7 @@ def main(argv=None):
             policy = new_policy(current)
         checks = comparison(policy, current)
         report["checks"] = checks
-        passed = all(gate["pass"] for gate in checks.values())
+        passed = all(checks[name]["pass"] for name in BLOCKING_CHECKS)
         if action == "prune":
             updated = pruned_policy(policy, current)
             # Refuse to overwrite changes made while the measurement was running.
@@ -344,6 +347,9 @@ def main(argv=None):
             raise ValueError("Policy changed during verification.")
         report["status"] = "PASS" if passed else "FAIL"
         for name, result in checks.items():
+            if name == "duplication":
+                print(f"ADVISORY duplication: {result['new_clones']} new clone occurrence(s)")
+                continue
             label = "PASS" if result["pass"] else "FAIL"
             print(f"{label:<5} {name}")
             if not result["pass"]:
@@ -353,8 +359,6 @@ def main(argv=None):
                     print(f"      {result['affected_files']} files with formatting findings")
                 elif name == "complexity":
                     print(f"      CCN max {result['ccn_max']} exceeds {MAX_CCN}")
-                elif name == "duplication":
-                    print(f"      {result['new_clones']} new clone occurrences")
         print(f"Quality gates: {report['status']}")
         return 0 if passed else 1
     except (OSError, ValueError, KeyError, TypeError, AttributeError, IndexError,

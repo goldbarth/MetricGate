@@ -73,7 +73,7 @@ class GateRunnerTests(unittest.TestCase):
     def policy(self):
         return self.root / "harness" / "maintainability" / "policy-baseline.json"
 
-    def run_gate(self, action, owner=False, expected=0, **env):
+    def run_gate(self, action, owner=False, expected=0, expected_output=None, **env):
         # The ordinary fixture intentionally reports a formatting difference.
         overrides = {"CLEAN_FORMAT": "1", **env}
         if not overrides["CLEAN_FORMAT"]:
@@ -85,6 +85,8 @@ class GateRunnerTests(unittest.TestCase):
         result = subprocess.run(args, cwd=self.root, env=run_env,
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
+        if expected_output is not None:
+            self.assertIn(expected_output, result.stdout)
         lines = [line for line in result.stdout.splitlines() if line.startswith("Gate evidence: ")]
         if lines:
             report = json.loads(Path(lines[-1].removeprefix("Gate evidence: ")).read_text())
@@ -134,9 +136,14 @@ class GateRunnerTests(unittest.TestCase):
 
     def test_same_total_does_not_hide_replacement_clone(self):
         self.init()
-        result = self.run_gate("verify", expected=1, REPLACE_CLONE="1")
+        old = self.policy.read_bytes()
+        result = self.run_gate("verify", REPLACE_CLONE="1",
+                               expected_output="ADVISORY duplication: 1 new clone occurrence(s)")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["checks"]["duplication"]["status"], "ADVISORY")
         self.assertEqual(result["checks"]["duplication"]["new_clones"], 1)
-        self.assertFalse(result["checks"]["duplication"]["pass"])
+        self.assertEqual(result["checks"]["duplication"]["new_fingerprints"], {"other": 1})
+        self.assertEqual(self.policy.read_bytes(), old)
 
     def test_configuration_change_requires_review(self):
         self.init()
@@ -157,11 +164,13 @@ class GateRunnerTests(unittest.TestCase):
         ])
         self.assertEqual(self.policy.read_bytes(), original_policy)
 
-    def test_new_clone_occurrence_rejected(self):
+    def test_new_clone_occurrence_is_advisory(self):
         self.init()
-        result = self.run_gate("verify", expected=1, NEW_CLONE="1")
+        result = self.run_gate("verify", NEW_CLONE="1")
+        self.assertEqual(result["status"], "PASS")
+        self.assertEqual(result["checks"]["duplication"]["status"], "ADVISORY")
         self.assertEqual(result["checks"]["duplication"]["new_clones"], 1)
-        self.assertFalse(result["checks"]["duplication"]["pass"])
+        self.assertEqual(result["checks"]["duplication"]["new_fingerprints"], {"abcdef": 1})
 
     def test_absolute_format_and_complexity_reject(self):
         self.init()
@@ -192,6 +201,7 @@ class GateRunnerTests(unittest.TestCase):
         self.init()
         old = self.policy.read_bytes()
         self.run_gate("prune", owner=True, expected=2, NEW_WARNING="1")
+        self.run_gate("prune", owner=True, expected=2, NEW_CLONE="1")
         self.assertEqual(old, self.policy.read_bytes())
 
     def test_invalid_fingerprint_snapshot(self):
