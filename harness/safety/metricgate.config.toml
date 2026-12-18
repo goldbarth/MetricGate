@@ -87,3 +87,16 @@ LANG = "include"
 TMPDIR = "include"
 DOTNET_ROOT = "include"
 NUGET_PACKAGES = "include"
+
+# Stop gate: asks for current verification evidence before the agent finishes.
+# Codex runs new or changed hooks only after review: trust it once with /hooks.
+[features]
+hooks = true
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = "./harness/safety/stop-gate"
+timeout = 60
+statusMessage = "Checking MetricGate verification evidence"

@@ -19,7 +19,7 @@ public sealed class EnforcementPipelineTests : IAsyncLifetime
     private RedisQuotaCounter _quotaCounter = null!;
     private IUsageEventPublisher _eventPublisher = null!;
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _container.StartAsync();
         _redis = await ConnectionMultiplexer.ConnectAsync(_container.GetConnectionString());
@@ -28,7 +28,7 @@ public sealed class EnforcementPipelineTests : IAsyncLifetime
         _eventPublisher = new NoopUsageEventPublisher();
     }
 
-    public async Task DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         _redis.Dispose();
         await _container.DisposeAsync();

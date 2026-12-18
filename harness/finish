@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Owner entrypoint: review an agent's result and, on request, ship it as a PR.
+
+Without options it prints the changed files, review flags and the evidence
+status, and exits 0 only when the change is ready. With --ship it asks for
+confirmation, then commits all shown changes, pushes the branch and opens a PR.
+"""
+import argparse
+import subprocess
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workflow  # noqa: E402
+
+ROOT = workflow.ROOT
+PROTECTED_BRANCHES = {"main", "master", "HEAD"}
+
+
+def assess(root: Path) -> dict:
+    base = workflow.base_commit(root)
+    changes = workflow.changed_paths(root, base)
+    required = any(workflow.dotnet_relevant(p) for p in changes)
+    current, newest = workflow.find_evidence(root) if required else (None, None)
+    return {"branch": workflow.git(root, "rev-parse", "--abbrev-ref", "HEAD").strip(),
+            "base": base, "changes": changes,
+            "flags": workflow.review_flags(root, base, changes),
+            "evidence_required": required, "evidence": current, "newest": newest,
+            "ready": bool(changes) and (not required or current is not None)}
+
+
+def evidence_line(result: dict) -> str:
+    if not result["evidence_required"]:
+        return "not required (no .NET-relevant changes)"
+    current = result["evidence"]
+    if current:
+        return f"{current['status']} for the current working tree ({current['path']})"
+    newest = result["newest"]
+    if newest is None:
+        return "MISSING: no verification report found"
+    state = "STALE" if newest["passed"] else newest["status"]
+    return f"{state}: {newest['path']}"
+
+
+def print_summary(result: dict) -> None:
+    print(f"Branch: {result['branch']} (base {result['base'][:12]})")
+    print(f"Changed files ({len(result['changes'])}):")
+    for path, status in sorted(result["changes"].items()):
+        print(f"  {status} {path}")
+    print("Review flags:" if result["flags"] else "Review flags: none")
+    for label, detail in result["flags"]:
+        print(f"  - {label}: {detail}")
+    print(f"Evidence: {evidence_line(result)}")
+    print("Ready to ship." if result["ready"] else "Not ready to ship.")
+
+
+def pr_body(result: dict) -> str:
+    lines = []
+    issue = workflow.issue_from_branch(result["branch"])
+    if issue:
+        lines += [f"Closes #{issue}", ""]
+    lines += ["## Verification", ""]
+    current = result["evidence"]
+    if current:
+        lines.append(f"- Local: `{current['status']}` ({current['scope']}).")
+    elif not result["evidence_required"]:
+        lines.append("- Local: no .NET-relevant changes.")
+    lines.append("- Full verification: CI Gate.")
+    if result["flags"]:
+        lines += ["", "## Review flags", ""]
+        lines += [f"- {label}: {detail}" for label, detail in result["flags"]]
+    return "\n".join(lines) + "\n"
+
+
+def run(*argv: str) -> str:
+    print("+ " + " ".join(argv), flush=True)
+    return subprocess.run(argv, cwd=ROOT, check=True, capture_output=True, text=True).stdout
+
+
+def ship(result: dict, message: str) -> int:
+    branch = result["branch"]
+    if branch in PROTECTED_BRANCHES:
+        print(f"finish: refusing to ship from {branch}; use an issue branch", file=sys.stderr)
+        return 1
+    if not result["ready"]:
+        print("finish: not ready; resolve the evidence status first", file=sys.stderr)
+        return 1
+    if not sys.stdin.isatty():
+        print("finish: --ship needs an interactive confirmation", file=sys.stderr)
+        return 1
+    answer = input(f"Commit all files listed above, push {branch} and open a PR? [y/N] ")
+    if answer.strip().lower() not in {"y", "yes"}:
+        print("Aborted.")
+        return 1
+    try:
+        if workflow.git(ROOT, "status", "--porcelain").strip():
+            run("git", "add", "-A")
+            run("git", "commit", "-m", message)
+        run("git", "push", "-u", "origin", branch)
+        existing = subprocess.run(["gh", "pr", "view", branch, "--json", "url", "-q", ".url"],
+                                  cwd=ROOT, capture_output=True, text=True)
+        if existing.returncode == 0 and existing.stdout.strip():
+            print(f"PR already open: {existing.stdout.strip()}")
+        else:
+            title = message.splitlines()[0]
+            print(run("gh", "pr", "create", "--base", "main", "--head", branch,
+                      "--title", title, "--body", pr_body(result)).strip())
+    except subprocess.CalledProcessError as exc:
+        print(f"finish: {' '.join(exc.cmd)} failed:\n{exc.stderr}", file=sys.stderr)
+        return 1
+    print("Watch the CI Gate on the PR; it runs the full catalogue.")
+    return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="./harness/finish", description=__doc__.splitlines()[0])
+    parser.add_argument("--ship", action="store_true",
+                        help="commit, push and open a PR after confirmation")
+    parser.add_argument("-m", "--message", help="commit message and PR title (with --ship)")
+    args = parser.parse_args()
+    if args.ship and not args.message:
+        parser.error("--ship requires -m/--message")
+    result = assess(ROOT)
+    print_summary(result)
+    if args.ship:
+        return ship(result, args.message)
+    return 0 if result["ready"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

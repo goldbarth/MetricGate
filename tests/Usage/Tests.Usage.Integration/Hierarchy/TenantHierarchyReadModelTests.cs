@@ -20,14 +20,14 @@ public sealed class TenantHierarchyReadModelTests : IAsyncLifetime
     private readonly Guid _reseller = Guid.NewGuid();
     private readonly Guid _customer = Guid.NewGuid();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
     }
 
-    public async Task DisposeAsync() => await _postgres.DisposeAsync();
+    public async ValueTask DisposeAsync() => await _postgres.DisposeAsync();
 
     // ── Subtree query ──
 

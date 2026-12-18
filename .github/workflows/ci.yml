@@ -30,6 +30,7 @@ jobs:
       backend: ${{ steps.filter.outputs.backend }}
       bff: ${{ steps.filter.outputs.bff }}
       openapi: ${{ steps.filter.outputs.openapi }}
+      harness: ${{ steps.filter.outputs.harness }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -47,9 +48,22 @@ jobs:
               - 'src/Usage/**'
               - 'tests/**'
               - 'MetricGate.slnx'
+              - 'global.json'
+              - 'Directory.Build.props'
+              - 'Directory.Build.targets'
+              - 'Directory.Packages.props'
+              - 'nuget.config'
               - '.github/workflows/ci.yml'
+            # bff: also its tests and the shared build inputs, so the CI Gate
+            # covers every registered check.
             bff:
               - 'src/Bff/**'
+              - 'tests/Bff/**'
+              - 'global.json'
+              - 'Directory.Build.props'
+              - 'Directory.Build.targets'
+              - 'Directory.Packages.props'
+              - 'nuget.config'
               - '.github/workflows/ci.yml'
             openapi:
               - 'src/Plans/**'
@@ -59,6 +73,20 @@ jobs:
               - 'Directory.Build.props'
               - 'Directory.Build.targets'
               - 'global.json'
+              - '.github/workflows/ci.yml'
+            # harness: the maintainability gate builds every C# project, so
+            # any source or build input can change its result.
+            harness:
+              - 'harness/**'
+              - 'src/**'
+              - 'tests/**'
+              - 'MetricGate.slnx'
+              - 'global.json'
+              - 'Directory.Build.props'
+              - 'Directory.Build.targets'
+              - 'Directory.Packages.props'
+              - 'nuget.config'
+              - '.editorconfig'
               - '.github/workflows/ci.yml'
 
   unit-tests:
@@ -104,9 +132,9 @@ jobs:
             tests/Usage/Tests.Usage.Unit/Tests.Usage.Unit.csproj \
             tests/Architecture/Tests.Architecture/Tests.Architecture.csproj; do
             name=$(basename "$proj" .csproj)
-            dotnet test "$proj" -c Release --no-build \
-              --logger "trx;LogFileName=$name.trx" \
-              --results-directory ./test-results || status=1
+            dotnet test --project "$proj" -c Release --no-build \
+              --results-directory ./test-results \
+              --report-xunit-trx --report-xunit-trx-filename "$name.trx" || status=1
           done
           exit $status
 
@@ -161,9 +189,9 @@ jobs:
             tests/Enforcement/Tests.Enforcement.Integration/Tests.Enforcement.Integration.csproj \
             tests/Usage/Tests.Usage.Integration/Tests.Usage.Integration.csproj; do
             name=$(basename "$proj" .csproj)
-            dotnet test "$proj" -c Release --no-build \
-              --logger "trx;LogFileName=$name.trx" \
-              --results-directory ./test-results || status=1
+            dotnet test --project "$proj" -c Release --no-build \
+              --results-directory ./test-results \
+              --report-xunit-trx --report-xunit-trx-filename "$name.trx" || status=1
           done
           exit $status
 
@@ -222,9 +250,9 @@ jobs:
           status=0
           for proj in "${projects[@]}"; do
             name=$(basename "$proj" .csproj)
-            dotnet test "$proj" -c Release \
-              --logger "trx;LogFileName=$name.trx" \
-              --results-directory ./test-results || status=1
+            dotnet test --project "$proj" -c Release \
+              --results-directory ./test-results \
+              --report-xunit-trx --report-xunit-trx-filename "$name.trx" || status=1
           done
           exit $status
 
@@ -269,12 +297,66 @@ jobs:
           git add --intent-to-add --ignore-removal --force -- contracts/openapi/
           git diff --exit-code -- contracts/openapi/
 
+  harness:
+    name: Harness & Maintainability Gates
+    needs: changes
+    if: needs.changes.outputs.harness == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.12.12"
+
+      - name: Install pinned analysis tools
+        # Versions must match the context recorded in policy-baseline.json.
+        run: |
+          uv tool install 'lizard==1.26.1'
+          uv tool install 'jscpd==5.4.2'
+          uv tool dir --bin >> "$GITHUB_PATH"
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          restore-keys: |
+            ${{ runner.os }}-nuget-
+
+      - name: Restore
+        run: dotnet restore MetricGate.slnx
+
+      - name: Harness self-tests
+        run: python3 -m unittest discover -s harness/tests -v
+
+      - name: Maintainability gates
+        run: ./harness/maintainability/gate verify
+
+      - name: Upload maintainability evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: maintainability-evidence
+          path: harness/results/
+          if-no-files-found: ignore
+
   # Single required status check. Always runs so branch protection never gets
   # stuck pending on a path-filtered skip; fails only if a job that actually
   # ran did not succeed. Skipped jobs (wrong tier) are treated as passing.
   ci-gate:
     name: CI Gate
-    needs: [changes, unit-tests, integration-tests, bff, openapi-drift]
+    needs: [changes, unit-tests, integration-tests, bff, openapi-drift, harness]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -285,8 +367,9 @@ jobs:
           integration='${{ needs.integration-tests.result }}'
           bff='${{ needs.bff.result }}'
           openapi='${{ needs.openapi-drift.result }}'
-          echo "changes=$changes unit-tests=$unit integration-tests=$integration bff=$bff openapi-drift=$openapi"
-          for r in "$changes" "$unit" "$integration" "$bff" "$openapi"; do
+          harness='${{ needs.harness.result }}'
+          echo "changes=$changes unit-tests=$unit integration-tests=$integration bff=$bff openapi-drift=$openapi harness=$harness"
+          for r in "$changes" "$unit" "$integration" "$bff" "$openapi" "$harness"; do
             if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then
               echo "A tier job did not succeed."
               exit 1

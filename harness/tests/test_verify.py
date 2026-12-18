@@ -1,6 +1,8 @@
 """Contract tests for the sensor runner; no .NET runtime or Docker needed."""
 import json
+import os
 import runpy
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -11,6 +13,15 @@ module = runpy.run_path(str(VERIFY))
 load_checks = module["load_checks"]
 trx_counters = module["trx_counters"]
 run_check = module["run_check"]
+source_state = module["source_state"]
+check_evidence = module["check_evidence"]
+write_report = module["write_report"]
+prune_runs = module["prune_runs"]
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                           *args], cwd=repo, check=True, capture_output=True, text=True).stdout
 
 
 class SensorRunnerTests(unittest.TestCase):
@@ -92,6 +103,22 @@ class SensorRunnerTests(unittest.TestCase):
         result = run_check(check, {}, self.dir, self.root)
         self.assertEqual(result["status"], "NOT_RUN")
 
+    def test_prune_keeps_newest_runs_and_foreign_entries(self):
+        names = [f"20261218T1000{i:02d}Z-run{i}" for i in range(5)]
+        names += ["maintainability-gate-20261218T100000Z-old", "maintainability-20261218T100001Z-b"]
+        for offset, name in enumerate(names):
+            path = self.root / name
+            path.mkdir()
+            os.utime(path, (1000 + offset, 1000 + offset))
+        (self.root / "keep-me").mkdir()
+        (self.root / "20261218T100000Z-file").write_text("not a run directory")
+        prune_runs(self.root, keep=3)
+        remaining = sorted(p.name for p in self.root.iterdir())
+        self.assertEqual(remaining, sorted([
+            "20261218T100004Z-run4", "maintainability-gate-20261218T100000Z-old",
+            "maintainability-20261218T100001Z-b", "keep-me", "results",
+            "20261218T100000Z-file"]))
+
     def test_catalogue_rejects_duplicate_ids(self):
         check = {"id": "test", "kind": "command", "category": "maintainability", "argv": ["true"]}
         path = self.root / "checks.json"
@@ -106,6 +133,96 @@ class SensorRunnerTests(unittest.TestCase):
         path.write_text(json.dumps([check]))
         with self.assertRaises(ValueError):
             load_checks(path)
+
+
+class SourceStateTests(unittest.TestCase):
+    """Evidence must identify one working tree, by content only."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.repo = Path(self.temp.name)
+        git(self.repo, "init", "-q")
+        (self.repo / ".gitignore").write_text("ignored/\n")
+        (self.repo / "a.txt").write_text("one\n")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "init")
+
+    def digest(self):
+        return source_state(self.repo)["worktree_sha256"]
+
+    def test_clean_tree(self):
+        state = source_state(self.repo)
+        self.assertFalse(state["dirty"])
+        self.assertEqual(state["head"], git(self.repo, "rev-parse", "HEAD").strip())
+
+    def test_content_changes_alter_the_digest(self):
+        clean = self.digest()
+        (self.repo / "a.txt").write_text("two\n")
+        self.assertNotEqual(self.digest(), clean)
+        (self.repo / "a.txt").write_text("one\n")
+        self.assertEqual(self.digest(), clean)
+        (self.repo / "new.txt").write_text("x")
+        self.assertNotEqual(self.digest(), clean)
+        (self.repo / "new.txt").unlink()
+        (self.repo / "a.txt").unlink()
+        self.assertNotEqual(self.digest(), clean)
+
+    def test_mode_change_alters_the_digest(self):
+        clean = self.digest()
+        (self.repo / "a.txt").chmod(0o755)
+        self.assertNotEqual(self.digest(), clean)
+
+    def test_digest_is_independent_of_index_and_commits(self):
+        (self.repo / "a.txt").write_text("two\n")
+        (self.repo / "b.txt").write_text("new\n")
+        dirty = self.digest()
+        git(self.repo, "add", "-A")
+        self.assertEqual(self.digest(), dirty)
+        git(self.repo, "commit", "-q", "-m", "change")
+        self.assertEqual(self.digest(), dirty)
+        self.assertFalse(source_state(self.repo)["dirty"])
+
+    def test_ignored_and_empty_untracked_files_are_excluded(self):
+        clean = self.digest()
+        (self.repo / "ignored").mkdir()
+        (self.repo / "ignored/build.out").write_text("artifact")
+        (self.repo / ".mcp.json").write_text("")  # sandbox placeholder
+        self.assertEqual(self.digest(), clean)
+
+    @unittest.skipIf(os.geteuid() == 0, "root bypasses file permissions")
+    def test_read_denied_tracked_file_keeps_its_index_entry(self):
+        clean = self.digest()
+        path = self.repo / "a.txt"
+        path.write_text("")  # sandbox mask: empty and unreadable
+        path.chmod(0)
+        self.addCleanup(path.chmod, 0o644)
+        self.assertEqual(self.digest(), clean)
+
+    def test_outside_a_repository_fails(self):
+        with tempfile.TemporaryDirectory() as other:
+            with self.assertRaises(subprocess.CalledProcessError):
+                source_state(Path(other))
+
+    def report(self, status="AGENT_ACCEPTED", unchanged=True):
+        out = self.repo / "ignored"
+        out.mkdir(exist_ok=True)
+        write_report(out, [], status, True, [], source_state(self.repo), unchanged)
+        return out / "report.json"
+
+    def test_check_evidence(self):
+        path = self.report()
+        self.assertEqual(check_evidence(path, self.repo), 0)
+        (self.repo / "a.txt").write_text("two\n")
+        self.assertEqual(check_evidence(path, self.repo), 1)
+
+    def test_check_evidence_rejects_failed_or_unbound_reports(self):
+        self.assertEqual(check_evidence(self.report("AGENT_REJECTED"), self.repo), 1)
+        self.assertEqual(check_evidence(self.report(unchanged=False), self.repo), 2)
+        legacy = self.repo / "ignored/legacy.json"
+        legacy.write_text(json.dumps({"schema_version": 1, "status": "ACCEPTED"}))
+        self.assertEqual(check_evidence(legacy, self.repo), 2)
+        self.assertEqual(check_evidence(self.repo / "missing.json", self.repo), 2)
 
 
 if __name__ == "__main__":

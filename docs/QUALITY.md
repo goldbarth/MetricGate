@@ -194,8 +194,11 @@ Local verification complements CI but does not replace it.
 ## Harness Integration
 
 For .NET application changes, run `./harness/verify --agent` in the restricted session and diagnose failures from the generated evidence.
-Full acceptance requires `./harness/verify` in the owner-reviewed test environment.
+Full acceptance requires a passing CI Gate, which runs every registered check, including the integration tests, harness self-tests and maintainability gates.
+`./harness/verify` runs the full catalogue locally to diagnose failures.
 Agent results cover only the reported scope.
+Each report records the verified source state.
+`./harness/verify --check-evidence <report>` confirms that a passing report matches the current working tree.
 Any required checks that remain unexecuted are `NOT_RUN` and block completion.
 See the [harness README](../harness/README.md) for commands, scope and evidence.
 

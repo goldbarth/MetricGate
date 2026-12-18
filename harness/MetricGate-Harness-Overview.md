@@ -82,6 +82,7 @@ flowchart TB
 | Maintainability Baseline | Measures the existing quality state and records measurement data | `harness/maintainability/baseline` |
 | Quality Gates & Ratchet | Enforces Roslyn, formatting and complexity rules, reports duplication, and permits controlled removal of resolved allowances | `harness/maintainability/gate`, `policy-baseline.json` |
 | Safety Layer | Restricts the permissions available to agents | `harness/safety/`, `harness/AGENTS.md` |
+| Owner Workflow | Starts an agent per issue, sends it back without current evidence, and prepares review and PR | `harness/start`, `harness/safety/stop-gate`, `harness/finish` |
 
 ## 3. From issue to verified change
 
@@ -123,14 +124,16 @@ config:
     .edgeLabel text { fill: #71e2ca; }
 ---
 flowchart TD
-    A[Owner assigns issue] --> B[One coding agent implements the change]
+    A[Owner: harness/start] --> B[One coding agent implements the change]
     B --> D[Agent runs checks for the affected scope]
     D -->|Fixable defect| B
-    D -->|Results and blocked checks| F[Agent reports evidence]
+    D --> G[Stop gate: current evidence?]
+    G -->|missing or stale| D
+    G -->|current or blocker reported| F[Agent reports evidence]
     F -. complex or sensitive change .-> R[Optional independent review]
-    F --> H[Owner reviews results]
+    F --> H[Owner: harness/finish<br/>review flags and diff]
     R --> H
-    H --> I[Complete applicable acceptance checks and CI]
+    H --> I[harness/finish --ship<br/>PR and CI Gate]
     I -->|Diagnostics available| B
     I -->|Criteria met| M[Accept change]
     classDef done fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
@@ -142,6 +145,7 @@ flowchart TD
 ```
 
 One agent handles the issue from implementation through diagnosis and correction.
+The stop gate sends the agent back once when .NET-relevant files changed and no passing report matches the working tree.
 Optional review uses existing evidence and focuses on the relevant design or security questions.
 
 ## 4. Verification
@@ -150,7 +154,7 @@ The [quality policy](../docs/QUALITY.md#verification-scope) determines which che
 The [check catalogue](checks.json) defines the .NET harness checks and prerequisites.
 See the [CI workflow](../.github/workflows/ci.yml) for CI scope and jobs.
 The agent runs the offline subset for .NET application changes.
-Full .NET acceptance requires the entire catalogue in an owner-reviewed environment with Testcontainers support.
+Full .NET acceptance requires the CI Gate, which runs the entire catalogue, including the Testcontainers-backed suites, harness self-tests and maintainability gates.
 
 ```mermaid
 ---
@@ -190,8 +194,8 @@ config:
     .edgeLabel text { fill: #71e2ca; }
 ---
 flowchart LR
-    START[Harness self-tests] --> BUILD[.NET Release Build]
-    BUILD --> LOCAL[Registered agent checks after build]
+    START[Harness self-tests] --> REPORT
+    BUILD[.NET Release Build] --> LOCAL[Registered agent checks after build]
     BUILD --> I[Additional full-run checks]
     LOCAL --> REPORT[report.json]
     I --> REPORT
@@ -205,13 +209,15 @@ flowchart LR
 
 A dashed teal outline identifies the additional full-run scope.
 The runner processes catalogue entries sequentially.
-Failed self-tests block the build, and a failed build blocks downstream checks.
+Harness self-tests are a separate check; a failure rejects the run without blocking the build.
+A failed build blocks downstream checks.
 This prevents tests from passing on the basis of stale build artifacts.
 
 ### Evidence and fail-closed behaviour
 
 - Each run uses a new directory under `.agent-results/` in agent mode or `harness/results/` in full mode.
-- `report.json` contains the scope, overall status, checks, commands, exit codes, and artifact references.
+- `report.json` contains the scope, overall status, verified source state, checks, commands, exit codes, durations, and artifact references.
+- A source change during the run rejects the result; `./harness/verify --check-evidence <report>` matches a passing report against the current working tree.
 - .NET test checks require fresh, valid TRX files recording actual, successful test executions.
 - Missing or invalid evidence, failed checks, and interrupted runs cannot produce a successful acceptance result.
 - Skipped tests remain visible in the TRX counters.
@@ -219,7 +225,8 @@ This prevents tests from passing on the basis of stale build artifacts.
 | Mode | Command | Success status |
 |---|---|---|
 | Agent | `./harness/verify --agent` | `AGENT_ACCEPTED` |
-| Owner | `./harness/verify` | `ACCEPTED` |
+| Owner (diagnosis) | `./harness/verify` | `ACCEPTED` |
+| CI | CI Gate | passing check |
 
 ## 5. Quality: baseline, gates, and ratchet
 
@@ -339,13 +346,15 @@ flowchart LR
         P[Harness, policy and protected metadata]
         C[Host credentials and Docker socket]
         O[Owner terminal]
-        F[Full .NET verification when required]
+        F[Local full run for diagnosis]
         DOCKER[Docker for Testcontainers]
         AG -->|read where permitted| P
         O -->|controlled changes| P
         O -->|after diff review| F
         F --> DOCKER
     end
+    CI[CI Gate: full verification]
+    O -->|harness/finish --ship| CI
     AG -. write access denied .-> P
     AG -. access denied .-> C
     classDef protected fill:#1a1e1f,stroke:#63706d,stroke-width:1px,color:#cecece,stroke-dasharray:4 4;
@@ -353,7 +362,7 @@ flowchart LR
     class P,C protected
     class O,DOCKER owner
     classDef verification fill:#0e3c36,stroke:#397d6e,stroke-width:2px,color:#f5f5f5;
-    class F verification
+    class F,CI verification
     classDef default fill:#1a1e1f,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
     linkStyle default stroke:#397d6e,stroke-width:1px;
     style HOST fill:#141718,stroke:#46514e,stroke-width:1px,color:#f5f5f5;
@@ -366,12 +375,14 @@ The profiles deny, among other things, access to the host Docker daemon, general
 The safety probe checks the effective boundaries before agentic development begins.
 
 Native profiles reduce accidental access within their documented boundaries.
-Owner verification executes build and test code and requires prior review of changes.
+A local full run executes build and test code and requires prior review of changes; CI runs the full catalogue on the pushed branch.
+The stop gate runs as an agent hook outside the sandbox and only reads Git state.
 See the [safety guide](safety/README.md) for setup, boundary checks and known limits.
 
 ## References
 
 - [Daily workflow](MetricGate-Harness-Runbook.md)
+- [Owner workflow scripts](README.md#owner-workflow)
 - [Repository instructions](../AGENTS.md)
 - [Quality policy](../docs/QUALITY.md)
 - [Verification runner](verify)

@@ -51,7 +51,12 @@ def settings():
     cache = [str(HOME / d) for d in (".nuget/packages", ".local/bin", ".local/share/uv/tools",
                                      ".local/share/mise/installs", ".local/share/mise/shims",
                                      ".dotnet")]
-    return {"disableAllHooks": True,
+    # Hooks run outside the Bash sandbox. Only the reviewed stop gate is
+    # configured here; project hooks would come from the protected .claude/.
+    stop_gate = {"type": "command", "command": str(ROOT / "harness/safety/stop-gate"),
+                 "timeout": 60}
+    return {"disableAllHooks": False,
+            "hooks": {"Stop": [{"hooks": [stop_gate]}]},
             "permissions": {"defaultMode": "dontAsk", "disableBypassPermissionsMode": "disable",
                             "blockReadsOutsideWorkingDirectories": True,
                             "blockWritesOutsideWorkingDirectories": True,
@@ -69,8 +74,12 @@ def main():
     if sys.argv[1:] == ["--print-settings"]:
         print(json.dumps(settings(), indent=2))
         return 0
-    if sys.argv[1:]:
-        print("Usage: ./harness/safety/launch-claude [--print-settings]", file=sys.stderr)
+    prompt = None
+    if len(sys.argv) == 3 and sys.argv[1] == "--prompt" and sys.argv[2].strip():
+        prompt = sys.argv[2]
+    elif sys.argv[1:]:
+        print("Usage: ./harness/safety/launch-claude [--print-settings | --prompt TEXT]",
+              file=sys.stderr)
         return 2
     # Check before starting the sandbox: never materialize missing auto-loaded
     # .NET configuration files as protected /dev/null mountpoints.
@@ -92,6 +101,8 @@ def main():
     argv = ["claude", "--setting-sources", "project", "--settings", json.dumps(settings()),
             "--permission-mode", "dontAsk", "--strict-mcp-config",
             "--mcp-config", '{"mcpServers":{}}']
+    if prompt:
+        argv += ["--", prompt]
     os.execvpe(argv[0], argv, env)
 
 

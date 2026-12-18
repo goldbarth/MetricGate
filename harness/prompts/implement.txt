@@ -1,0 +1,23 @@
+Implement the following MetricGate issue:
+
+<issue>
+{issue}
+</issue>
+
+Follow AGENTS.md and the relevant repository documentation.
+Keep changes within the issue scope and preserve unrelated changes.
+Implement the requirements and cover new or modified behaviour
+with appropriate tests.
+Select the applicable verification under docs/QUALITY.md.
+Run the applicable checks, inspect actual failures, fix confirmed
+implementation defects autonomously, and repeat affected checks.
+Review your own diff and every acceptance criterion.
+
+Return:
+- Implemented changes.
+- Acceptance criterion status and supporting evidence.
+- Verification commands, actual results and evidence paths.
+- Remaining owner actions, CI checks or capability blockers.
+
+Do not change protected policies or weaken verification to obtain
+passing results. Do not commit, push or modify GitHub resources.

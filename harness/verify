@@ -2,12 +2,15 @@
 """Run every registered MetricGate sensor and retain execution evidence."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,6 +24,18 @@ AGENT_CHECKS = {"harness-self-test", "dotnet-build", "architecture", "plans-unit
 # restricted agent environment. This changes scheduling, not build coverage.
 AGENT_MSBUILD_ARGS = ("-maxcpucount:1", "-p:UseSharedCompilation=false",
                       "--disable-build-servers")
+# Evidence directories kept per results root; older runs are removed.
+KEEP_RUNS = 30
+RUN_DIR = re.compile(r"(maintainability-(gate-)?)?\d{8}T\d{6}Z-[A-Za-z0-9_]+")
+
+
+def prune_runs(results: Path, keep: int = KEEP_RUNS) -> None:
+    """Remove all but the newest run directories created by the harness."""
+    runs = sorted((p for p in results.iterdir()
+                   if p.is_dir() and not p.is_symlink() and RUN_DIR.fullmatch(p.name)),
+                  key=lambda p: p.stat().st_mtime)
+    for stale in runs[:-keep]:
+        shutil.rmtree(stale, ignore_errors=True)
 
 
 def agent_checks(checks, run_dir):
@@ -35,8 +50,6 @@ def agent_checks(checks, run_dir):
         if check["id"] == "dotnet-build":
             check["argv"] = [*check["argv"], "--no-restore", *AGENT_MSBUILD_ARGS,
                              "--verbosity", "normal"]
-        elif check["kind"] == "dotnet-test":
-            check["agent_scope"] = True
         elif check["id"] == "maintainability-gates":
             check["argv"] = [*check["argv"], "--results-root", str(run_dir)]
     return selected, omitted
@@ -67,6 +80,55 @@ def agent_environment(run_dir):
     env["PATH"] = os.pathsep.join(paths)
     return env
 
+
+
+def source_state(root: Path) -> dict:
+    """Identify the verified source without writing Git metadata.
+
+    The digest covers path, mode and Git blob ID of every tracked and
+    non-ignored untracked file, so it depends on content only, not on the
+    index or commits. Only changed files are read: clean files use the blob ID
+    from the index, which keeps read-denied files out of the computation.
+    """
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0", GIT_TERMINAL_PROMPT="0")
+
+    def git(*args: str) -> bytes:
+        return subprocess.run(["git", *args], cwd=root, env=env, check=True,
+                              capture_output=True).stdout
+
+    head = git("rev-parse", "HEAD").decode().strip()
+    entries = {}
+    for line in git("ls-files", "-s", "-z").split(b"\0"):
+        if line:
+            meta, name = line.split(b"\t", 1)
+            mode, blob, _stage = meta.split(b" ")
+            entries[name] = (mode, blob)
+    status = git("status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames")
+    changed = {line[3:] for line in status.split(b"\0") if line}
+    for name in changed:
+        path = root / os.fsdecode(name)
+        if not os.path.lexists(path):
+            entries.pop(name, None)
+            continue
+        try:
+            if path.is_symlink():
+                mode, content = b"120000", os.fsencode(os.readlink(path))
+            elif path.is_file():
+                mode = b"100755" if path.stat().st_mode & 0o111 else b"100644"
+                content = path.read_bytes()
+            else:
+                continue  # Submodule or device mask: keep the recorded entry.
+        except PermissionError:
+            continue  # Read-denied (and write-protected) in the sandbox: keep the index entry.
+        if name not in entries and not content:
+            continue  # Empty untracked files include sandbox placeholders such as .mcp.json.
+        blob = hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest().encode()
+        entries[name] = (mode, blob)
+    digest = hashlib.sha256()
+    for name in sorted(entries):
+        mode, blob = entries[name]
+        digest.update(mode + b" " + blob + b" " + name + b"\0")
+    return {"head": head, "dirty": bool(changed), "worktree_sha256": digest.hexdigest()}
 
 
 def load_checks(path: Path) -> list[dict]:
@@ -154,13 +216,13 @@ def command_for(check: dict, run_dir: Path) -> tuple[list[str], Path | None]:
             "and not result.skipped else 1)",
         ], None
     trx = run_dir / f'{check["id"]}.trx'
+    # Run the built xunit v3 test application in process. `dotnet test` talks to
+    # test hosts over sockets or pipes, which the restricted sessions deny.
     argv = [
-        "dotnet", "test", check["project"], "-c", "Release", "--no-build",
-        "--no-restore", "--logger", f"trx;LogFileName={trx.name}",
-        "--results-directory", str(run_dir),
+        "dotnet", "run", "--project", check["project"], "-c", "Release",
+        "--no-build", "--no-restore", "--",
+        "-noColor", "-result-trx", str(trx.resolve()),
     ]
-    if check.get("agent_scope"):
-        argv.extend(AGENT_MSBUILD_ARGS)
     return argv, trx
 
 
@@ -182,6 +244,7 @@ def run_check(check: dict, statuses: dict[str, str], run_dir: Path, root: Path, 
     log = run_dir / f"{key}.log"
     record["artifacts"].append(log.name)
     print(f"RUN  {key} (log: {log})", flush=True)
+    started = time.monotonic()
     try:
         # Keep terminal output concise; retain the complete command output on disk.
         with log.open("w", encoding="utf-8") as output:
@@ -190,6 +253,8 @@ def run_check(check: dict, statuses: dict[str, str], run_dir: Path, root: Path, 
     except OSError as exc:
         record["reason"] = f"Could not execute command: {exc}"
         return record
+    finally:
+        record["duration_seconds"] = round(time.monotonic() - started, 1)
     record["exit_code"] = result.returncode
     if trx is not None and trx.exists():
         record["artifacts"].append(trx.name)
@@ -226,18 +291,48 @@ def failure_log_excerpt(log: Path, limit=4096) -> str:
     return content
 
 
-def write_report(run_dir: Path, records: list[dict], final: str, agent=False, omitted=()) -> None:
+def write_report(run_dir: Path, records: list[dict], final: str, agent=False, omitted=(),
+                 source=None, source_unchanged=None) -> None:
     report = {
-        "schema_version": 1,
+        "schema_version": 2,
         "scope": "agent-only; not full verification" if agent else "all registered sensors",
         "status": final,
         "full_verification": not agent,
+        "source": source,
+        "source_unchanged": source_unchanged,
         "omitted_checks": list(omitted),
         "checks": records,
     }
     (run_dir / "report.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
+
+
+def evidence_state(path: Path, root: Path) -> dict:
+    """Compare a report with the current source; ValueError if it is not bound."""
+    report = json.loads(path.read_text(encoding="utf-8"))
+    recorded = report.get("source")
+    if not isinstance(recorded, dict) or report.get("source_unchanged") is not True:
+        raise ValueError("report is not bound to a source state")
+    current = source_state(root)
+    status = report.get("status")
+    fresh = recorded.get("worktree_sha256") == current["worktree_sha256"]
+    return {"path": str(path), "status": status, "scope": report.get("scope"),
+            "fresh": fresh, "passed": status in {"ACCEPTED", "AGENT_ACCEPTED"},
+            "recorded_head": str(recorded.get("head", "?")), "current_head": current["head"]}
+
+
+def check_evidence(path: Path, root: Path) -> int:
+    """Accept evidence only when it passed and matches the current source."""
+    try:
+        state = evidence_state(path, root)
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+        print(f"Evidence invalid: {exc}", file=sys.stderr)
+        return 2
+    print(f"Status: {state['status']} ({state['scope']})")
+    print(f"Source: {'CURRENT' if state['fresh'] else 'STALE'} "
+          f"(recorded {state['recorded_head'][:12]}, current {state['current_head'][:12]})")
+    return 0 if state["fresh"] and state["passed"] else 1
 
 
 def main() -> int:
@@ -250,9 +345,17 @@ def main() -> int:
         for check in checks:
             print(f'{check["id"]:<28} {check["category"]}')
         return 0
+    if len(sys.argv) == 3 and sys.argv[1] == "--check-evidence":
+        return check_evidence(Path(sys.argv[2]), ROOT)
     agent = sys.argv[1:] == ["--agent"]
     if sys.argv[1:] and not agent:
-        print("Usage: ./harness/verify [--list | --agent]", file=sys.stderr)
+        print("Usage: ./harness/verify [--list | --agent | --check-evidence REPORT]",
+              file=sys.stderr)
+        return 2
+    try:
+        source = source_state(ROOT)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"Cannot identify the source state: {exc}", file=sys.stderr)
         return 2
 
     prefix = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-")
@@ -277,7 +380,7 @@ def main() -> int:
     statuses: dict[str, str] = {}
     records: list[dict] = []
     # Write a fail-closed initial report before launching commands.
-    write_report(run_dir, records, "INCOMPLETE", agent, omitted)
+    write_report(run_dir, records, "INCOMPLETE", agent, omitted, source)
     for check in checks:
         try:
             record = run_check(check, statuses, run_dir, ROOT, env)
@@ -290,7 +393,8 @@ def main() -> int:
                     "status": "NOT_RUN", "reason": "Verification interrupted.",
                     "exit_code": None, "artifacts": [],
                 })
-            write_report(run_dir, records, "AGENT_REJECTED" if agent else "REJECTED", agent, omitted)
+            write_report(run_dir, records, "AGENT_REJECTED" if agent else "REJECTED",
+                         agent, omitted, source)
             return 130
         statuses[check["id"]] = record["status"]
         records.append(record)
@@ -303,12 +407,23 @@ def main() -> int:
                       flush=True)
                 print(excerpt, flush=True)
                 print("--- end diagnostic excerpt ---", flush=True)
-        write_report(run_dir, records, "INCOMPLETE", agent, omitted)
-    accepted = bool(records) and all(record["status"] == "PASS" for record in records)
+        write_report(run_dir, records, "INCOMPLETE", agent, omitted, source)
+    try:
+        unchanged = source_state(ROOT)["worktree_sha256"] == source["worktree_sha256"]
+    except (OSError, subprocess.CalledProcessError):
+        unchanged = False
+    if not unchanged:
+        # Evidence for a moving target proves nothing; tracked build outputs
+        # that differ from the committed files also end up here.
+        print("Source changed during verification; evidence is not bound to one state.",
+              file=sys.stderr)
+    accepted = (unchanged and bool(records)
+                and all(record["status"] == "PASS" for record in records))
     final = "ACCEPTED" if accepted else "REJECTED"
     if agent:
         final = "AGENT_" + final
-    write_report(run_dir, records, final, agent, omitted)
+    write_report(run_dir, records, final, agent, omitted, source, unchanged)
+    prune_runs(results)
     print(f"\nRegistered sensors: {final}")
     print(f"Evidence: {run_dir / 'report.json'}")
     return 0 if accepted else 1

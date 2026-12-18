@@ -20,6 +20,13 @@ verify = importlib.util.module_from_spec(spec)
 loader.exec_module(verify)
 
 
+def git_commit_all(repo):
+    for args in (["init", "-q"], ["add", "-A"],
+                 ["-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                  "commit", "-q", "-m", "fixture"]):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
 class SafetyScopeTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -37,13 +44,17 @@ class SafetyScopeTests(unittest.TestCase):
         self.assertIn("--disable-build-servers", build["argv"])
         self.assertIn("-maxcpucount:1", build["argv"])
         self.assertIn("-p:UseSharedCompilation=false", build["argv"])
+        # Test applications run directly in both modes: `dotnet test` needs
+        # socket or pipe IPC that the restricted sessions deny.
         unit = next(x for x in selected if x["id"] == "plans-unit")
-        command, _ = verify.command_for(unit, self.out)
-        self.assertIn("-maxcpucount:1", command)
-        self.assertIn("-p:UseSharedCompilation=false", command)
+        command, trx = verify.command_for(unit, self.out)
         original_unit = next(x for x in self.catalogue if x["id"] == "plans-unit")
         original_command, _ = verify.command_for(original_unit, self.out)
-        self.assertNotIn("-maxcpucount:1", original_command)
+        self.assertEqual(command, original_command)
+        self.assertEqual(command[:2], ["dotnet", "run"])
+        self.assertNotIn("test", command)
+        self.assertIn("--no-build", command)
+        self.assertEqual(command[command.index("-result-trx") + 1], str(trx.resolve()))
         gate = next(x for x in selected if x["id"] == "maintainability-gates")
         self.assertEqual(gate["argv"][-2:], ["--results-root", str(self.out)])
         original = next(x for x in self.catalogue if x["id"] == "dotnet-build")
@@ -83,6 +94,7 @@ class SafetyScopeTests(unittest.TestCase):
         shutil.copy2(HARNESS / "verify", h / "verify")
         shutil.copy2(HARNESS / "checks.json", h / "checks.json")
         (h / "tests").mkdir()
+        (repo / ".gitignore").write_text(".agent-results/\n__pycache__/\nresults/\n")
         (h / "tests/test_stub.py").write_text(
             "import unittest\nclass Stub(unittest.TestCase):\n"
             "    def test_pass(self): self.assertTrue(True)\n")
@@ -109,23 +121,25 @@ locks = runtime / ".dotnet" / "shm"
 locks.mkdir(parents=True, exist_ok=True)
 (locks / "fixture-lock").write_text("private fixture mutex")
 args = sys.argv[1:]
-assert "-maxcpucount:1" in args
-assert "-p:UseSharedCompilation=false" in args
-assert "--disable-build-servers" in args
 assert os.environ["DOTNET_CLI_WORKLOAD_UPDATE_NOTIFY_DISABLE"] == "true"
 assert os.environ["METRICGATE_AGENT_VERIFY"] == "1"
 if args[0] == "build":
+    if os.environ.get("FIXTURE_TOUCH_SOURCE"):
+        Path("harness/checks.json").write_text(Path("harness/checks.json").read_text() + " ")
     assert "--no-restore" in args
-elif args[0] == "test":
-    path = args[1]
-    assert "Integration" not in path
-    filename = args[args.index("--logger")+1].split("=", 1)[1]
-    out = Path(args[args.index("--results-directory")+1])
-    (out / filename).write_text('<TestRun><ResultSummary><Counters total="1" executed="1" passed="1" failed="0" /></ResultSummary></TestRun>')
+    assert "-maxcpucount:1" in args
+    assert "-p:UseSharedCompilation=false" in args
+    assert "--disable-build-servers" in args
+elif args[0] == "run":
+    assert "Integration" not in args[args.index("--project")+1]
+    assert "--no-build" in args
+    trx = Path(args[args.index("-result-trx")+1])
+    trx.write_text('<TestRun><ResultSummary><Counters total="1" executed="1" passed="1" failed="0" /></ResultSummary></TestRun>')
 else:
     sys.exit(99)
 """)
         dotnet.chmod(0o755)
+        git_commit_all(repo)
         host_runtime = self.out / "host-runtime"
         host_runtime.mkdir(mode=0o700)
         env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"],
@@ -139,6 +153,9 @@ else:
         report = json.loads(paths[0].read_text())
         self.assertFalse(report["full_verification"])
         self.assertEqual(report["status"], "AGENT_ACCEPTED")
+        self.assertTrue(report["source_unchanged"])
+        self.assertEqual(report["source"], verify.source_state(repo))
+        self.assertTrue(all("duration_seconds" in check for check in report["checks"]))
         self.assertEqual(len(report["checks"]), 8)
         self.assertEqual(len(report["omitted_checks"]), 4)
         self.assertTrue((paths[0].parent / "xdg-runtime/.dotnet/shm/fixture-lock").is_file())
@@ -156,7 +173,9 @@ else:
         self.assertIn("Registered sensors: AGENT_REJECTED", rejected.stdout)
         self.assertIn("fixture failure detail", rejected.stdout)
         self.assertIn("harness-self-test: diagnostic log excerpt", rejected.stdout)
-        self.assertIn("NOT_RUN  dotnet-build", rejected.stdout)
+        # A failing self-test rejects the run but no longer blocks the build;
+        # CI runs the self-tests as their own job.
+        self.assertIn("PASS     dotnet-build", rejected.stdout)
         self.assertFalse((h / "results").exists())
         reports = list(repo.glob(".agent-results/*/report.json"))
         self.assertEqual(len(reports), 2)
@@ -164,6 +183,21 @@ else:
         self.assertEqual(json.loads(rejected_report.read_text())["status"], "AGENT_REJECTED")
         self.assertIn("fixture failure detail",
                       (rejected_report.parent / "harness-self-test.log").read_text())
+
+        # A source change during the run invalidates otherwise passing evidence.
+        (h / "tests/test_stub.py").write_text(
+            "import unittest\nclass Stub(unittest.TestCase):\n"
+            "    def test_pass(self): self.assertTrue(True)\n")
+        moving = subprocess.run([sys.executable, str(h / "verify"), "--agent"], cwd=repo,
+                                env=dict(env, FIXTURE_TOUCH_SOURCE="1"),
+                                text=True, capture_output=True)
+        self.assertEqual(moving.returncode, 1, moving.stdout + moving.stderr)
+        self.assertIn("Source changed during verification", moving.stderr)
+        newest = max(repo.glob(".agent-results/*/report.json"), key=lambda p: p.stat().st_mtime)
+        moving_report = json.loads(newest.read_text())
+        self.assertEqual(moving_report["status"], "AGENT_REJECTED")
+        self.assertFalse(moving_report["source_unchanged"])
+        self.assertTrue(all(c["status"] == "PASS" for c in moving_report["checks"]))
 
     def test_failure_excerpt_is_bounded_and_strips_control_characters(self):
         log = self.out / "failure.log"
@@ -224,6 +258,10 @@ class NativeConfigTests(unittest.TestCase):
         for name in (".aws/**", ".env", "**/.env", "**/.env.*", "**/*.pfx", "**/*.p12",
                      "harness/safety/probe-denied.env"):
             self.assertEqual(paths[name], "deny")
+        self.assertTrue(p["features"]["hooks"])
+        self.assertEqual([h["command"] for group in p["hooks"]["Stop"] for h in group["hooks"]],
+                         ["./harness/safety/stop-gate"])
+        self.assertEqual(set(p["hooks"]), {"Stop"})
         self.assertFalse(set(paths) & {"src", "tests", "contracts", "infra", ".github",
                                       "docs", "global.json", "Directory.Build.props",
                                       "docker-compose.yml", ".agent-results"})
@@ -256,6 +294,10 @@ class NativeConfigTests(unittest.TestCase):
         self.assertIn("Bash(sudo *)", s["permissions"]["deny"])
         self.assertIn("Bash(docker *)", s["permissions"]["deny"])
         self.assertEqual(s["permissions"]["defaultMode"], "dontAsk")
+        # Hooks run outside the sandbox: only the reviewed stop gate is configured.
+        self.assertFalse(s["disableAllHooks"])
+        self.assertEqual(s["hooks"], {"Stop": [{"hooks": [{
+            "type": "command", "command": str(HARNESS / "safety/stop-gate"), "timeout": 60}]}]})
 
 
 if __name__ == "__main__":

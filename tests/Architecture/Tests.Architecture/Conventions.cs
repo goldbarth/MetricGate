@@ -18,7 +18,7 @@ internal static class Conventions
     internal static Assembly Load(string service, string layer) => Assembly.Load($"{service}.{layer}");
 
     /// <summary>Human-readable list of the types that violated a rule, for the assertion message.</summary>
-    internal static string Describe(TestResult result) =>
+    internal static string Describe(NetArchTest.Rules.TestResult result) =>
         result.IsSuccessful
             ? string.Empty
             : "Violating types: " + string.Join(", ", result.FailingTypeNames ?? []);

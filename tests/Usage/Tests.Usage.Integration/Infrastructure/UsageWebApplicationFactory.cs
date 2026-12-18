@@ -24,14 +24,14 @@ public sealed class UsageWebApplicationFactory : WebApplicationFactory<Program>,
         .WithPassword("usage_secret")
         .Build();
 
-    public async Task InitializeAsync()
+    public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
     }
 
-    public new async Task DisposeAsync()
+    public override async ValueTask DisposeAsync()
     {
         await base.DisposeAsync();
         await _postgres.DisposeAsync();
