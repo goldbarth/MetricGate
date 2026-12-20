@@ -2,6 +2,7 @@ ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
 require "rails/test_help"
 require "webmock/minitest"
+require_relative "support/fake_session_redis"
 
 # Block real outbound HTTP; localhost stays open for the Capybara server and the Cuprite browser.
 WebMock.disable_net_connect!(allow_localhost: true)
