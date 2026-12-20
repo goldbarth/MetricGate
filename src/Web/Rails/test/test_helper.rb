@@ -9,6 +9,7 @@ require_relative "support/token_refresh_helpers"
 require_relative "support/secret_leak_assertions"
 require_relative "support/policy_test_helpers"
 require_relative "support/oidc_login"
+require_relative "support/design_tokens"
 
 # Block real outbound HTTP; localhost stays open for the Capybara server and the Cuprite browser.
 WebMock.disable_net_connect!(allow_localhost: true)

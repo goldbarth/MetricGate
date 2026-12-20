@@ -1,1 +1,59 @@
 @import "tailwindcss";
+@import "./theme.css";
+
+/* Base styles of the pixel-art design system (#259). Colors only via semantic tokens from theme.css. */
+@layer base {
+  /* No rounded corners anywhere, including browser defaults for form controls. */
+  *,
+  ::before,
+  ::after,
+  ::backdrop,
+  ::file-selector-button {
+    border-radius: 0 !important;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration: underline;
+  }
+
+  /* Focus ring as a distinct square pixel outline. */
+  :focus-visible {
+    outline: var(--pixel) solid var(--color-focus);
+    outline-offset: var(--pixel);
+  }
+}
+
+/* Pixel border: stepped box-shadows, one --pixel wide, with notched corners instead of a radius. */
+@utility pixel-border {
+  box-shadow:
+    0 calc(var(--pixel) * -1) 0 0 var(--color-border),
+    0 var(--pixel) 0 0 var(--color-border),
+    calc(var(--pixel) * -1) 0 0 0 var(--color-border),
+    var(--pixel) 0 0 0 var(--color-border);
+}
+
+/*
+ * Scanline overlay of the CRT look, switched by the scanlines class on <html>. It lies above the page
+ * without catching pointer events; its opacity is part of the contrast check in design_tokens_test.rb.
+ */
+html.scanlines body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 2px,
+    var(--color-scanline) 2px,
+    var(--color-scanline) 4px
+  );
+  opacity: var(--scanline-opacity);
+}
