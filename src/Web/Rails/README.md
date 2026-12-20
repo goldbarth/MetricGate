@@ -163,6 +163,7 @@ The page renders only nodes that `SubtreeContainment` places within the caller's
 An empty subtree renders the empty state; Plans errors render their state as listed under [Service clients](#service-clients).
 The Rails request and the Plans call share one trace: the Faraday span is a child of the Rails server span and `traceparent` goes to Plans.
 
+<<<<<<< HEAD
 ## Authorization
 
 Rails is the only place that checks whether a user may perform an action; Plans and Usage see only the `web` service identity (ADR-012, ADR-014).
@@ -189,6 +190,31 @@ and a session without a valid `tenant_id` and without `root-admin` is denied eve
 The role gate runs first, so a role failure sends no request.
 The caller's hierarchy comes from `SubtreeResolver` (`GET /internal/tenants/{tenant_id}/subtree`), at most once per request,
 and is separate from the fetch a page uses to render its data (ADR-013: the rule is shared, the data path is not).
+=======
+## Design tokens and display preferences
+
+The pixel-art design tokens live in `app/assets/tailwind/theme.css`, the only file allowed to contain raw colors:
+
+- Palette: 15 base colors as `--palette-*`. They generate no utilities.
+- Semantic tokens: `--color-surface`, `--color-surface-raised`, `--color-text`, `--color-text-muted`, `--color-link`,
+  `--color-border`, `--color-focus`, `--color-allow`, `--color-deny`, `--color-warn` and `--color-scanline`.
+  Use them through their utilities (`bg-surface`, `text-text`, `text-allow`, ...). Tailwind's default colors are removed.
+- The dark "CRT" theme is the default; `html.theme-light` redefines every semantic token.
+- `--spacing` and `--pixel` are 4 px, radii are removed and `border-radius: 0` applies to every element.
+  `pixel-border` draws a stepped pixel border with box-shadows.
+- `html.scanlines` lays a subtle stripe overlay over the page.
+
+The header toggles (`preferences_controller.js`) switch the theme and scanlines and store them, with the sound
+preference, in the plain cookie `metricgate_prefs` (for example `theme=light&scanlines=off&sound=off`; `SameSite=Lax`,
+`Secure`, one year, not the session cookie).
+The layout reads it through `UiPreferences` and renders the classes on `<html>` in the first response, so the page
+never shows the wrong theme. Without the cookie, or with unknown values: dark theme, scanlines on, sound off.
+
+`test/design/design_tokens_test.rb` checks WCAG AA contrast (4.5:1 for text, 3:1 for borders and focus rings) for every
+foreground/background pair in both themes, also under the scanline overlay. Add new pairs there.
+`test/design/no_raw_colors_test.rb` rejects hex and functional colors in views, components, helpers, JavaScript and
+stylesheets outside the token file.
+>>>>>>> 7f4039a (feat(web): add design tokens, dark CRT and light themes and preference toggles (#259))
 
 ## Checks
 

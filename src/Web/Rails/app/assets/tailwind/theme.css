@@ -1,0 +1,81 @@
+/*
+ * Design tokens of the pixel-art design system (#259, plan "UI concept: Pixel art" > "Design tokens").
+ *
+ * This is the only file that holds raw color values (test/design/no_raw_colors_test.rb).
+ *
+ * - Palette: an own, limited set of base colors under --palette-*. They generate no utilities, so
+ *   components cannot use them directly.
+ * - Semantic tokens: --color-* resolve to palette colors and are the only color utilities
+ *   (bg-surface, text-text, border-border, ...). Tailwind's default palette is removed.
+ * - Themes: the dark "CRT" theme is the default (values below); html.theme-light redefines every
+ *   semantic token. The server renders the theme class from the preference cookie (UiPreferences).
+ * - Every foreground/background pair used for text or UI components is checked for WCAG AA in
+ *   test/design/design_tokens_test.rb, with and without the scanline overlay. Add new pairs there.
+ */
+
+@theme static {
+  --color-*: initial;
+  --radius-*: initial;
+
+  /* Palette: 15 base colors. */
+  --palette-void: #0c0f17;
+  --palette-night: #171c2b;
+  --palette-iron: #77849e;
+  --palette-fog: #a6b1c6;
+  --palette-shale: #4b5571;
+  --palette-bone: #ebe5d3;
+  --palette-chalk: #f8f5ec;
+  --palette-moss: #6fe3a0;
+  --palette-pine: #1a6a3e;
+  --palette-ember: #ff9283;
+  --palette-rust: #a8262b;
+  --palette-honey: #ffcc5e;
+  --palette-ochre: #7f5300;
+  --palette-sky: #82c6ff;
+  --palette-lapis: #1f57a4;
+
+  /* Semantic tokens, dark "CRT" theme (default). */
+  --color-surface: var(--palette-void);
+  --color-surface-raised: var(--palette-night);
+  --color-text: var(--palette-bone);
+  --color-text-muted: var(--palette-fog);
+  --color-link: var(--palette-sky);
+  --color-border: var(--palette-iron);
+  --color-focus: var(--palette-sky);
+  --color-allow: var(--palette-moss);
+  --color-deny: var(--palette-ember);
+  --color-warn: var(--palette-honey);
+  --color-scanline: var(--palette-void);
+
+  /* Opacity of the scanline stripes; part of the contrast check. */
+  --scanline-opacity: 0.15;
+
+  /* 4 px grid: every spacing and size utility is a multiple of 4 px. Pixel borders are one step wide. */
+  --spacing: 4px;
+  --pixel: 4px;
+}
+
+@layer theme {
+  html {
+    color-scheme: dark;
+  }
+
+  /* Light theme: redefines every semantic token of the dark theme. */
+  html.theme-light {
+    color-scheme: light;
+
+    --color-surface: var(--palette-chalk);
+    --color-surface-raised: var(--palette-bone);
+    --color-text: var(--palette-night);
+    --color-text-muted: var(--palette-shale);
+    --color-link: var(--palette-lapis);
+    --color-border: var(--palette-shale);
+    --color-focus: var(--palette-lapis);
+    --color-allow: var(--palette-pine);
+    --color-deny: var(--palette-rust);
+    --color-warn: var(--palette-ochre);
+    --color-scanline: var(--palette-night);
+
+    --scanline-opacity: 0.06;
+  }
+}

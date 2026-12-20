@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html>
+<%# Theme and scanline classes from the preference cookie, so the first response has the right theme (#259). %>
+<html lang="en" class="<%= ui_preferences.html_class %>" data-sound="<%= ui_preferences.sound %>">
   <head>
     <title><%= content_for(:title) || "Metric Gate Web" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -23,7 +24,19 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="min-h-screen bg-surface text-text">
+    <header class="flex justify-end bg-surface-raised p-4">
+      <div class="flex gap-6 p-1" role="group" aria-label="Display preferences" data-controller="preferences">
+        <%# Toggle buttons with constant labels; aria-pressed carries the state. %>
+        <button type="button" class="pixel-border bg-surface px-3 py-1 text-text aria-pressed:bg-surface-raised aria-pressed:text-link"
+                aria-pressed="<%= ui_preferences.light? %>"
+                data-preferences-target="theme" data-action="preferences#toggleTheme">Light theme</button>
+        <button type="button" class="pixel-border bg-surface px-3 py-1 text-text aria-pressed:bg-surface-raised aria-pressed:text-link"
+                aria-pressed="<%= ui_preferences.scanlines? %>"
+                data-preferences-target="scanlines" data-action="preferences#toggleScanlines">Scanlines</button>
+      </div>
+    </header>
+
     <main class="container mx-auto mt-28 px-5 flex">
       <%= yield %>
     </main>
