@@ -97,6 +97,9 @@ def main():
     # Project settings only; do not load user/local allow rules or hooks. The
     # actual CLI authentication still uses its ordinary on-disk account state.
     env = {k:v for k,v in os.environ.items() if k in ENV_KEYS or k.startswith("LC_")}
+    # mise trusts config files per path; a new worktree is untrusted and the sandbox cannot run
+    # `mise trust`. Trust only the Rails app's mise.toml of this checkout.
+    env["MISE_TRUSTED_CONFIG_PATHS"] = str(ROOT / "src/Web/Rails")
     os.chdir(ROOT)
     argv = ["claude", "--setting-sources", "project", "--settings", json.dumps(settings()),
             "--permission-mode", "dontAsk", "--strict-mcp-config",
