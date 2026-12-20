@@ -88,6 +88,26 @@ The browser and the container must reach Keycloak under the same issuer: add `12
 | `OIDC_REDIRECT_URI` | `https://localhost:7004/auth/openid_connect/callback` | Registered redirect URI |
 | `OIDC_POST_LOGOUT_REDIRECT_URI` | `https://localhost:7004/` | Registered post-logout redirect URI |
 
+### Token refresh
+
+Every authenticated request checks the access token in the session first (`TokenRefresh`, called from `Authentication`).
+If it has expired or expires within the margin, Rails refreshes it at the Keycloak token endpoint and stores the rotated tokens in the session.
+Outgoing calls that need the user's access token use `current_access_token`, which refreshes the same way.
+
+Keycloak rotates refresh tokens, so the refresh runs under a lock per session (`SessionLock`) on the session Redis.
+The lock holds across all Puma processes and threads.
+A request that waited on the lock reads the tokens again and uses the ones the refreshing request stored.
+
+- Keycloak rejects the refresh (`invalid_grant`, revoked token, any 4xx): the session is deleted and the request is redirected to `/login`.
+  Loaded into a Turbo frame, the login page asks Turbo for a full-page reload.
+- Keycloak unreachable, timed out or 5xx, or the lock not acquired in time: the Unavailable page (HTTP 503); the session is kept.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `TOKEN_REFRESH_MARGIN_SECONDS` | `30` | Refresh when the access token expires within this margin; keep it below the Keycloak access token lifespan |
+| `TOKEN_REFRESH_TIMEOUT_SECONDS` | `2` | Open and read timeout of the token request; the lock TTL is twice this plus 3 s |
+| `TOKEN_REFRESH_LOCK_WAIT_SECONDS` | `5` | How long a request waits for the refresh lock before it renders the Unavailable page |
+
 ## Checks
 
 ```sh
@@ -103,8 +123,9 @@ CI runs the same checks (Bundler-Audit with `--update`) plus a `docker build` in
 The job runs when `src/Web/Rails/**` changes and is gated by `ci-gate`.
 
 The request tests use an in-memory Redis fake.
-The check against a real Redis is opt-in, for example against the compose `redis` service:
+The checks against a real Redis (session store, and the threaded token refresh lock test) are opt-in locally,
+for example against the compose `redis` service; CI runs them against a Redis service container:
 
 ```sh
-RAILS_LIVE_REDIS=1 REDIS_URL=redis://localhost:$REDIS_PORT bin/rails test test/integration/redis_session_store_live_test.rb
+RAILS_LIVE_REDIS=1 REDIS_URL=redis://localhost:$REDIS_PORT bin/rails test test/integration/redis_session_store_live_test.rb test/integration/token_refresh_concurrency_test.rb
 ```
