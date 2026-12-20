@@ -9,6 +9,7 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
   include SessionTimeouts
+  include Authentication
 
   rescue_from Redis::BaseConnectionError, with: :render_session_store_unavailable
 
