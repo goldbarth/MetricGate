@@ -2,7 +2,7 @@
 
 Use one coding agent per issue to implement, verify and fix defects.
 Choose checks using the [quality policy](../docs/QUALITY.md#verification-scope).
-The [runbook](MetricGate-Harness-Runbook.md) describes the daily workflow.
+The [runbook](harness-runbook.md) describes the daily workflow.
 
 ## Owner workflow
 
