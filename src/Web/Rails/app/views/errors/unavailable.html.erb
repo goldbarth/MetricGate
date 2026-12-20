@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>MetricGate is temporarily unavailable</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+  </head>
+  <body>
+    <main>
+      <h1>MetricGate is temporarily unavailable</h1>
+      <p>A required service is not responding. Please try again in a moment.</p>
+      <% if request.get? %>
+        <p><a href="<%= request.path %>">Try again</a></p>
+      <% end %>
+    </main>
+  </body>
+</html>
