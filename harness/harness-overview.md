@@ -381,7 +381,7 @@ See the [safety guide](safety/README.md) for setup, boundary checks and known li
 
 ## References
 
-- [Daily workflow](MetricGate-Harness-Runbook.md)
+- [Daily workflow](harness-runbook.md)
 - [Owner workflow scripts](README.md#owner-workflow)
 - [Repository instructions](../AGENTS.md)
 - [Quality policy](../docs/QUALITY.md)
