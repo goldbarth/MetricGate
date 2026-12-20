@@ -334,6 +334,9 @@ services:
       PLANS_API_URL: "http://plans-api:8080"
       USAGE_API_URL: "http://usage-api:8080"
       ENFORCEMENT_API_URL: "http://enforcement-api:8080"
+      # OpenTelemetry Ruby exports OTLP over HTTP (4318); the .NET services use gRPC (4317).
+      OTEL_SERVICE_NAME: "web-rails"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://jaeger:4318"
     volumes:
       - "${HOME}/.aspnet/https:/https:ro"
     tmpfs:

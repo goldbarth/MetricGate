@@ -6,3 +6,9 @@
 Rails.application.config.filter_parameters += [
   :passw, :email, :secret, :token, :_key, :crypt, :salt, :certificate, :otp, :ssn, :cvv, :cvc
 ]
+
+# OIDC and OAuth values. code and state match exactly so that keys such as country_code stay readable.
+Rails.application.config.filter_parameters += [
+  /\Acode\z/i, /\Astate\z/i,
+  :id_token, :refresh_token, :access_token, :client_secret
+]

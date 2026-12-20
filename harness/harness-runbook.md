@@ -45,7 +45,7 @@ git diff "$(git merge-base HEAD main)"
 
 `finish` lists the changed files, review flags and the evidence status, and exits 0 only when the change is ready.
 A change with .NET-relevant files is ready only with a passing report that matches the current working tree; documentation-only changes need no report.
-Review flags point at changes that deserve a deliberate look: build configuration, CI, harness and policy files, infrastructure, contracts, migrations, security-sensitive paths, deleted or fewer tests, skipped tests, warning suppressions, analyzer severity changes, anonymous access, antiforgery changes and package references.
+Review f./harness/finish --ship -m "lags point at changes that deserve a deliberate look: build configuration, CI, harness and policy files, infrastructure, contracts, migrations, security-sensitive paths, deleted or fewer tests, skipped tests, warning suppressions, analyzer severity changes, anonymous access, antiforgery changes and package references.
 Flags do not block; read the diff for every flagged area.
 
 `--ship` asks for confirmation, then commits all listed files, pushes the branch and opens a PR that links the issue and lists the flags.
