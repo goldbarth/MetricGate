@@ -17,8 +17,13 @@ class RedisSessionStore < ActionDispatch::Session::AbstractSecureStore
     super
   end
 
+  # The Redis key of a session; also used by TokenRefresh to update the stored tokens under its lock.
+  def self.redis_key(key_prefix, sid)
+    "#{key_prefix}#{sid.private_id}"
+  end
+
   def redis_key(sid)
-    "#{@key_prefix}#{sid.private_id}"
+    self.class.redis_key(@key_prefix, sid)
   end
 
   private
