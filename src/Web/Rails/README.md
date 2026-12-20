@@ -163,7 +163,6 @@ The page renders only nodes that `SubtreeContainment` places within the caller's
 An empty subtree renders the empty state; Plans errors render their state as listed under [Service clients](#service-clients).
 The Rails request and the Plans call share one trace: the Faraday span is a child of the Rails server span and `traceparent` goes to Plans.
 
-<<<<<<< HEAD
 ## Authorization
 
 Rails is the only place that checks whether a user may perform an action; Plans and Usage see only the `web` service identity (ADR-012, ADR-014).
@@ -190,7 +189,7 @@ and a session without a valid `tenant_id` and without `root-admin` is denied eve
 The role gate runs first, so a role failure sends no request.
 The caller's hierarchy comes from `SubtreeResolver` (`GET /internal/tenants/{tenant_id}/subtree`), at most once per request,
 and is separate from the fetch a page uses to render its data (ADR-013: the rule is shared, the data path is not).
-=======
+
 ## Design tokens and display preferences
 
 The pixel-art design tokens live in `app/assets/tailwind/theme.css`, the only file allowed to contain raw colors:
@@ -214,7 +213,6 @@ never shows the wrong theme. Without the cookie, or with unknown values: dark th
 foreground/background pair in both themes, also under the scanline overlay. Add new pairs there.
 `test/design/no_raw_colors_test.rb` rejects hex and functional colors in views, components, helpers, JavaScript and
 stylesheets outside the token file.
->>>>>>> 7f4039a (feat(web): add design tokens, dark CRT and light themes and preference toggles (#259))
 
 ## Checks
 
