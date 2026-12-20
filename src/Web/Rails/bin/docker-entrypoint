@@ -1,0 +1,40 @@
+#!/usr/bin/env ruby
+
+def load_dev_certificate
+  path = ENV.fetch("RAILS_HTTPS_CERT_PATH", "/https/aspnetapp.pfx")
+  pfx = File.binread(path)
+  password = ENV.delete("RAILS_HTTPS_CERT_PASSWORD")
+  abort "web-rails: set BFF_HTTPS_CERT_PASSWORD to the ASP.NET dev certificate password." if password.to_s.empty?
+
+  OpenSSL::PKCS12.new(pfx, password)
+rescue SystemCallError
+  abort "web-rails: cannot read the dev certificate at #{path}; check the /https mount and file permissions."
+rescue OpenSSL::PKCS12::PKCS12Error
+  abort "web-rails: could not load the dev certificate; check the .pfx file and BFF_HTTPS_CERT_PASSWORD."
+end
+
+case ARGV.first
+when "puma-tls"
+  require "openssl"
+  require "tmpdir"
+
+  bundle = load_dev_certificate
+  unless bundle.certificate && bundle.key && bundle.certificate.check_private_key(bundle.key)
+    abort "web-rails: the dev certificate bundle must contain a certificate and matching private key."
+  end
+  abort "web-rails: set WEB_RAILS_SECRET_KEY_BASE." if ENV["SECRET_KEY_BASE"].to_s.empty?
+
+  # Compose mounts /tmp as tmpfs, so the PEM files disappear when the container stops.
+  tls_dir = Dir.mktmpdir("metricgate-tls-")
+  File.write(File.join(tls_dir, "cert.pem"), bundle.certificate.to_pem, perm: 0o600)
+  File.write(File.join(tls_dir, "key.pem"), bundle.key.private_to_pem, perm: 0o600)
+  ENV["PUMA_TLS_DIR"] = tls_dir
+  exec "bundle", "exec", "puma"
+when "./bin/thrust"
+  if ENV["SECRET_KEY_BASE"].to_s.empty?
+    require "securerandom"
+    ENV["SECRET_KEY_BASE"] = SecureRandom.hex(64)
+  end
+end
+
+exec(*ARGV)

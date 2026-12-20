@@ -318,6 +318,40 @@ services:
       start_period: 30s
     restart: unless-stopped
 
+  web-rails:
+    build:
+      context: ./src/Web/Rails
+    profiles: ["rails"]
+    command: ["puma-tls"]
+    environment:
+      OIDC_ISSUER: "http://keycloak:8080/realms/metricgate"
+      OIDC_CLIENT_ID: "metricgate-web"
+      OIDC_CLIENT_SECRET: "${WEB_RAILS_OIDC_CLIENT_SECRET:-}"
+      INTERNAL_JWT_SECRET: "${WEB_RAILS_INTERNAL_JWT_SECRET:-}"
+      SECRET_KEY_BASE: "${WEB_RAILS_SECRET_KEY_BASE:-}"
+      RAILS_HTTPS_CERT_PASSWORD: "${BFF_HTTPS_CERT_PASSWORD:-}"
+      REDIS_URL: "redis://redis:6379"
+      PLANS_API_URL: "http://plans-api:8080"
+      USAGE_API_URL: "http://usage-api:8080"
+      ENFORCEMENT_API_URL: "http://enforcement-api:8080"
+    volumes:
+      - "${HOME}/.aspnet/https:/https:ro"
+    tmpfs:
+      - /tmp:mode=1777
+    ports:
+      - "127.0.0.1:${WEB_RAILS_PORT:-7004}:8443"
+    depends_on:
+      keycloak:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      plans-api:
+        condition: service_healthy
+      usage-api:
+        condition: service_healthy
+      enforcement-api:
+        condition: service_healthy
+
 volumes:
   postgres-plans-data:
   postgres-enforcement-data:

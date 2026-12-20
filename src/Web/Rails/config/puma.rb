@@ -28,8 +28,13 @@
 threads_count = ENV.fetch("RAILS_MAX_THREADS", 3)
 threads threads_count, threads_count
 
-# Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-port ENV.fetch("PORT", 3000)
+if (tls_dir = ENV["PUMA_TLS_DIR"])
+  port ENV.fetch("HTTP_PORT", 8080), "127.0.0.1"
+  ssl_bind "0.0.0.0", "8443", cert: File.join(tls_dir, "cert.pem"), key: File.join(tls_dir, "key.pem")
+else
+  # Thruster supplies PORT for its upstream Puma server.
+  port ENV.fetch("PORT", 3000)
+end
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart

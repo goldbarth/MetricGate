@@ -282,6 +282,25 @@ docker compose --profile v2 up -d   # starts the V1 stack plus the BFF
 
 > **Two address worlds, kept separate.** Host ports (`:7003` BFF, `:5000`–`:5002` services, `:8080` Keycloak) are for the browser and for running a service from source via `dotnet run`. Service names (`plans-api:8080`, `keycloak:8080`) are for container-to-container traffic inside Compose. The BFF's external origin (`:7003`) governs cookie scope and the Keycloak redirect URIs; the Keycloak issuer (`keycloak:8080`) governs token validation. These are different addresses for different purposes — do not collapse them.
 
+### Running the Rails frontend skeleton
+
+Reuse the dev certificate and matching `BFF_HTTPS_CERT_PASSWORD` from the setup above.
+Add these values to `.env` for the Rails profile.
+
+| Variable | Local value |
+|---|---|
+| `WEB_RAILS_PORT` | `7004` (Compose default) |
+| `WEB_RAILS_SECRET_KEY_BASE` | Generate with `openssl rand -hex 64` |
+| `WEB_RAILS_OIDC_CLIENT_SECRET` | `metricgate-web` client secret in the [dev realm seed](infra/keycloak/realm-export.json) |
+| `WEB_RAILS_INTERNAL_JWT_SECRET` | `web` issuer key in the [Plans development settings](src/Plans/Plans.Api/appsettings.Development.json) |
+
+```bash
+docker compose --profile rails up -d
+curl -kfsS https://localhost:7004/up
+```
+
+Use `docker compose --profile v2 --profile rails up -d` to run both frontends.
+
 ---
 
 ## Testing
