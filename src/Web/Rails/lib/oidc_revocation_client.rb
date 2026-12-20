@@ -2,7 +2,7 @@
 #
 # Built on ServiceClient: explicit timeouts, traceparent and request ID, one log line per attempt.
 # The token and the client secret travel only in the form body, which ServiceClient never logs.
-# The POST is sent once; Faraday raises only for transport errors, HTTP errors return a response.
+# The POST is sent once; non-2xx responses, timeouts and connection errors raise a ServiceClient::Error.
 class OidcRevocationClient < ServiceClient
   # The endpoint URL is absolute (from discovery), so the connection needs no base URL.
   SETTINGS = Settings.new(base_url: nil, open_timeout: 2, read_timeout: 5, retries: 0, retry_backoff: 0)

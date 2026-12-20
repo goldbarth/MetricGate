@@ -27,12 +27,13 @@ class ServiceClient
       value.is_a?(String) ? value.dup.freeze : nil
     end
 
-    # ValidationProblemDetails `errors`: field name => list of messages, keyed by field name as a symbol.
+    # ValidationProblemDetails `errors`: field name => list of messages. Keys are snake_case symbols,
+    # like the members ValueBuilder derives from response bodies: "tenantId" and "TenantId" become :tenant_id.
     def self.field_errors(errors)
       return {}.freeze unless errors.is_a?(Hash)
 
       errors.to_h do |field, messages|
-        [ field.to_s.to_sym, Array(messages).map { |message| message.to_s.dup.freeze }.freeze ]
+        [ field.to_s.underscore.to_sym, Array(messages).map { |message| message.to_s.dup.freeze }.freeze ]
       end.freeze
     end
 

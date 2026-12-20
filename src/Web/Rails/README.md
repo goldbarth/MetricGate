@@ -49,15 +49,17 @@ Clients for Plans, Usage and Enforcement subclass `ServiceClient` (`lib/service_
 
 | Response | Error | UI behavior (`ApplicationController`) |
 |---|---|---|
-| 400 / 422 | `ValidationError` | `#errors` (ProblemDetails `errors`, keyed by field) shown at the field; without a form, a 422 page lists them |
+| 400 / 422 | `ValidationError` | `#errors` (ProblemDetails `errors`, keyed by snake_case field name, e.g. `:tenant_id`) shown at the field, ProblemDetails `detail` when `errors` is empty; without a form, a 422 page shows them |
 | 401 | `Unauthenticated` | session deleted, redirect to `/login` |
 | 403 | `Forbidden` | locked state, HTTP 403 |
 | 404 | `NotFound` | not-found state, HTTP 404 |
 | 409 | `Conflict` | conflict state with ProblemDetails `detail`, HTTP 409 |
-| 429, 5xx, timeout, connection error | `Unavailable` | error state with retry link, HTTP 503 |
+| 429, 5xx, timeout, connection error, 2xx body that is not JSON | `Unavailable` | error state with retry link, HTTP 503 |
+| any other status, 2xx JSON that does not match the value type (e.g. a missing member) | `ServiceClient::Error` (base) | unexpected state without retry, HTTP 500 |
 
 Mapping uses the status code, so a body that is not ProblemDetails still maps.
-Other statuses raise the base `ServiceClient::Error`, which has no UI state of its own.
+`ApplicationController` declares the catch-all for the base class before the subclass handlers,
+because Rails checks `rescue_from` handlers from the last declared to the first.
 The states are plain HTML placeholders (`app/views/errors/`) until `StateView` (#262) replaces them.
 
 `InternalJwt` (`lib/internal_jwt.rb`) mints a new HS256 token per request for Plans and Usage: issuer `web`, audience `plans` or `usage`, lifetime 5 minutes.

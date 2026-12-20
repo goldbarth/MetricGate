@@ -70,8 +70,29 @@ class ServiceClientProblemDetailsTest < ActiveSupport::TestCase
     error = assert_raises(ServiceClient::ValidationError) { client.post("/tenants", body: "{}") }
 
     assert_equal [ "required" ], error.errors[:name]
-    assert_equal [ "unknown", "inactive" ], error.errors[:parentId]
+    assert_equal [ "unknown", "inactive" ], error.errors[:parent_id]
     assert error.errors.frozen?
+  end
+
+  test "field error keys are normalized to snake_case like the value type members" do
+    stub_request(:post, "#{BASE_URL}/tenants").to_return(
+      status: 400, headers: PROBLEM_JSON, body: { errors: { "TenantId" => [ "required" ], "parentId" => [ "unknown" ] } }.to_json
+    )
+
+    error = assert_raises(ServiceClient::ValidationError) { client.post("/tenants", body: "{}") }
+
+    assert_equal %i[tenant_id parent_id], error.errors.keys
+  end
+
+  test "422 without errors exposes the ProblemDetails detail" do
+    stub_request(:post, "#{BASE_URL}/tenants").to_return(
+      status: 422, headers: PROBLEM_JSON, body: { title: "Domain rule violation", detail: "Plan quota must be positive" }.to_json
+    )
+
+    error = assert_raises(ServiceClient::ValidationError) { client.post("/tenants", body: "{}") }
+
+    assert_equal({}, error.errors)
+    assert_equal "Plan quota must be positive", error.detail
   end
 
   test "400 without errors yields an empty field error hash" do
@@ -187,10 +208,32 @@ class ServiceClientProblemDetailsTest < ActiveSupport::TestCase
     assert_nil client.tenant(1)
   end
 
-  test "a JSON object without a required member raises ArgumentError" do
-    stub_request(:get, "#{BASE_URL}/tenants/1").to_return(status: 200, body: { id: "t-1" }.to_json)
+  test "a JSON object without a required member raises the base error" do
+    stub_request(:get, "#{BASE_URL}/tenants/1").to_return(status: 200, body: { id: "t-1", name: "secret-name" }.to_json)
 
-    assert_raises(ArgumentError) { client.tenant(1) }
+    error = assert_raises(ServiceClient::Error) { client.tenant(1) }
+
+    assert_equal ServiceClient::Error, error.class
+    assert_includes error.message, "parent_id"
+    refute_includes error.message, "secret-name"
+  end
+
+  test "a JSON value that is neither object nor array raises the base error" do
+    stub_request(:get, "#{BASE_URL}/tenants/1").to_return(status: 200, body: "42")
+
+    error = assert_raises(ServiceClient::Error) { client.tenant(1) }
+
+    assert_equal ServiceClient::Error, error.class
+  end
+
+  test "a 2xx body that is not JSON raises Unavailable without the body in the message" do
+    stub_request(:get, "#{BASE_URL}/tenants/1").to_return(
+      status: 200, headers: { "Content-Type" => "text/html" }, body: "<html>secret-proxy-page</html>"
+    )
+
+    error = assert_raises(ServiceClient::Unavailable) { client.tenant(1) }
+
+    refute_includes error.message, "secret-proxy-page"
   end
 
   private

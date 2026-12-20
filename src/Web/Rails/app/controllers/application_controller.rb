@@ -20,6 +20,10 @@ class ApplicationController < ActionController::Base
   # Forms rescue ServiceClient::ValidationError themselves to show the errors at the field;
   # the handler here is the fallback for actions without a form.
   # Plain HTML placeholders until StateView (#262) renders the states.
+  #
+  # Rails checks rescue_from handlers from the last declared to the first, so the catch-all for the
+  # base class must stay first: declared below the subclasses, it would catch all of them.
+  rescue_from ServiceClient::Error, with: :render_unexpected_service_error
   rescue_from ServiceClient::ValidationError, with: :render_validation_error
   rescue_from ServiceClient::Unauthenticated, with: :end_session_after_service_rejection
   rescue_from ServiceClient::Forbidden, with: :render_forbidden
@@ -29,9 +33,17 @@ class ApplicationController < ActionController::Base
 
   private
 
+  # Statuses outside the mapping table and responses that do not match the expected value type.
+  def render_unexpected_service_error(error)
+    log_service_error(error)
+    render "errors/unexpected", status: :internal_server_error
+  end
+
+  # Forms show #errors at the field and ProblemDetails `detail` when #errors is empty.
   def render_validation_error(error)
     log_service_error(error)
     @field_errors = error.errors
+    @detail = error.detail
     render "errors/validation_error", status: :unprocessable_content
   end
 

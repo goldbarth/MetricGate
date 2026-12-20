@@ -19,10 +19,12 @@ class OidcLogout
     endpoint = provider_config&.raw&.dig(:revocation_endpoint)
     return revocation_failed("no revocation endpoint") if endpoint.blank?
 
-    response = revocation_client.revoke_refresh_token(endpoint, refresh_token)
-    response.success? || revocation_failed("HTTP #{response.status}")
-  rescue Faraday::Error => error
-    revocation_failed(error.class.name)
+    revocation_client.revoke_refresh_token(endpoint, refresh_token)
+    true
+  rescue ServiceClient::Error => error
+    # Non-2xx responses, timeouts and connection errors (ProblemDetailsMapping, #252). Transport
+    # errors are logged by their Faraday class, the cause of the mapped error.
+    revocation_failed(error.status ? "HTTP #{error.status}" : (error.cause || error).class.name)
   end
 
   # The end-session endpoint with id_token_hint and post_logout_redirect_uri. Without discovery the

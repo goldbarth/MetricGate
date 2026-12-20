@@ -130,6 +130,44 @@ class ServiceErrorHandlingTest < ActionDispatch::IntegrationTest
     assert_select "[data-state=validation-error] li", text: "name: required"
   end
 
+  test "ValidationError without field errors renders the ProblemDetails detail with 422" do
+    stub_backend(status: 422, body: { title: "Domain rule violation", detail: "Plan quota must be positive" }.to_json)
+
+    get "/probe"
+
+    assert_response :unprocessable_content
+    assert_select "[data-state=validation-error] p", text: "Plan quota must be positive"
+  end
+
+  test "an unmapped status renders the unexpected state with 500 and no retry" do
+    stub_backend(status: 410, body: { title: "Gone", status: 410 }.to_json)
+
+    get "/probe"
+
+    assert_response :internal_server_error
+    assert_select "[data-state=unexpected]"
+    assert_select "a", text: "Try again", count: 0
+  end
+
+  test "a response without a required member renders the unexpected state with 500 and no retry" do
+    stub_backend(status: 200, body: { id: "t-1" }.to_json)
+
+    get "/probe"
+
+    assert_response :internal_server_error
+    assert_select "[data-state=unexpected]"
+    assert_select "a", text: "Try again", count: 0
+  end
+
+  test "a 2xx body that is not JSON renders the error state with 503" do
+    stub_backend(status: 200, body: "<html>proxy page</html>")
+
+    get "/probe"
+
+    assert_response :service_unavailable
+    assert_includes response.body, "temporarily unavailable"
+  end
+
   test "service errors other than Unauthenticated keep the session" do
     sign_in
     key = session_key
