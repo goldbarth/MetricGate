@@ -101,9 +101,21 @@ If Keycloak rejects the refresh (`invalid_grant`, revoked token, any other 4xx),
 deleted in Redis before the lock is released and the request is redirected to login; requests that
 waited on the lock find the session gone and are redirected as well. Only the OAuth error code is logged.
 
+A request that did not change the tokens itself writes its session with the tokens stored in Redis, not the
+ones it loaded (#303), so a request that started before a parallel refresh cannot restore a rotated refresh
+token. The Redis key layout is unchanged. The read and the write run in a `WATCH`/`MULTI` transaction that is
+retried when the session key changed in between; if every attempt loses against a concurrent write, the
+session is not saved for that request (logged, like a failed write while Redis is unreachable) and the stored
+session, including its tokens, stays as it is.
+A request that loaded a stored session does not write it back once a parallel logout, a rejected refresh or
+the TTL deleted it; the session stays deleted and the request's cookie no longer resolves to a session.
+
 Tested: `src/Web/Rails/test/integration/token_refresh_test.rb`
-(`token endpoint timeout returns 503 …`, `unreachable token endpoint …`, `lock timeout …`, `refresh returning invalid_grant …`)
-and `src/Web/Rails/test/integration/token_refresh_concurrency_test.rb`.
+(`token endpoint timeout returns 503 …`, `unreachable token endpoint …`, `lock timeout …`, `refresh returning invalid_grant …`),
+`src/Web/Rails/test/integration/token_refresh_concurrency_test.rb`
+(`a request that loaded the session before a parallel refresh …`, `with refresh token reuse detection …`,
+`a logout while another request …`, `a rejected refresh while another request …`)
+and `src/Web/Rails/test/lib/redis_session_store_test.rb`.
 
 ## Hierarchy cycle attempt → rejected with a clear error
 
