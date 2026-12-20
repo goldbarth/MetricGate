@@ -31,9 +31,9 @@ Rails.application.configure do
   # Compose uses Puma's loopback HTTP listener for the health check.
   config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } } if puma_terminates_tls
 
-  # Log to STDOUT with the current request id as a default log tag.
-  config.log_tags = [ :request_id ]
-  config.logger   = ActiveSupport::TaggedLogging.logger(STDOUT)
+  # Log to STDOUT. Lograge writes the request id into each JSON request line (config/initializers/lograge.rb),
+  # so no log tag prefixes the line.
+  config.logger = ActiveSupport::TaggedLogging.logger(STDOUT)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
   config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
