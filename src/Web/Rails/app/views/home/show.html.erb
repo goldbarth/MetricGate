@@ -10,6 +10,35 @@
     <dt>Tenant</dt>
     <dd><%= current_user.tenant_id || "none" %></dd>
   </dl>
+
+  <section aria-labelledby="subtree-heading">
+    <h2 id="subtree-heading">Your tenants</h2>
+    <% if @nodes.empty? %>
+      <%# Placeholder for the empty state until StateView (#262). %>
+      <p data-state="empty">No tenants found in your subtree.</p>
+    <% else %>
+      <table data-subtree>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Type</th>
+            <th scope="col">Parent</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @nodes.each do |node| %>
+            <tr data-tenant-id="<%= node.id %>">
+              <td><%= node.name %></td>
+              <td><%= node.type %></td>
+              <%# The root's parent lies outside the user's subtree, so its name is not known here. %>
+              <td><%= @names_by_id.fetch(node.parent_id, "—") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% end %>
+  </section>
+
   <%# DELETE with CSRF token. Turbo is off because the response redirects to Keycloak. %>
   <%= button_to "Log out", logout_path, method: :delete, form: { data: { turbo: false } } %>
 </div>

@@ -4,6 +4,7 @@ require "test_helper"
 # RP-initiated logout, with the real OmniAuth login, session store and CSRF protection.
 class OidcLogoutTest < ActionDispatch::IntegrationTest
   include OidcProviderStub
+  include PlansStub
 
   COOKIE = "_metricgate_session".freeze
   CODE = "authorization-code-#{SecureRandom.hex(8)}".freeze
@@ -21,6 +22,8 @@ class OidcLogoutTest < ActionDispatch::IntegrationTest
     Rails.logger.broadcast_to(@log_capture)
     https!
     stub_oidc_discovery
+    # The root page reads the logged-in user's subtree (#254).
+    stub_plans_subtree(TENANT_ID)
   end
 
   teardown do

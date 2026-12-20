@@ -19,6 +19,8 @@ class TokenRefreshConcurrencyTest < ActionDispatch::IntegrationTest
     RedisSessionStore.redis = @redis
     https!
     stub_oidc_discovery
+    # The root page reads the logged-in user's subtree (#254).
+    stub_plans_subtree(TENANT_ID)
     log_in_via_oidc
     @key = session_redis_key
   end
@@ -72,7 +74,7 @@ class TokenRefreshConcurrencyTest < ActionDispatch::IntegrationTest
       end
     end
     # Load the constants before the threads race for them.
-    [ TokenRefresh, SessionLock, HomeController ].each(&:name)
+    [ TokenRefresh, SessionLock, HomeController, PlansClient ].each(&:name)
 
     gate = Queue.new
     threads = sessions.map do |session|

@@ -75,6 +75,14 @@ The app does not boot without `INTERNAL_JWT_SECRET`; only the asset build (`SECR
 | `<SERVICE>_GET_RETRIES` | `2` | GET retries after a timeout or connection error |
 | `<SERVICE>_RETRY_BACKOFF_SECONDS` | `0.1` | Wait before the first retry, doubled per retry |
 
+`PlansClient` (`app/clients/plans_client.rb`) wraps Plans:
+
+| Method | Plans endpoint | Returns |
+|---|---|---|
+| `subtree(tenant_id)` | `GET /internal/tenants/{id}/subtree` | frozen array of `PlansClient::TenantNode` (`id`, `name`, `type`, `parent_id`) |
+
+Test fixtures for Plans responses (`test/fixtures/files/plans/`) are validated against `contracts/openapi/plans.json` with `json_schemer`.
+
 For local development outside Compose, use the `web` key from the [Plans development settings](../../Plans/Plans.Api/appsettings.Development.json):
 `INTERNAL_JWT_SECRET=dev-internal-web-key-change-in-production bin/dev`.
 
@@ -124,6 +132,13 @@ A request that waited on the lock reads the tokens again and uses the ones the r
 | `TOKEN_REFRESH_MARGIN_SECONDS` | `30` | Refresh when the access token expires within this margin; keep it below the Keycloak access token lifespan |
 | `TOKEN_REFRESH_TIMEOUT_SECONDS` | `2` | Open and read timeout of the token request; the lock TTL is twice this plus 3 s |
 | `TOKEN_REFRESH_LOCK_WAIT_SECONDS` | `5` | How long a request waits for the refresh lock before it renders the Unavailable page |
+
+## Root page
+
+After login, `/` lists the subtree of the session's `tenant_id` (name, type, parent), read from Plans with an Internal JWT.
+Like the BFF's `GET /api/subtree`, a session without a valid `tenant_id` (in the realm seed, `root-admin`) gets the forbidden state (HTTP 403) and Plans is not called.
+An empty subtree renders the empty state; Plans errors render their state as listed under [Service clients](#service-clients).
+The Rails request and the Plans call share one trace: the Faraday span is a child of the Rails server span and `traceparent` goes to Plans.
 
 ## Checks
 
