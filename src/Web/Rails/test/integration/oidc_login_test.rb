@@ -4,6 +4,7 @@ require "test_helper"
 # session rotation and callback failures, with the real OmniAuth middleware and session store.
 class OidcLoginTest < ActionDispatch::IntegrationTest
   include OidcProviderStub
+  include PlansStub
 
   COOKIE = "_metricgate_session".freeze
   CODE = "authorization-code-#{SecureRandom.hex(8)}".freeze
@@ -14,6 +15,8 @@ class OidcLoginTest < ActionDispatch::IntegrationTest
     RedisSessionStore.redis = @redis
     https!
     stub_oidc_discovery
+    # The root page reads the logged-in user's subtree (#254).
+    stub_plans_subtree(TENANT_ID)
   end
 
   teardown do

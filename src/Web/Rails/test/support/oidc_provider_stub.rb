@@ -35,19 +35,21 @@ module OidcProviderStub
   end
 
   # Issues tokens for the given nonce. Returns the token values so tests can look for them.
-  def stub_oidc_token_exchange(nonce:, roles: %w[reseller-admin], signing_key: SIGNING_KEY)
+  # tenant_id: nil issues tokens without the claim, like the seeded root-admin.
+  def stub_oidc_token_exchange(nonce:, roles: %w[reseller-admin], signing_key: SIGNING_KEY, tenant_id: TENANT_ID)
     now = Time.current.to_i
+    tenant_claim = tenant_id ? { tenant_id: tenant_id } : {}
     tokens = {
       access_token: sign_jwt({
         iss: ISSUER, sub: SUBJECT, azp: CLIENT_ID, aud: "account", typ: "Bearer",
-        iat: now, exp: now + 300, tenant_id: TENANT_ID,
+        iat: now, exp: now + 300,
         realm_access: { roles: roles + %w[offline_access default-roles-metricgate] }
-      }, signing_key),
+      }.merge(tenant_claim), signing_key),
       id_token: sign_jwt({
         iss: ISSUER, sub: SUBJECT, aud: CLIENT_ID, azp: CLIENT_ID, typ: "ID",
-        iat: now, exp: now + 300, nonce: nonce, tenant_id: TENANT_ID,
+        iat: now, exp: now + 300, nonce: nonce,
         preferred_username: "reseller-acme"
-      }, signing_key),
+      }.merge(tenant_claim), signing_key),
       refresh_token: "refresh-#{SecureRandom.hex(24)}"
     }
 
@@ -55,8 +57,8 @@ module OidcProviderStub
       tokens.merge(token_type: "Bearer", expires_in: 300, refresh_expires_in: 1800, scope: "openid profile email")
     ))
     stub_request(:get, USERINFO_ENDPOINT).to_return(json_response({
-      sub: SUBJECT, preferred_username: "reseller-acme", tenant_id: TENANT_ID
-    }))
+      sub: SUBJECT, preferred_username: "reseller-acme"
+    }.merge(tenant_claim)))
     tokens
   end
 

@@ -2,6 +2,7 @@
 # stubs the refresh-token grant on the token endpoint. Used by the token refresh tests (#249).
 module TokenRefreshHelpers
   include OidcProviderStub
+  include PlansStub
 
   SESSION_COOKIE = "_metricgate_session".freeze
   LOGIN_CODE = "authorization-code-refresh-test".freeze

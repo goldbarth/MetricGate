@@ -11,6 +11,8 @@ class TokenRefreshTest < ActionDispatch::IntegrationTest
     RedisSessionStore.redis = @redis
     https!
     stub_oidc_discovery
+    # The root page reads the logged-in user's subtree (#254).
+    stub_plans_subtree(TENANT_ID)
     @login_tokens = log_in_via_oidc
     @key = session_redis_key
   end
