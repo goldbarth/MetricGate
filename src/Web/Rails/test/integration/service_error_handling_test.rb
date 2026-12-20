@@ -4,6 +4,8 @@ require "test_helper"
 # exercise the ProblemDetails mapping and ApplicationController's rescue_from handlers together (#252).
 class ServiceErrorProbeController < ApplicationController
   skip_before_action :require_login
+  # Test probe for session handling, not for authorization (#257).
+  skip_after_action :verify_authorized
 
   Tenant = Data.define(:id, :name)
 

@@ -29,6 +29,10 @@ module MetricGateWeb
     # Autoloaded once (not reloaded) because initializers use lib code such as RedisSessionStore.
     config.autoload_lib_once(ignore: %w[assets tasks])
 
+    # turbo-rails would draw the Hotwire Native history routes (*_historical_location). There is no
+    # native app, so they stay off and every routed action goes through ApplicationController (#257).
+    config.turbo.draw_routes = false
+
     # Configuration for the application, engines, and railties goes here.
     #
     # These settings can be overridden in specific environments using the files

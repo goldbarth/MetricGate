@@ -8,6 +8,8 @@ class RedisSessionStoreLiveTest < ActionDispatch::IntegrationTest
 
   class LiveProbeController < ApplicationController
     skip_before_action :require_login
+    # Test probe for session handling, not for authorization (#257).
+    skip_after_action :verify_authorized
 
     def sign_in
       start_session_timeouts
