@@ -18,7 +18,7 @@ class TokenRefresh
   class Rejected < StandardError; end
   private_constant :Rejected
 
-  TOKENS = "oidc_tokens".freeze
+  TOKENS = RedisSessionStore::TOKENS
   LOCK_SUFFIX = ":token-refresh-lock".freeze
 
   def self.call(tokens, session_key:, redis: RedisSessionStore.redis,

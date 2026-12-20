@@ -122,6 +122,9 @@ Outgoing calls that need the user's access token use `current_access_token`, whi
 Keycloak rotates refresh tokens, so the refresh runs under a lock per session (`SessionLock`) on the session Redis.
 The lock holds across all Puma processes and threads.
 A request that waited on the lock reads the tokens again and uses the ones the refreshing request stored.
+A request that did not change the tokens itself writes its session with the tokens currently stored in Redis
+(`RedisSessionStore`, WATCH/MULTI), so a request that started before a parallel refresh does not restore the old tokens when it finishes.
+A session that a parallel logout or rejected refresh deleted is not written back by a request that loaded it earlier.
 
 - Keycloak rejects the refresh (`invalid_grant`, revoked token, any 4xx): the session is deleted and the request is redirected to `/login`.
   Loaded into a Turbo frame, the login page asks Turbo for a full-page reload.
