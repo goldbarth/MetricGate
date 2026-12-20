@@ -365,6 +365,17 @@ jobs:
     defaults:
       run:
         working-directory: src/Web/Rails
+    # A real Redis for the live session store and token refresh lock tests (RAILS_LIVE_REDIS).
+    services:
+      redis:
+        image: redis:8.2
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
 
     steps:
       - name: Checkout
@@ -388,6 +399,9 @@ jobs:
         run: bin/bundler-audit check --update
 
       - name: Rails tests
+        env:
+          RAILS_LIVE_REDIS: "1"
+          REDIS_URL: redis://localhost:6379
         run: bin/rails test
 
       - name: Rails system tests
