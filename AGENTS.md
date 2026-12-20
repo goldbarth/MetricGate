@@ -16,6 +16,7 @@ on MetricGate.
 | `docs/observability.md` | Observability and tracing |
 | `docs/benchmarks.md` | Performance baselines |
 | `docs/plan-rails-frontend-en.md` | Rails migration specification |
+| `docs/quality-roadmap.md` | Planned quality checks |
 
 ## Context Acquisition
 
@@ -94,6 +95,9 @@ or acceptance criteria remain unsatisfied.
   unless explicitly requested.
 - Do not weaken tests, quality gates, security controls,
   or acceptance criteria without explicit approval.
+- Protected files (harness, agent instructions, `docs/QUALITY.md`, `docs/PRINCIPLES.md`) cannot be edited in the agent session.
+  If a change makes one of them inaccurate, do not work around the protection.
+  Report the affected passage and a proposed replacement under remaining owner actions.
 
 ## Continuous Harness Improvement
 

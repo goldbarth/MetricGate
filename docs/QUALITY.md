@@ -27,7 +27,7 @@ Keep every task-specific acceptance criterion.
 | Documentation only | Check affected claims, links, examples and diagrams. |
 | CI only | Validate workflow syntax and relevant job, filter and gate behaviour. |
 | .NET application | Run the existing harness and applicable CI checks. |
-| Rails only | Run the relevant Rails checks when available, including affected contracts. |
+| Rails only | Run the relevant Rails checks, including affected contracts. |
 | Cross-component | Verify affected components and dependencies using the applicable methods above. |
 
 Use the [check catalogue](../harness/checks.json) and [CI workflow](../.github/workflows/ci.yml) for currently implemented checks.
@@ -39,11 +39,6 @@ Roslyn warnings above the baseline, Roslyn errors, formatting violations, and co
 New duplication fingerprints are advisory and reported against the existing baseline.
 Missing or invalid maintainability evidence still blocks verification.
 
-### Planned Checks
-
-- Unused and obsolete code detection.
-- Rails linting through RuboCop (#255).
-
 Establish measurable baselines before introducing
 mandatory complexity or coverage thresholds.
 
@@ -51,11 +46,6 @@ Do not introduce arbitrary quality thresholds without
 establishing their relevance to maintainability.
 
 ## Architecture Fitness
-
-### Planned Checks
-
-- Rails dependency and persistence boundary checks.
-- Rails controller authorization coverage (#257).
 
 Changes to architectural invariants require an
 accepted ADR and corresponding verification updates.
@@ -75,15 +65,10 @@ accepted ADR and corresponding verification updates.
 - Run BFF unit and integration tests when its behaviour,
   authentication, authorization, or contracts are affected.
 
-### Rails (Planned)
+### Rails
 
-- Run unit, request, component, and system tests.
-- Validate API fixtures against committed OpenAPI
-  specifications.
-- Maintain authorization test parity with the existing
-  BFF until cutover (#258).
-- Run end-to-end integration tests against the actual
-  Docker Compose stack (#273).
+- Run unit, request, component, and system tests for affected Rails behaviour.
+- Validate API fixtures against committed OpenAPI specifications.
 
 ## Security
 
@@ -99,15 +84,7 @@ Verify applicable guarantees:
 - Rejection of unauthorized backend operations.
 - Absence of credentials in logs and rendered HTML.
 
-### Planned Automated Security Checks
-
-- Dependency vulnerability scanning.
-- Secret scanning.
-- Rails static security analysis using Brakeman (#255).
-- Rails dependency auditing using Bundler-Audit (#255).
-
-Security controls must not be bypassed to satisfy
-functional acceptance criteria.
+Security controls must not be bypassed to satisfy functional acceptance criteria.
 
 ## Performance
 
@@ -197,8 +174,6 @@ For .NET application changes, run `./harness/verify --agent` in the restricted s
 Full acceptance requires a passing CI Gate, which runs every registered check, including the integration tests, harness self-tests and maintainability gates.
 `./harness/verify` runs the full catalogue locally to diagnose failures.
 Agent results cover only the reported scope.
-Each report records the verified source state.
-`./harness/verify --check-evidence <report>` confirms that a passing report matches the current working tree.
 Any required checks that remain unexecuted are `NOT_RUN` and block completion.
 See the [harness README](../harness/README.md) for commands, scope and evidence.
 
@@ -209,5 +184,6 @@ See the [harness README](../harness/README.md) for commands, scope and evidence.
 - docs/CONVENTIONS.md
 - docs/failure-modes.md
 - docs/benchmarks.md
+- docs/quality-roadmap.md
 - docs/plan-rails-frontend-en.md
 - .github/workflows/ci.yml
