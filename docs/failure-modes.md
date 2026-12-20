@@ -12,6 +12,9 @@ take the service down.
 | Hierarchy cycle attempt | Plans | Reject the operation with `tenant.cycle` | Rejected (by design) |
 | Redis unreachable | Web (Rails) | Requests that need a session render the Unavailable state (503) | Unavailable |
 | Keycloak unreachable or rejects the login | Web (Rails) | The OIDC callback renders the login error page (401) with a retry link; no session is created | Rejected |
+| Keycloak unreachable or rejects the revocation on logout | Web (Rails) | The session is deleted locally and the browser is redirected; the failure is logged | Degraded |
+| Keycloak unreachable during token refresh | Web (Rails) | Renders the Unavailable state (503); the session is kept | Unavailable |
+| Keycloak rejects the token refresh | Web (Rails) | Deletes the session and redirects to login | Rejected |
 
 ## Plans unreachable → Enforcement serves stale cache
 
@@ -76,6 +79,31 @@ authenticated session is created and only the error type is logged.
 
 Tested: `src/Web/Rails/test/integration/oidc_login_test.rb`
 (`callback with a mismatching state …`, `rejected code exchange …`, `unreachable token endpoint …`).
+
+## Keycloak unreachable or revocation rejected on logout → Rails logs out locally
+
+Logout revokes the refresh token at the Keycloak revocation endpoint before it deletes the
+session. An error response or an unreachable endpoint does not stop the logout: the Redis
+session is deleted, the session cookie is expired and the browser is redirected to the
+end-session endpoint. If discovery itself fails, the browser is redirected to the post-logout
+URI instead. The log records only the HTTP status or the error class, never token content.
+The refresh token then stays valid at Keycloak until it expires.
+
+Tested: `src/Web/Rails/test/integration/oidc_logout_test.rb`
+(`revocation endpoint returning 500 …`, `unreachable revocation endpoint …`, `unavailable discovery …`).
+## Token refresh fails → Rails renders Unavailable or ends the session
+
+Rails refreshes the access token just in time, under a lock per session on the session Redis (#249).
+If the token endpoint or discovery is unreachable, times out or answers 5xx, or the lock is not
+acquired within `TOKEN_REFRESH_LOCK_WAIT_SECONDS`, the request renders the Unavailable page with
+HTTP 503 and the session keeps its tokens, so the next request can refresh once Keycloak is back.
+If Keycloak rejects the refresh (`invalid_grant`, revoked token, any other 4xx), the session is
+deleted in Redis before the lock is released and the request is redirected to login; requests that
+waited on the lock find the session gone and are redirected as well. Only the OAuth error code is logged.
+
+Tested: `src/Web/Rails/test/integration/token_refresh_test.rb`
+(`token endpoint timeout returns 503 …`, `unreachable token endpoint …`, `lock timeout …`, `refresh returning invalid_grant …`)
+and `src/Web/Rails/test/integration/token_refresh_concurrency_test.rb`.
 
 ## Hierarchy cycle attempt → rejected with a clear error
 

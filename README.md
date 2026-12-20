@@ -315,6 +315,8 @@ curl -kfsS https://localhost:7004/up
 The start page shows the user ID, the role `reseller-admin` and the tenant ID.
 If the sign-in error page appears, check `docker compose logs web-rails`: `unauthorized_client` means a wrong `WEB_RAILS_OIDC_CLIENT_SECRET`.
 
+**Verify the logout:** choose **Log out** on the start page. Keycloak ends its session and returns you to `https://localhost:7004/`, which redirects to the sign-in page; signing in again asks for the Keycloak password.
+
 Use `docker compose --profile v2 --profile rails up -d` to run both frontends.
 
 ---

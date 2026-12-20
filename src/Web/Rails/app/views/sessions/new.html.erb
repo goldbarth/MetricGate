@@ -1,4 +1,6 @@
 <% content_for :title, "Sign in" %>
+<%# Loaded into a Turbo frame (for example after a failed token refresh): Turbo leaves the frame and reloads the whole page. %>
+<% turbo_page_requires_reload if turbo_frame_request? %>
 
 <div>
   <h1>Sign in</h1>

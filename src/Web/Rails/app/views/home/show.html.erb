@@ -10,4 +10,6 @@
     <dt>Tenant</dt>
     <dd><%= current_user.tenant_id || "none" %></dd>
   </dl>
+  <%# DELETE with CSRF token. Turbo is off because the response redirects to Keycloak. %>
+  <%= button_to "Log out", logout_path, method: :delete, form: { data: { turbo: false } } %>
 </div>
