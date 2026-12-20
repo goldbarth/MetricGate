@@ -2,6 +2,10 @@
 # run in the OmniAuth middleware (config/initializers/omniauth.rb); this controller handles the outcome.
 class SessionsController < ApplicationController
   skip_before_action :require_login
+  # Unauthenticated endpoints, so there is no caller to authorize (#257): the login page, the OIDC
+  # callback and failure (the request phase runs in the OmniAuth middleware) and logout, which must end
+  # any session, including one whose user may do nothing else.
+  skip_after_action :verify_authorized
   # The callback replaces the session anyway; an expired pre-login session must not abort the login.
   # Logout of an expired session still revokes its refresh token and ends the Keycloak session.
   skip_before_action :enforce_session_timeouts, only: %i[create destroy]

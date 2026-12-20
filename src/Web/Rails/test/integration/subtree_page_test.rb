@@ -4,9 +4,18 @@ require "test_helper"
 # OIDC login, session store and ServiceClient error mapping.
 class SubtreePageTest < ActionDispatch::IntegrationTest
   include OidcProviderStub
+  include OidcLogin
   include PlansStub
 
-  LOGIN_CODE = "authorization-code-subtree-test".freeze
+  # Outside the caller's subtree (TENANT_ID): the caller's own parent, a foreign reseller and its customer.
+  FOREIGN_NODES = [
+    { "id" => "00000000-0000-0000-0000-000000000000", "name" => "Parent outside", "type" => "Reseller",
+      "parentId" => nil, "createdAt" => "2026-01-01T00:00:00+00:00" },
+    { "id" => "00000000-0000-0000-0000-000000000009", "name" => "Foreign reseller", "type" => "Reseller",
+      "parentId" => nil, "createdAt" => "2026-01-01T00:00:00+00:00" },
+    { "id" => "00000000-0000-0000-0000-00000000000a", "name" => "Foreign customer", "type" => "Customer",
+      "parentId" => "00000000-0000-0000-0000-000000000009", "createdAt" => "2026-01-01T00:00:00+00:00" }
+  ].freeze
 
   setup do
     @original_redis = RedisSessionStore.redis
@@ -153,15 +162,53 @@ class SubtreePageTest < ActionDispatch::IntegrationTest
     assert_select "[data-state=unexpected]"
   end
 
+  # Read path (#257): the page applies SubtreeContainment to the fetched data, so nodes outside the
+  # caller's subtree never render, even if Plans returned them.
+  test "a subtree read with foreign nodes in the data never renders a node outside the caller's subtree" do
+    log_in
+    stub_plans_subtree(TENANT_ID, body: (JSON.parse(subtree_fixture) + FOREIGN_NODES).to_json)
+
+    get root_path
+
+    assert_response :ok
+    assert_select "table[data-subtree] tbody tr", count: 3
+    %w[000000000001 000000000002 000000000003].each do |suffix|
+      assert_select "tr[data-tenant-id='00000000-0000-0000-0000-#{suffix}']", count: 1
+    end
+    FOREIGN_NODES.each do |node|
+      assert_select "tr[data-tenant-id='#{node.fetch("id")}']", count: 0
+      refute_includes response.body, node.fetch("name")
+    end
+  end
+
+  test "root-admin without tenant_id renders the forbidden state and does not call Plans" do
+    log_in(tenant_id: nil, roles: %w[root-admin])
+
+    get root_path
+
+    assert_response :forbidden
+    assert_select "[data-state=forbidden]"
+    assert_not_requested :get, %r{\A#{Regexp.escape(PLANS_URL)}/}
+  end
+
+  test "a denied subtree read logs the policy and query, not the session" do
+    log_in(tenant_id: nil)
+    output = StringIO.new
+    logger = ActiveSupport::Logger.new(output)
+
+    with_rails_logger(logger) { get root_path }
+
+    assert_includes output.string, "Authorization denied: TenantPolicy#show?"
+  end
+
   private
 
-  # Real OIDC login against the stubbed Keycloak; tenant_id: nil logs in like the seeded root-admin.
-  def log_in(tenant_id: TENANT_ID)
-    post "/auth/openid_connect"
-    location = Rack::Utils.parse_query(URI(response.location).query)
-    stub_oidc_token_exchange(nonce: location.fetch("nonce"), tenant_id: tenant_id)
-    get "/auth/openid_connect/callback", params: { code: LOGIN_CODE, state: location.fetch("state") }
-    assert_redirected_to root_path
+  def with_rails_logger(logger)
+    original = Rails.logger
+    Rails.logger = logger
+    yield
+  ensure
+    Rails.logger = original
   end
 
   def assert_node(id, name:, type:, parent:)

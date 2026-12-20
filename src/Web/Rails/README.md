@@ -159,8 +159,36 @@ Add any new secret to `configured_secrets`.
 
 After login, `/` lists the subtree of the session's `tenant_id` (name, type, parent), read from Plans with an Internal JWT.
 Like the BFF's `GET /api/subtree`, a session without a valid `tenant_id` (in the realm seed, `root-admin`) gets the forbidden state (HTTP 403) and Plans is not called.
+The page renders only nodes that `SubtreeContainment` places within the caller's subtree, even if Plans returns more.
 An empty subtree renders the empty state; Plans errors render their state as listed under [Service clients](#service-clients).
 The Rails request and the Plans call share one trace: the Faraday span is a child of the Rails server span and `traceparent` goes to Plans.
+
+## Authorization
+
+Rails is the only place that checks whether a user may perform an action; Plans and Usage see only the `web` service identity (ADR-012, ADR-014).
+Every controller action calls `authorize` with a Pundit policy (`app/policies`); `ApplicationController` runs `after_action :verify_authorized`,
+so an action without `authorize` raises `Pundit::AuthorizationNotPerformedError`.
+Only the unauthenticated endpoints in `SessionsController` (login page, OIDC callback and failure, logout) skip it;
+`test/controllers/authorization_coverage_test.rb` holds the skip list and fails for any other routed action without the check.
+The Hotwire Native history routes of turbo-rails are turned off (`config.turbo.draw_routes = false`), since there is no native app.
+
+A denied action renders the forbidden state (HTTP 403) before anything is sent to Plans or Usage.
+The policies apply the BFF role gates (`Roles`) and `SubtreeContainment`; `root-admin` bypasses containment,
+and a session without a valid `tenant_id` and without `root-admin` is denied every subtree-scoped action.
+
+| Policy | Query | Role gate | Containment |
+|---|---|---|---|
+| `TenantPolicy` | `show?` (subtree read) | none | tenant in subtree |
+| `TenantPolicy` | `create?` | `RESELLER_OR_ABOVE` | parent in subtree |
+| `TenantPolicy` | `move?` | `RESELLER_OR_ABOVE` | tenant and new parent in subtree |
+| `PlanPolicy` | `index?` | `TENANT_ADMIN` | owner in subtree |
+| `PlanPolicy` | `create?`, `update?` | `ROOT_ADMIN_ONLY` | none |
+| `PlanAssignmentPolicy` | `create?` | `RESELLER_OR_ABOVE` | tenant in subtree |
+| `UsageReportPolicy` | `show?` | `TENANT_ADMIN` | tenant in subtree |
+
+The role gate runs first, so a role failure sends no request.
+The caller's hierarchy comes from `SubtreeResolver` (`GET /internal/tenants/{tenant_id}/subtree`), at most once per request,
+and is separate from the fetch a page uses to render its data (ADR-013: the rule is shared, the data path is not).
 
 ## Checks
 

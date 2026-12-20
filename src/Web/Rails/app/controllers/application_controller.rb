@@ -13,6 +13,12 @@ class ApplicationController < ActionController::Base
 
   include SessionTimeouts
   include Authentication
+  include Pundit::Authorization
+
+  # Every action authorizes through a Pundit policy (plan Phase 3, #257); an action that does not
+  # raises Pundit::AuthorizationNotPerformedError. Only the unauthenticated endpoints skip this, each
+  # with skip_after_action and a comment; test/controllers/authorization_coverage_test.rb holds the list.
+  after_action :verify_authorized
 
   rescue_from Redis::BaseConnectionError, with: :render_session_store_unavailable
 
@@ -31,7 +37,21 @@ class ApplicationController < ActionController::Base
   rescue_from ServiceClient::Conflict, with: :render_conflict
   rescue_from ServiceClient::Unavailable, with: :render_service_unavailable
 
+  # A denied action is a 403 before the action sends anything to Plans or Usage.
+  rescue_from Pundit::NotAuthorizedError, with: :render_authorization_denied
+
   private
+
+  # The policies' view of the caller; the subtree is resolved lazily, at most once per request.
+  def pundit_user
+    @authorization_context ||= AuthorizationContext.new(current_user, resolver: SubtreeResolver.new)
+  end
+
+  # Logs the policy and query only, never the target or session data.
+  def render_authorization_denied(error)
+    Rails.logger.warn("Authorization denied: #{error.policy.class.name}##{error.query}")
+    render "errors/forbidden", status: :forbidden
+  end
 
   # Statuses outside the mapping table and responses that do not match the expected value type.
   def render_unexpected_service_error(error)

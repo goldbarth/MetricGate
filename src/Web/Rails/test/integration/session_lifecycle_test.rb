@@ -4,6 +4,8 @@ require "test_helper"
 # timeout concern and CSRF protection without depending on the OIDC login (#248).
 class SessionProbeController < ApplicationController
   skip_before_action :require_login
+  # Test probe for session handling, not for authorization (#257).
+  skip_after_action :verify_authorized
 
   def show
     render plain: form_authenticity_token
