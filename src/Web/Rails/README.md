@@ -91,6 +91,9 @@ bin/bundler-audit
 bin/ci             # all of the above plus the importmap audit
 ```
 
+CI runs the same checks (Bundler-Audit with `--update`) plus a `docker build` in the `rails` job of `.github/workflows/ci.yml`.
+The job runs when `src/Web/Rails/**` changes and is gated by `ci-gate`.
+
 The request tests use an in-memory Redis fake.
 The check against a real Redis is opt-in, for example against the compose `redis` service:
 

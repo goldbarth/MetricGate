@@ -31,6 +31,7 @@ jobs:
       bff: ${{ steps.filter.outputs.bff }}
       openapi: ${{ steps.filter.outputs.openapi }}
       harness: ${{ steps.filter.outputs.harness }}
+      rails: ${{ steps.filter.outputs.rails }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -87,6 +88,9 @@ jobs:
               - 'Directory.Packages.props'
               - 'nuget.config'
               - '.editorconfig'
+              - '.github/workflows/ci.yml'
+            rails:
+              - 'src/Web/Rails/**'
               - '.github/workflows/ci.yml'
 
   unit-tests:
@@ -351,12 +355,62 @@ jobs:
           path: harness/results/
           if-no-files-found: ignore
 
+  rails:
+    name: Rails Lint, Security, Tests & Docker Build
+    needs: changes
+    if: needs.changes.outputs.rails == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/Web/Rails
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Ruby
+        # Reads the Ruby version from src/Web/Rails/.ruby-version and caches gems.
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: src/Web/Rails
+          bundler-cache: true
+
+      - name: Rubocop
+        run: bin/rubocop -f github
+
+      - name: Brakeman
+        run: bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error
+
+      - name: Bundler-Audit
+        # --update fetches the latest ruby-advisory-db before checking.
+        run: bin/bundler-audit check --update
+
+      - name: Rails tests
+        run: bin/rails test
+
+      - name: Rails system tests
+        # Cuprite drives the Chrome preinstalled on the runner, headless.
+        run: bin/rails test:system
+
+      - name: Upload system test screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rails-system-test-screenshots
+          path: src/Web/Rails/tmp/screenshots
+          if-no-files-found: ignore
+
+      - name: Docker build
+        run: docker build --file Dockerfile --tag metricgate-web:ci .
+
   # Single required status check. Always runs so branch protection never gets
   # stuck pending on a path-filtered skip; fails only if a job that actually
   # ran did not succeed. Skipped jobs (wrong tier) are treated as passing.
   ci-gate:
     name: CI Gate
-    needs: [changes, unit-tests, integration-tests, bff, openapi-drift, harness]
+    needs: [changes, unit-tests, integration-tests, bff, openapi-drift, harness, rails]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -368,8 +422,9 @@ jobs:
           bff='${{ needs.bff.result }}'
           openapi='${{ needs.openapi-drift.result }}'
           harness='${{ needs.harness.result }}'
-          echo "changes=$changes unit-tests=$unit integration-tests=$integration bff=$bff openapi-drift=$openapi harness=$harness"
-          for r in "$changes" "$unit" "$integration" "$bff" "$openapi" "$harness"; do
+          rails='${{ needs.rails.result }}'
+          echo "changes=$changes unit-tests=$unit integration-tests=$integration bff=$bff openapi-drift=$openapi harness=$harness rails=$rails"
+          for r in "$changes" "$unit" "$integration" "$bff" "$openapi" "$harness" "$rails"; do
             if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then
               echo "A tier job did not succeed."
               exit 1
