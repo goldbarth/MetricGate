@@ -9,7 +9,10 @@
 
 A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
 
-[![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
+[[application_controller.rb](src/Web/Rails/app/controllers/application_controller.rb)
+[Gemfile](src/Web/Rails/Gemfile)
+[README.md](src/Web/Rails/README.md)
+[test_helper.rb](src/Web/Rails/test/test_helper.rb)![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
 [![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
 [![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)

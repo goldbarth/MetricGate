@@ -8,6 +8,9 @@ class ApplicationController < ActionController::Base
   # Mutating requests (POST, PATCH, PUT, DELETE) without a valid CSRF token are rejected with 422.
   protect_from_forgery with: :exception
 
+  # The service clients forward the request ID as X-Request-Id.
+  prepend_before_action { Current.request_id = request.request_id }
+
   include SessionTimeouts
 
   rescue_from Redis::BaseConnectionError, with: :render_session_store_unavailable
