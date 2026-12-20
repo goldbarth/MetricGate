@@ -62,6 +62,8 @@ module Authentication
     cookies.delete(Rails.application.config.session_options.fetch(:key),
                    secure: true, httponly: true, same_site: :lax)
     @current_user = nil
+  end
+
   # The redirect also serves Turbo: a form submission follows it as a page visit, and the login page
   # requests a full-page reload when it is loaded into a Turbo frame (sessions/new).
   def end_session_after_failed_refresh
