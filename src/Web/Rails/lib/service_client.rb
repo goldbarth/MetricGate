@@ -8,10 +8,18 @@ require "faraday/retry"
 #   POST, PATCH, PUT and DELETE are sent exactly once.
 # - Every attempt carries the W3C traceparent of the current trace and the Rails request ID.
 # - Each attempt is logged with Authorization and X-Api-Key redacted.
+# - Responses outside 2xx, timeouts and connection errors raise a ServiceClient::Error subclass
+#   (ProblemDetailsMapping); ApplicationController renders the matching UI state.
+# - With `as:`, a request returns the JSON body as Data.define value types (ValueBuilder), never raw hashes.
 #
 # Subclasses override #auth_headers, for example with an Internal JWT per request:
 #
 #   def auth_headers = { "Authorization" => "Bearer #{InternalJwt.mint(audience: "plans")}" }
+#
+# and return value types from their public methods:
+#
+#   Tenant = Data.define(:id, :name)
+#   def tenant(id) = get("/tenants/#{id}", as: Tenant)
 class ServiceClient
   RETRYABLE_METHODS = %i[get].freeze
   RETRYABLE_EXCEPTIONS = [ Faraday::TimeoutError, Faraday::ConnectionFailed ].freeze
@@ -36,6 +44,7 @@ class ServiceClient
     @connection = Faraday.new(url: settings.base_url) do |f|
       f.options.open_timeout = settings.open_timeout
       f.options.read_timeout = settings.read_timeout
+      f.use ProblemDetailsMapping
       f.request :retry,
         max: settings.retries,
         interval: settings.retry_backoff,
@@ -61,29 +70,32 @@ class ServiceClient
     {}
   end
 
-  def get(path, params: {}, headers: {})
-    request(:get, path, params: params, headers: headers)
+  # Without `as:`, each verb returns the Faraday::Response; with a Data class, the parsed body as an
+  # instance of it (JSON object), a frozen array of them (JSON array) or nil (empty body).
+  def get(path, params: {}, headers: {}, as: nil)
+    request(:get, path, params: params, headers: headers, as: as)
   end
 
-  def post(path, body: nil, headers: {})
-    request(:post, path, body: body, headers: headers)
+  def post(path, body: nil, headers: {}, as: nil)
+    request(:post, path, body: body, headers: headers, as: as)
   end
 
-  def put(path, body: nil, headers: {})
-    request(:put, path, body: body, headers: headers)
+  def put(path, body: nil, headers: {}, as: nil)
+    request(:put, path, body: body, headers: headers, as: as)
   end
 
-  def patch(path, body: nil, headers: {})
-    request(:patch, path, body: body, headers: headers)
+  def patch(path, body: nil, headers: {}, as: nil)
+    request(:patch, path, body: body, headers: headers, as: as)
   end
 
-  def delete(path, headers: {})
-    request(:delete, path, headers: headers)
+  def delete(path, headers: {}, as: nil)
+    request(:delete, path, headers: headers, as: as)
   end
 
-  def request(method, path, params: {}, body: nil, headers: {})
-    @connection.run_request(method, path, body, auth_headers.merge(headers)) do |req|
+  def request(method, path, params: {}, body: nil, headers: {}, as: nil)
+    response = @connection.run_request(method, path, body, auth_headers.merge(headers)) do |req|
       req.params.update(params) if params.present?
     end
+    as ? ValueBuilder.from_json(as, response.body) : response
   end
 end

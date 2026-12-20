@@ -43,7 +43,24 @@ Clients for Plans, Usage and Enforcement subclass `ServiceClient` (`lib/service_
 - applies the open and read timeout of its service;
 - retries only GET requests after a timeout or connection error, with exponential backoff; POST, PATCH, PUT and DELETE are sent once;
 - forwards the W3C `traceparent` of the current trace and the Rails request ID (`X-Request-Id`);
-- logs one JSON line per attempt with `Authorization` and `X-Api-Key` replaced by `[FILTERED]`, and no bodies.
+- logs one JSON line per attempt with `Authorization` and `X-Api-Key` replaced by `[FILTERED]`, and no bodies;
+- maps every response outside 2xx, timeout and connection error to a `ServiceClient::Error` subclass (`ProblemDetailsMapping`);
+- with `as: SomeType`, returns the JSON body as `Data.define` instances (or a frozen array of them), so views never receive raw hashes.
+
+| Response | Error | UI behavior (`ApplicationController`) |
+|---|---|---|
+| 400 / 422 | `ValidationError` | `#errors` (ProblemDetails `errors`, keyed by snake_case field name, e.g. `:tenant_id`) shown at the field, ProblemDetails `detail` when `errors` is empty; without a form, a 422 page shows them |
+| 401 | `Unauthenticated` | session deleted, redirect to `/login` |
+| 403 | `Forbidden` | locked state, HTTP 403 |
+| 404 | `NotFound` | not-found state, HTTP 404 |
+| 409 | `Conflict` | conflict state with ProblemDetails `detail`, HTTP 409 |
+| 429, 5xx, timeout, connection error, 2xx body that is not JSON | `Unavailable` | error state with retry link, HTTP 503 |
+| any other status, 2xx JSON that does not match the value type (e.g. a missing member) | `ServiceClient::Error` (base) | unexpected state without retry, HTTP 500 |
+
+Mapping uses the status code, so a body that is not ProblemDetails still maps.
+`ApplicationController` declares the catch-all for the base class before the subclass handlers,
+because Rails checks `rescue_from` handlers from the last declared to the first.
+The states are plain HTML placeholders (`app/views/errors/`) until `StateView` (#262) replaces them.
 
 `InternalJwt` (`lib/internal_jwt.rb`) mints a new HS256 token per request for Plans and Usage: issuer `web`, audience `plans` or `usage`, lifetime 5 minutes.
 Enforcement `/check` uses the demo API key in `X-Api-Key` instead.

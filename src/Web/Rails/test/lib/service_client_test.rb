@@ -31,7 +31,7 @@ class ServiceClientTest < ActiveSupport::TestCase
   test "gives up on a GET after the configured number of retries" do
     stub_request(:get, "#{BASE_URL}/tenants").to_timeout
 
-    assert_raises(*ServiceClient::RETRYABLE_EXCEPTIONS) { client(retries: 2).get("/tenants") }
+    assert_raises(ServiceClient::Unavailable) { client(retries: 2).get("/tenants") }
 
     assert_requested :get, "#{BASE_URL}/tenants", times: 3
   end
@@ -39,7 +39,7 @@ class ServiceClientTest < ActiveSupport::TestCase
   test "does not retry a GET when retries are set to zero" do
     stub_request(:get, "#{BASE_URL}/tenants").to_timeout
 
-    assert_raises(*ServiceClient::RETRYABLE_EXCEPTIONS) { client(retries: 0).get("/tenants") }
+    assert_raises(ServiceClient::Unavailable) { client(retries: 0).get("/tenants") }
 
     assert_requested :get, "#{BASE_URL}/tenants", times: 1
   end
@@ -47,7 +47,7 @@ class ServiceClientTest < ActiveSupport::TestCase
   test "sends a POST that times out exactly once" do
     stub_request(:post, "#{BASE_URL}/tenants").to_timeout
 
-    assert_raises(*ServiceClient::RETRYABLE_EXCEPTIONS) { client(retries: 2).post("/tenants", body: "{}") }
+    assert_raises(ServiceClient::Unavailable) { client(retries: 2).post("/tenants", body: "{}") }
 
     assert_requested :post, "#{BASE_URL}/tenants", times: 1
   end
@@ -56,7 +56,7 @@ class ServiceClientTest < ActiveSupport::TestCase
     %i[put patch delete].each do |method|
       stub_request(method, "#{BASE_URL}/tenants/1").to_timeout
 
-      assert_raises(*ServiceClient::RETRYABLE_EXCEPTIONS) do
+      assert_raises(ServiceClient::Unavailable) do
         method == :delete ? client(retries: 2).delete("/tenants/1") : client(retries: 2).public_send(method, "/tenants/1", body: "{}")
       end
 
@@ -113,7 +113,7 @@ class ServiceClientTest < ActiveSupport::TestCase
     begin
       client = TestClient.new(settings, auth: { "Authorization" => "Bearer #{token}", "X-Api-Key" => api_key })
       client.get("/tenants")
-      assert_raises(*ServiceClient::RETRYABLE_EXCEPTIONS) { client.post("/check", body: "{}") }
+      assert_raises(ServiceClient::Unavailable) { client.post("/check", body: "{}") }
     ensure
       Rails.logger.stop_broadcasting_to(capture)
     end

@@ -16,7 +16,69 @@ class ApplicationController < ActionController::Base
 
   rescue_from Redis::BaseConnectionError, with: :render_session_store_unavailable
 
+  # Central UI behaviour for service client errors (plan Phase 2 "ProblemDetails mapping").
+  # Forms rescue ServiceClient::ValidationError themselves to show the errors at the field;
+  # the handler here is the fallback for actions without a form.
+  # Plain HTML placeholders until StateView (#262) renders the states.
+  #
+  # Rails checks rescue_from handlers from the last declared to the first, so the catch-all for the
+  # base class must stay first: declared below the subclasses, it would catch all of them.
+  rescue_from ServiceClient::Error, with: :render_unexpected_service_error
+  rescue_from ServiceClient::ValidationError, with: :render_validation_error
+  rescue_from ServiceClient::Unauthenticated, with: :end_session_after_service_rejection
+  rescue_from ServiceClient::Forbidden, with: :render_forbidden
+  rescue_from ServiceClient::NotFound, with: :render_not_found
+  rescue_from ServiceClient::Conflict, with: :render_conflict
+  rescue_from ServiceClient::Unavailable, with: :render_service_unavailable
+
   private
+
+  # Statuses outside the mapping table and responses that do not match the expected value type.
+  def render_unexpected_service_error(error)
+    log_service_error(error)
+    render "errors/unexpected", status: :internal_server_error
+  end
+
+  # Forms show #errors at the field and ProblemDetails `detail` when #errors is empty.
+  def render_validation_error(error)
+    log_service_error(error)
+    @field_errors = error.errors
+    @detail = error.detail
+    render "errors/validation_error", status: :unprocessable_content
+  end
+
+  # A service rejected the user's token: delete the session in Redis and log in again.
+  def end_session_after_service_rejection(error)
+    log_service_error(error)
+    reset_session
+    redirect_to login_path, status: :see_other
+  end
+
+  def render_forbidden(error)
+    log_service_error(error)
+    render "errors/forbidden", status: :forbidden
+  end
+
+  def render_not_found(error)
+    log_service_error(error)
+    render "errors/not_found", status: :not_found
+  end
+
+  def render_conflict(error)
+    log_service_error(error)
+    @detail = error.detail
+    render "errors/conflict", status: :conflict
+  end
+
+  def render_service_unavailable(error)
+    log_service_error(error)
+    render "errors/unavailable", status: :service_unavailable, layout: false
+  end
+
+  # Logs only the error class and its message (status or transport error class), never the body.
+  def log_service_error(error)
+    Rails.logger.warn("Service client error: #{error.class.name}: #{error.message}")
+  end
 
   # Rendered without the layout: the layout reads the session for the CSRF meta tags.
   def render_session_store_unavailable(error)

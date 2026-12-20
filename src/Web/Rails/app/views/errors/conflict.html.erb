@@ -1,0 +1,6 @@
+<%# Placeholder for the conflict state until StateView (#262). %>
+<% content_for :title, "Conflict" %>
+<section data-state="conflict">
+  <h1>Conflict</h1>
+  <p><%= @detail.presence || "The change conflicts with the current state." %></p>
+</section>
