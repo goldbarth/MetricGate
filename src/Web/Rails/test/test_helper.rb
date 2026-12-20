@@ -4,6 +4,7 @@ require "rails/test_help"
 require "webmock/minitest"
 require_relative "support/fake_session_redis"
 require_relative "support/oidc_provider_stub"
+require_relative "support/plans_stub"
 require_relative "support/token_refresh_helpers"
 require_relative "support/secret_leak_assertions"
 

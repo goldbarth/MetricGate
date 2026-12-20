@@ -75,6 +75,14 @@ The app does not boot without `INTERNAL_JWT_SECRET`; only the asset build (`SECR
 | `<SERVICE>_GET_RETRIES` | `2` | GET retries after a timeout or connection error |
 | `<SERVICE>_RETRY_BACKOFF_SECONDS` | `0.1` | Wait before the first retry, doubled per retry |
 
+`PlansClient` (`app/clients/plans_client.rb`) wraps Plans:
+
+| Method | Plans endpoint | Returns |
+|---|---|---|
+| `subtree(tenant_id)` | `GET /internal/tenants/{id}/subtree` | frozen array of `PlansClient::TenantNode` (`id`, `name`, `type`, `parent_id`) |
+
+Test fixtures for Plans responses (`test/fixtures/files/plans/`) are validated against `contracts/openapi/plans.json` with `json_schemer`.
+
 For local development outside Compose, use the `web` key from the [Plans development settings](../../Plans/Plans.Api/appsettings.Development.json):
 `INTERNAL_JWT_SECRET=dev-internal-web-key-change-in-production bin/dev`.
 
@@ -146,6 +154,13 @@ Tokens, the client secret, the internal JWT key and other secrets stay on the se
 They never appear in HTML, data attributes or Stimulus values.
 `SecretLeakAssertions` (`test/support/secret_leak_assertions.rb`) does a string search for them in rendered HTML.
 Add any new secret to `configured_secrets`.
+
+## Root page
+
+After login, `/` lists the subtree of the session's `tenant_id` (name, type, parent), read from Plans with an Internal JWT.
+Like the BFF's `GET /api/subtree`, a session without a valid `tenant_id` (in the realm seed, `root-admin`) gets the forbidden state (HTTP 403) and Plans is not called.
+An empty subtree renders the empty state; Plans errors render their state as listed under [Service clients](#service-clients).
+The Rails request and the Plans call share one trace: the Faraday span is a child of the Rails server span and `traceparent` goes to Plans.
 
 ## Checks
 

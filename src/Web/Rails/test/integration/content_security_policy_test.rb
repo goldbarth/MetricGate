@@ -4,6 +4,7 @@ require "test_helper"
 class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
   include TokenRefreshHelpers
   include SecretLeakAssertions
+  include PlansStub
 
   CLIENT_SECRET = "test-client-secret-#{SecureRandom.hex(8)}".freeze
   NONCE = /\A'nonce-([A-Za-z0-9+\/]{22}==)'\z/
@@ -15,6 +16,8 @@ class ContentSecurityPolicyTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.oidc.client_secret = CLIENT_SECRET
     https!
     stub_oidc_discovery
+    # The root page lists the subtree from Plans (#254).
+    stub_plans_subtree(TENANT_ID)
   end
 
   teardown do

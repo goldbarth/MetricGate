@@ -21,6 +21,9 @@ internal static class InternalTenantEndpoints
                 var subtree = await service.GetSubtreeAsync(id, ct);
                 return Results.Ok(subtree);
             })
+            // Declares the response schema in contracts/openapi/plans.json; Rails validates its
+            // subtree fixture against it (#254).
+            .Produces<IReadOnlyList<TenantResponse>>()
             .RequireAuthorization(Policies.Internal);
 
         // Internal-only: creates a tenant for a trusted service caller (the BFF, #176b). User

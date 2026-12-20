@@ -6,6 +6,7 @@ require "application_system_test_case"
 # the callback, the end-session request to the app. The redirects still pass the CSP form-action check.
 class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
   include OidcProviderStub
+  include PlansStub
 
   CODE = "authorization-code-system-test".freeze
   CSP_MESSAGE = /Content.Security.Policy/i
@@ -15,6 +16,8 @@ class ContentSecurityPolicySystemTest < ApplicationSystemTestCase
     RedisSessionStore.redis = FakeSessionRedis.new
     stub_oidc_discovery
     stub_request(:post, REVOCATION_ENDPOINT).to_return(status: 200)
+    # The root page lists the subtree from Plans (#254).
+    stub_plans_subtree(TENANT_ID)
 
     @browser = page.driver.browser
     @keycloak_requests = []
