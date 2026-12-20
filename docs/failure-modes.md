@@ -11,6 +11,7 @@ take the service down.
 | Kafka unreachable | Enforcement | Buffer usage events in the outbox, drain on recovery | Degraded |
 | Hierarchy cycle attempt | Plans | Reject the operation with `tenant.cycle` | Rejected (by design) |
 | Redis unreachable | Web (Rails) | Requests that need a session render the Unavailable state (503) | Unavailable |
+| Keycloak unreachable or rejects the login | Web (Rails) | The OIDC callback renders the login error page (401) with a retry link; no session is created | Rejected |
 
 ## Plans unreachable → Enforcement serves stale cache
 
@@ -63,6 +64,18 @@ and stays healthy.
 
 Tested: `src/Web/Rails/test/integration/session_lifecycle_test.rb`
 (`Redis down returns the unavailable state`, `Redis down on a mutating request returns the unavailable state`).
+
+## Keycloak unreachable or login rejected → Rails renders the login error page
+
+The code exchange runs server-side in the OmniAuth callback. A Keycloak error response, a
+`state` mismatch, a rejected code exchange or a token that fails verification ends in
+`SessionsController#failure`: HTTP 401, a generic message and a link back to `/login`.
+Exceptions the strategy does not report itself, such as an unreachable token endpoint, are
+caught by `OidcCallbackGuard` and render the same page instead of a stack trace. No
+authenticated session is created and only the error type is logged.
+
+Tested: `src/Web/Rails/test/integration/oidc_login_test.rb`
+(`callback with a mismatching state …`, `rejected code exchange …`, `unreachable token endpoint …`).
 
 ## Hierarchy cycle attempt → rejected with a clear error
 

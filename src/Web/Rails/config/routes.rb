@@ -6,11 +6,14 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   get "login" => "sessions#new", as: :login
+  # POST /auth/openid_connect (the request phase) is handled by the OmniAuth middleware.
+  # Keycloak returns with GET; OmniAuth validates state, nonce and PKCE before this action runs.
+  get "auth/openid_connect/callback" => "sessions#create", as: :oidc_callback
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
   # Defines the root path route ("/")
-  # root "posts#index"
+  root "home#show"
 end

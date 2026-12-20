@@ -3,6 +3,8 @@ require "test_helper"
 # Minimal controller behind ApplicationController, so the tests exercise the real session store,
 # timeout concern and CSRF protection without depending on the OIDC login (#248).
 class SessionProbeController < ApplicationController
+  skip_before_action :require_login
+
   def show
     render plain: form_authenticity_token
   end

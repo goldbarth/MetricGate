@@ -36,6 +36,50 @@ If Redis is unreachable, requests that need a session get the Unavailable page (
 | `SESSION_IDLE_TIMEOUT_MINUTES` | `30` | Idle timeout; also the Redis TTL |
 | `SESSION_ABSOLUTE_TIMEOUT_HOURS` | `8` | Maximum session age since login |
 
+## Service clients
+
+Clients for Plans, Usage and Enforcement subclass `ServiceClient` (`lib/service_client.rb`), a Faraday connection that:
+
+- applies the open and read timeout of its service;
+- retries only GET requests after a timeout or connection error, with exponential backoff; POST, PATCH, PUT and DELETE are sent once;
+- forwards the W3C `traceparent` of the current trace and the Rails request ID (`X-Request-Id`);
+- logs one JSON line per attempt with `Authorization` and `X-Api-Key` replaced by `[FILTERED]`, and no bodies.
+
+`InternalJwt` (`lib/internal_jwt.rb`) mints a new HS256 token per request for Plans and Usage: issuer `web`, audience `plans` or `usage`, lifetime 5 minutes.
+Enforcement `/check` uses the demo API key in `X-Api-Key` instead.
+The app does not boot without `INTERNAL_JWT_SECRET`; only the asset build (`SECRET_KEY_BASE_DUMMY`) skips the check.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `INTERNAL_JWT_SECRET` | none, required | `web` issuer key, `Internal:Keys:web` in Plans and Usage |
+| `<SERVICE>_API_URL` | none | Base URL; `SERVICE` is `PLANS`, `USAGE` or `ENFORCEMENT` |
+| `<SERVICE>_OPEN_TIMEOUT_SECONDS` | `2` | Connect timeout |
+| `<SERVICE>_READ_TIMEOUT_SECONDS` | `5` | Read timeout |
+| `<SERVICE>_GET_RETRIES` | `2` | GET retries after a timeout or connection error |
+| `<SERVICE>_RETRY_BACKOFF_SECONDS` | `0.1` | Wait before the first retry, doubled per retry |
+
+For local development outside Compose, use the `web` key from the [Plans development settings](../../Plans/Plans.Api/appsettings.Development.json):
+`INTERNAL_JWT_SECRET=dev-internal-web-key-change-in-production bin/dev`.
+
+## Login
+
+Users log in via OIDC against the Keycloak client `metricgate-web` (`config/initializers/omniauth.rb`):
+Authorization Code flow with PKCE (`S256`), `state` and `nonce`.
+`/login` posts to `/auth/openid_connect` with a CSRF token; GET on that path does not start the flow.
+The callback exchanges the code server-side, verifies the ID and access tokens against the realm JWKS,
+rotates the session ID and stores the user (subject, MetricGate realm roles, `tenant_id`) and the tokens in the Redis session.
+Callback errors render a login error page with a retry link.
+Every controller requires a logged-in user unless it skips `require_login`; unauthenticated requests are redirected to `/login`.
+
+The browser and the container must reach Keycloak under the same issuer: add `127.0.0.1 keycloak` to `/etc/hosts` (see the repository README).
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `OIDC_ISSUER` | `http://keycloak:8080/realms/metricgate` | Realm issuer, used for discovery |
+| `OIDC_CLIENT_ID` | `metricgate-web` | Keycloak client |
+| `OIDC_CLIENT_SECRET` | none | Client secret; without it Keycloak rejects the code exchange |
+| `OIDC_REDIRECT_URI` | `https://localhost:7004/auth/openid_connect/callback` | Registered redirect URI |
+
 ## Checks
 
 ```sh

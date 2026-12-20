@@ -9,7 +9,10 @@
 
 A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independently deployable .NET services enforce plan limits in real time, persist usage events for billing and audit, and support multi-level tenant hierarchies (root, reseller, customer).
 
-[![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
+[[application_controller.rb](src/Web/Rails/app/controllers/application_controller.rb)
+[Gemfile](src/Web/Rails/Gemfile)
+[README.md](src/Web/Rails/README.md)
+[test_helper.rb](src/Web/Rails/test/test_helper.rb)![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
 [![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
 [![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
@@ -26,7 +29,7 @@ A tenant-aware quota and rate-limiting backend for SaaS APIs. Three independentl
 
 </div>
 
-> **Next: Rails frontend (planned).** Ruby on Rails + Hotwire replaces the Angular client and the BFF, with a playful pixel-art UI. Business logic and data stay in the .NET services. See the [implementation plan](docs/plan-rails-frontend-en.md) ([Deutsch](docs/plan-rails-frontend-de.md)).
+> **In progress: Rails frontend.** Ruby on Rails + Hotwire replaces the Angular client and the BFF, with a playful pixel-art UI. Business logic and data stay in the .NET services. The walking skeleton under [`src/Web/Rails`](src/Web/Rails) runs over HTTPS in Compose (profile `rails`) with Redis sessions and OIDC login against Keycloak; see [Running the Rails frontend skeleton](#running-the-rails-frontend-skeleton). See the [implementation plan](docs/plan-rails-frontend-en.md) ([Deutsch](docs/plan-rails-frontend-de.md)).
 
 > **V1:** Backend services with HTTP and Kafka APIs. OpenAPI/Scalar is the primary surface.
 > **V2 ([v2.0.0](https://github.com/goldbarth/MetricGate/releases/tag/v2.0.0)):** ASP.NET Core BFF + Angular/TypeScript admin frontend. See [Scope V2](docs/scope-v2-en.md) ([Deutsch](docs/scope-v2-de.md)) and the [V2 issues & milestones](docs/metricgate-v2-issues.md).
@@ -284,20 +287,33 @@ docker compose --profile v2 up -d   # starts the V1 stack plus the BFF
 
 ### Running the Rails frontend skeleton
 
-Reuse the dev certificate and matching `BFF_HTTPS_CERT_PASSWORD` from the setup above.
-Add these values to `.env` for the Rails profile.
+Reuse the dev certificate, the matching `BFF_HTTPS_CERT_PASSWORD` and the `127.0.0.1 keycloak` hosts entry from the setup above.
+Add these lines to `.env` for the Rails profile.
+The values are the development defaults from the [dev realm seed](infra/keycloak/realm-export.json) (`metricgate-web` client secret)
+and the [Plans development settings](src/Plans/Plans.Api/appsettings.Development.json) (`web` issuer key); do not use them outside local development.
 
-| Variable | Local value |
-|---|---|
-| `WEB_RAILS_PORT` | `7004` (Compose default) |
-| `WEB_RAILS_SECRET_KEY_BASE` | Generate with `openssl rand -hex 64` |
-| `WEB_RAILS_OIDC_CLIENT_SECRET` | `metricgate-web` client secret in the [dev realm seed](infra/keycloak/realm-export.json) |
-| `WEB_RAILS_INTERNAL_JWT_SECRET` | `web` issuer key in the [Plans development settings](src/Plans/Plans.Api/appsettings.Development.json) |
+```dotenv
+WEB_RAILS_PORT=7004
+WEB_RAILS_OIDC_CLIENT_SECRET=metricgate-web-secret
+WEB_RAILS_INTERNAL_JWT_SECRET=dev-internal-web-key-change-in-production
+```
+
+`WEB_RAILS_SECRET_KEY_BASE` must be a random value. Append it with:
 
 ```bash
-docker compose --profile rails up -d
+echo "WEB_RAILS_SECRET_KEY_BASE=$(openssl rand -hex 64)" >> .env
+```
+
+Compose reads these values when it creates a container; after changing them, recreate the service with `docker compose --profile rails up -d --force-recreate web-rails`.
+
+```bash
+docker compose --profile rails up -d --build
 curl -kfsS https://localhost:7004/up
 ```
+
+**Verify the login:** open `https://localhost:7004`, choose **Sign in with Keycloak** and log in as `reseller-acme` (password `reseller_secret`).
+The start page shows the user ID, the role `reseller-admin` and the tenant ID.
+If the sign-in error page appears, check `docker compose logs web-rails`: `unauthorized_client` means a wrong `WEB_RAILS_OIDC_CLIENT_SECRET`.
 
 Use `docker compose --profile v2 --profile rails up -d` to run both frontends.
 
