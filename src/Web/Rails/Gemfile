@@ -18,6 +18,10 @@ gem "tailwindcss-rails"
 gem "jbuilder"
 # Server-side session store [https://github.com/redis/redis-rb]
 gem "redis", "~> 5.4"
+# OIDC login against Keycloak, Authorization Code + PKCE [https://github.com/omniauth/omniauth_openid_connect]
+gem "omniauth_openid_connect"
+# OmniAuth request phase only via POST with a Rails CSRF token [https://github.com/cookpad/omniauth-rails_csrf_protection]
+gem "omniauth-rails_csrf_protection"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"

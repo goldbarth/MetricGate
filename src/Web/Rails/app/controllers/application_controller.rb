@@ -12,6 +12,7 @@ class ApplicationController < ActionController::Base
   prepend_before_action { Current.request_id = request.request_id }
 
   include SessionTimeouts
+  include Authentication
 
   rescue_from Redis::BaseConnectionError, with: :render_session_store_unavailable
 
