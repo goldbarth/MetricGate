@@ -33,5 +33,8 @@ Rails.application.config.session_store RedisSessionStore,
   key_prefix: ENV.fetch("SESSION_KEY_PREFIX", "metricgate-web:session:"),
   ttl: Rails.application.config.x.session_timeouts.idle.to_i,
   secure: true,
+  # Rack sends a Secure cookie only over HTTPS. System tests run Puma on http://127.0.0.1, which
+  # Chrome treats as a secure context, so the test environment sends the cookie there as well.
+  assume_ssl: Rails.env.test?,
   httponly: true,
   same_site: :lax

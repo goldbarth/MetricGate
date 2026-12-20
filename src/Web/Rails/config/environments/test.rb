@@ -29,6 +29,10 @@ Rails.application.configure do
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 
+  # System tests run Puma on http://127.0.0.1 (a secure context in Chrome). Write the Secure session
+  # cookie there too; Rack's side of the same check is the session store's assume_ssl option.
+  config.action_dispatch.always_write_cookie = true
+
   # Disable request forgery protection in test environment.
   config.action_controller.allow_forgery_protection = false
 

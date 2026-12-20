@@ -125,6 +125,28 @@ A request that waited on the lock reads the tokens again and uses the ones the r
 | `TOKEN_REFRESH_TIMEOUT_SECONDS` | `2` | Open and read timeout of the token request; the lock TTL is twice this plus 3 s |
 | `TOKEN_REFRESH_LOCK_WAIT_SECONDS` | `5` | How long a request waits for the refresh lock before it renders the Unavailable page |
 
+## Content Security Policy
+
+Every HTML response carries an enforced `Content-Security-Policy` header (`config/initializers/content_security_policy.rb`):
+
+| Directive | Sources |
+|---|---|
+| `default-src`, `img-src`, `font-src`, `connect-src`, `base-uri` | `'self'` |
+| `script-src`, `style-src` | `'self'` and a per-request nonce; no `'unsafe-inline'` or `'unsafe-eval'` |
+| `object-src`, `frame-ancestors` | `'none'` |
+| `form-action` | `'self'` and the origin of `OIDC_ISSUER`, since login and logout redirect to Keycloak |
+
+The nonce is random per request.
+`javascript_importmap_tags` and `javascript_tag` add it to their tags, and Turbo reads it from the `csp-nonce` meta tag.
+Inline style attributes are blocked; put styles in the stylesheet.
+After a Turbo Drive visit, the browser still enforces the nonce of the last full page load.
+An inline `<script>` in a page reached by a Drive visit is therefore blocked, so put JavaScript in importmap modules or Stimulus controllers.
+
+Tokens, the client secret, the internal JWT key and other secrets stay on the server.
+They never appear in HTML, data attributes or Stimulus values.
+`SecretLeakAssertions` (`test/support/secret_leak_assertions.rb`) does a string search for them in rendered HTML.
+Add any new secret to `configured_secrets`.
+
 ## Checks
 
 ```sh
@@ -138,6 +160,10 @@ bin/ci             # all of the above plus the importmap audit
 
 CI runs the same checks (Bundler-Audit with `--update`) plus a `docker build` in the `rails` job of `.github/workflows/ci.yml`.
 The job runs when `src/Web/Rails/**` changes and is gated by `ci-gate`.
+
+The CSP system test (`test/system/content_security_policy_test.rb`) logs in and out in headless Chrome.
+Ferrum intercepts the browser's requests to Keycloak and redirects them as Keycloak would.
+The test fails on any console message about a CSP violation.
 
 The request tests use an in-memory Redis fake.
 The checks against a real Redis (session store, and the threaded token refresh lock test) are opt-in locally,
