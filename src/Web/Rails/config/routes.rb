@@ -9,6 +9,8 @@ Rails.application.routes.draw do
   # POST /auth/openid_connect (the request phase) is handled by the OmniAuth middleware.
   # Keycloak returns with GET; OmniAuth validates state, nonce and PKCE before this action runs.
   get "auth/openid_connect/callback" => "sessions#create", as: :oidc_callback
+  # Logout changes state, so it is not routed for GET (#250).
+  delete "logout" => "sessions#destroy", as: :logout
 
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest

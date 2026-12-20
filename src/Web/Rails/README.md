@@ -71,6 +71,13 @@ rotates the session ID and stores the user (subject, MetricGate realm roles, `te
 Callback errors render a login error page with a retry link.
 Every controller requires a logged-in user unless it skips `require_login`; unauthenticated requests are redirected to `/login`.
 
+**Log out** sends `DELETE /logout` with a CSRF token; GET on that path is not routed.
+Rails revokes the refresh token at the Keycloak revocation endpoint, deletes the session in Redis, expires the session cookie
+and redirects to the Keycloak end-session endpoint with `id_token_hint` and `post_logout_redirect_uri` (RP-initiated logout).
+Both endpoints come from OIDC discovery.
+If the revocation fails, the session is still deleted and the redirect still happens; the log records only the HTTP status or error class.
+If discovery is unavailable, the browser goes straight to the post-logout URI.
+
 The browser and the container must reach Keycloak under the same issuer: add `127.0.0.1 keycloak` to `/etc/hosts` (see the repository README).
 
 | Variable | Default | Purpose |
@@ -79,6 +86,7 @@ The browser and the container must reach Keycloak under the same issuer: add `12
 | `OIDC_CLIENT_ID` | `metricgate-web` | Keycloak client |
 | `OIDC_CLIENT_SECRET` | none | Client secret; without it Keycloak rejects the code exchange |
 | `OIDC_REDIRECT_URI` | `https://localhost:7004/auth/openid_connect/callback` | Registered redirect URI |
+| `OIDC_POST_LOGOUT_REDIRECT_URI` | `https://localhost:7004/` | Registered post-logout redirect URI |
 
 ### Token refresh
 

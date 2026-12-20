@@ -53,6 +53,17 @@ module Authentication
     @current_user = identity
   end
 
+  # Deletes the session in Redis and expires the session cookie. Skipping the session write keeps
+  # the store from issuing a new, empty session in the same response.
+  def end_session
+    reset_session
+    request.session_options[:skip] = true
+    # The cookie name comes from the store configuration; Rack does not expose it in session_options.
+    cookies.delete(Rails.application.config.session_options.fetch(:key),
+                   secure: true, httponly: true, same_site: :lax)
+    @current_user = nil
+  end
+
   # The redirect also serves Turbo: a form submission follows it as a page visit, and the login page
   # requests a full-page reload when it is loaded into a Turbo frame (sessions/new).
   def end_session_after_failed_refresh

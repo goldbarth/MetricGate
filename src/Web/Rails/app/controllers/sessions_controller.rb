@@ -1,9 +1,10 @@
-# OIDC login (#248). The request phase (POST /auth/openid_connect) and the code exchange run in the
-# OmniAuth middleware (config/initializers/omniauth.rb); this controller handles the outcome.
+# OIDC login (#248) and logout (#250). The request phase (POST /auth/openid_connect) and the code exchange
+# run in the OmniAuth middleware (config/initializers/omniauth.rb); this controller handles the outcome.
 class SessionsController < ApplicationController
   skip_before_action :require_login
   # The callback replaces the session anyway; an expired pre-login session must not abort the login.
-  skip_before_action :enforce_session_timeouts, only: :create
+  # Logout of an expired session still revokes its refresh token and ends the Keycloak session.
+  skip_before_action :enforce_session_timeouts, only: %i[create destroy]
   # Failures can arrive on the POST request phase (for example a missing CSRF token); the page only renders.
   skip_forgery_protection only: :failure
 
@@ -33,6 +34,18 @@ class SessionsController < ApplicationController
     render_failure(:invalid_token)
   end
 
+  # DELETE /logout with a CSRF token. Revokes the refresh token, deletes the session in Redis, expires
+  # the cookie and sends the browser to the Keycloak end-session endpoint (RP-initiated logout).
+  # A failed revocation is logged by OidcLogout and does not stop the local logout.
+  def destroy
+    return end_session_and_redirect(login_path) unless current_user
+
+    tokens = session[Authentication::TOKENS].to_h
+    logout = OidcLogout.new
+    logout.revoke(tokens["refresh_token"])
+    end_session_and_redirect(logout.end_session_url(id_token_hint: tokens["id_token"]))
+  end
+
   def failure
     error_type = request.env["omniauth.error.type"].to_s
     Rails.logger.warn("OIDC login failed: #{error_type.first(64).inspect}")
@@ -40,6 +53,11 @@ class SessionsController < ApplicationController
   end
 
   private
+
+  def end_session_and_redirect(destination)
+    end_session
+    redirect_to destination, allow_other_host: true, status: :see_other
+  end
 
   def tokens_from(credentials)
     {

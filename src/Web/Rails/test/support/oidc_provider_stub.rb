@@ -1,4 +1,5 @@
 # WebMock stand-in for the Keycloak realm: discovery, JWKS, token and userinfo endpoints.
+# Discovery also announces the revocation and end-session endpoints; logout tests stub those themselves.
 # Tokens are real RS256 JWTs signed with a test key that the stubbed JWKS publishes.
 module OidcProviderStub
   ISSUER = "http://keycloak:8080/realms/metricgate".freeze
@@ -10,6 +11,8 @@ module OidcProviderStub
   TOKEN_ENDPOINT = "#{ISSUER}/protocol/openid-connect/token".freeze
   USERINFO_ENDPOINT = "#{ISSUER}/protocol/openid-connect/userinfo".freeze
   JWKS_URI = "#{ISSUER}/protocol/openid-connect/certs".freeze
+  REVOCATION_ENDPOINT = "#{ISSUER}/protocol/openid-connect/revoke".freeze
+  END_SESSION_ENDPOINT = "#{ISSUER}/protocol/openid-connect/logout".freeze
 
   SUBJECT = "6f1c2a4e-0000-4000-8000-00000000acme".freeze
   TENANT_ID = "00000000-0000-0000-0000-000000000001".freeze
@@ -21,7 +24,8 @@ module OidcProviderStub
       token_endpoint: TOKEN_ENDPOINT,
       userinfo_endpoint: USERINFO_ENDPOINT,
       jwks_uri: JWKS_URI,
-      end_session_endpoint: "#{ISSUER}/protocol/openid-connect/logout",
+      end_session_endpoint: END_SESSION_ENDPOINT,
+      revocation_endpoint: REVOCATION_ENDPOINT,
       response_types_supported: %w[code],
       subject_types_supported: %w[public],
       id_token_signing_alg_values_supported: %w[RS256],
