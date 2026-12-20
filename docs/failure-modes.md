@@ -10,6 +10,7 @@ take the service down.
 | Redis unreachable | Enforcement | Bypass cache, resolve directly from Plans | Degraded |
 | Kafka unreachable | Enforcement | Buffer usage events in the outbox, drain on recovery | Degraded |
 | Hierarchy cycle attempt | Plans | Reject the operation with `tenant.cycle` | Rejected (by design) |
+| Redis unreachable | Web (Rails) | Requests that need a session render the Unavailable state (503) | Unavailable |
 
 ## Plans unreachable → Enforcement serves stale cache
 
@@ -50,6 +51,18 @@ key. Redelivery is idempotent (producer-stamped `EventId`, #46).
 Tested: `Tests.Enforcement.Integration/Messaging/KafkaOutageToleranceTests.cs`
 (`...KafkaDown_BuffersEventInOutbox`, `...KafkaDown_BufferFull_DropsEvent`,
 `OutboxPublisher_OnKafkaRecovery_DrainsEventsToKafkaInOrder`).
+
+## Redis unreachable → Rails renders the Unavailable state
+
+Rails sessions live in Redis (`RedisSessionStore`), so there is no session data to fall back to.
+A Redis connection error while reading the session is rescued in `ApplicationController`
+and renders the Unavailable page with HTTP 503 instead of a 500 stack trace. The client
+connects with 1 s timeouts and no reconnect attempts, so an outage surfaces quickly. A
+failed session write is logged and the session is not saved. `/up` does not use the session
+and stays healthy.
+
+Tested: `src/Web/Rails/test/integration/session_lifecycle_test.rb`
+(`Redis down returns the unavailable state`, `Redis down on a mutating request returns the unavailable state`).
 
 ## Hierarchy cycle attempt → rejected with a clear error
 
