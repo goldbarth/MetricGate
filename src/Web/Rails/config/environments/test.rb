@@ -3,6 +3,10 @@
 # your test database is "scratch space" for the test suite and is wiped
 # and recreated between test runs. Don't rely on the data there!
 
+# The app refuses to boot without the web issuer key (config/initializers/service_clients.rb).
+# Set here rather than in test_helper.rb: bin/rails test loads the app for test:prepare before any test file.
+ENV["INTERNAL_JWT_SECRET"] ||= "test-internal-web-key-at-least-32-bytes-long"
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 

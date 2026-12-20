@@ -38,6 +38,12 @@ gem "opentelemetry-exporter-otlp"
 gem "opentelemetry-instrumentation-rails"
 gem "opentelemetry-instrumentation-faraday"
 
+# HTTP clients for Plans, Usage and Enforcement [https://lostisland.github.io/faraday/]
+gem "faraday", "~> 2.0"
+gem "faraday-retry", "~> 2.0"
+# HS256 Internal JWTs for Plans and Usage [https://github.com/jwt/ruby-jwt]
+gem "jwt", "~> 3.0"
+
 # One structured log line per request [https://github.com/roidrage/lograge]
 gem "lograge"
 
