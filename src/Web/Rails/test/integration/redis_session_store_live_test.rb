@@ -7,6 +7,8 @@ class RedisSessionStoreLiveTest < ActionDispatch::IntegrationTest
   TOKEN = "live-access-token-#{SecureRandom.hex(8)}".freeze
 
   class LiveProbeController < ApplicationController
+    skip_before_action :require_login
+
     def sign_in
       start_session_timeouts
       session[:access_token] = params.require(:token)

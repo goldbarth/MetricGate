@@ -1,3 +1,7 @@
 <% content_for :title, "Sign in" %>
 
-<h1>Sign in</h1>
+<div>
+  <h1>Sign in</h1>
+  <%# POST with CSRF token: GET does not start the OIDC flow. Turbo is off because the response redirects to Keycloak. %>
+  <%= button_to "Sign in with Keycloak", "/auth/openid_connect", method: :post, form: { data: { turbo: false } } %>
+</div>
