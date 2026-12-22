@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "unauthenticated",
+    "description": "401: a key.",
+    "fps": 1,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":1,\"chunks\":[{\"layout\":[[0]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAWUlEQVR42mNgGD6Ah1/8PzImWfP/M3EomGhDYJp/fH2DYkB9MANxhiDbDnM+sgH4MEED0L2F1YXY/A9TQAhjuAKbJIhGFoPxMcIHVzQSbQAxaQSZzzAK4AAA8yyzEWEfeMYAAAAASUVORK5CYII=\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "unavailable",
+    "description": "Backend unreachable: a cut cable with sparking ends (2 frames).",
+    "fps": 4,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":2,\"chunks\":[{\"layout\":[[0],[1]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAdklEQVR42mNgGAWjAAf4fybu/4Ba/uPrm/90cQQPv/h/dAxzBIyNTQ0+jKyHkH4G79DC/+gY3RH1wQz/sanDhWF6iNHPUN4y7z86BmmCBT+MjU0dLkyKfgZKfUBxCOCLQ+TcQE4aQE7E+NQOr1w1KMuVUYAPAADb4ij+yitA3AAAAABJRU5ErkJggg==\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

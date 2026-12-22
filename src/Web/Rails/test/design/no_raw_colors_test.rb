@@ -12,7 +12,8 @@ class NoRawColorsTest < ActiveSupport::TestCase
   EXCLUDED = [ DesignTokens::TOKEN_FILE.to_s, Rails.root.join("app/assets/builds").to_s ].freeze
   # Text sources are scanned; binary assets (fonts, #260; images) cannot contain CSS colors and are skipped.
   # Any other extension fails the coverage test, so a new text type is never skipped silently.
-  TEXT_EXTENSIONS = %w[.erb .html .css .js .rb .svg .json .txt .keep].freeze
+  # Piskel sprite sources (#261) are JSON and scanned like other text.
+  TEXT_EXTENSIONS = %w[.erb .html .css .js .rb .svg .json .piskel .txt .keep].freeze
   BINARY_EXTENSIONS = %w[.woff2 .woff .ttf .otf .png .jpg .jpeg .gif .webp .avif .ico].freeze
 
   RAW_COLOR = /

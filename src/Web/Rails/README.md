@@ -245,6 +245,40 @@ font, the font files and licenses, and that stylesheets reference no other host.
 `test/system/typography_test.rb` records every browser request of a page load with Ferrum and fails on any request to
 another host; it also checks the rendered font families, sizes and `tabular-nums`.
 
+### UI state sprites
+
+Each UI state has its own pixel-art sprite sheet in `app/assets/images/sprites`: a PNG with the frames side by side,
+and next to it a `.piskel` source file with the same frames.
+
+| State | File | Frames | Sprite |
+|---|---|---|---|
+| Loading | `loading` | 4 × 16×16, loop | Running guardian |
+| Empty | `empty` | 2 × 16×16, loop | Sleeping guardian |
+| Success | `success` | 4 × 16×16, once, 320 ms | Gate opens with a spark; rests open |
+| Validation error | `validation_error` | 2 × 16×16, 3 × 120 ms | Field blinks red under a hint speech bubble; rests red |
+| 401 | `unauthenticated` | 1 × 16×16 | Key |
+| 403 | `forbidden` | 1 × 16×16 | Locked door |
+| 404 | `not_found` | 1 × 16×16 | Empty map |
+| 409 | `conflict` | 1 × 32×32 | Two figures at the same gate |
+| Backend unreachable | `unavailable` | 2 × 16×16, loop | Cut cable, sparking |
+
+The sprites are drawn as pixel grids in `lib/sprites/catalog.rb`: one character per pixel, each naming a palette color
+from `theme.css`. `bin/rails sprites:generate` renders them with Ruby's standard library only (`lib/sprites`), so the
+sheets always use the palette. After changing a grid, run the task and commit the PNG and `.piskel` files.
+To refine a sprite in Piskel, open its `.piskel` file, then copy the result back into its grid; the generator stays the
+source of truth.
+
+`app/assets/tailwind/sprites.css` displays them: `sprite sprite-<state>` (for example `sprite sprite-not-found`),
+with `sprite-scale-1` to `sprite-scale-4` (default 2). Every size is the base size times that integer factor,
+and `image-rendering: pixelated` keeps the pixels square. Animations step through the frames with `steps()`;
+one-shot animations end within 400 ms, and `prefers-reduced-motion` turns them off and shows the resting frame.
+The retry button of the unreachable state is not part of the image: it stays a real link in the page
+(`app/views/errors/unavailable.html.erb`, later `StateView`, #262).
+
+`test/design/sprites_test.rb` checks that the committed sheets and sources match the generator, that every opaque pixel
+is a palette color, the frame sizes from the PNG headers, the integer scale factors, `image-rendering: pixelated`,
+the `steps()` counts and the animation durations.
+
 ## Checks
 
 ```sh

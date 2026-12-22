@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "forbidden",
+    "description": "403: a locked door.",
+    "fps": 1,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":1,\"chunks\":[{\"layout\":[[0]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAeElEQVR42mNgQAM8/OL/8WEGfACkwDu0EC/GaQhMc30wA16M0xBkA/6fiUPRhMwnygCKXFDeMg8vJskFsJAnOQxgmmG2IhtCkgHY2EQZAGKDQh4ZwwwhKhBhBsDCAMYmOhBhmpDTAdEuQA59dEz/dEBySiQFw/QBAPXsTLpEymOWAAAAAElFTkSuQmCC\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

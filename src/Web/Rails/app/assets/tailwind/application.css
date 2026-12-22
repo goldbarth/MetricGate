@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./theme.css";
+@import "./sprites.css";
 
 /*
  * Self-hosted fonts (#260): WOFF2 files under app/assets/fonts, served by Propshaft from the app origin,

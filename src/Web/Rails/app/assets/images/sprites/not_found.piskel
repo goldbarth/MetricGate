@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "not_found",
+    "description": "404: an empty map.",
+    "fps": 1,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":1,\"chunks\":[{\"layout\":[[0]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAUklEQVR42mNgGBSAh1/8PzkYrrk+mOH//zNxYBrEf/30MlaMTS3tDFi28Rj1XOAdWgjGFLmAZAPQNQ98GAysC4gyAIYJJV90tRh5gZR8Q5WMCAB3u7Yq7nxbAgAAAABJRU5ErkJggg==\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

@@ -27,7 +27,8 @@ module MetricGateWeb
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     # Autoloaded once (not reloaded) because initializers use lib code such as RedisSessionStore.
-    config.autoload_lib_once(ignore: %w[assets tasks])
+    # lib/sprites is the stdlib-only sprite generator (bin/rails sprites:generate) and is required explicitly.
+    config.autoload_lib_once(ignore: %w[assets sprites tasks])
 
     # turbo-rails would draw the Hotwire Native history routes (*_historical_location). There is no
     # native app, so they stay off and every routed action goes through ApplicationController (#257).
