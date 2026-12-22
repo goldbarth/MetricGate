@@ -1,0 +1,14 @@
+<div class="meter meter-<%= tone %>" role="meter" aria-label="<%= @label %>"
+     aria-valuemin="0" aria-valuemax="<%= max %>" aria-valuenow="<%= value %>" aria-valuetext="<%= value_text %>"
+     data-tone="<%= tone %>">
+  <span class="meter-label"><%= @label %></span>
+  <span class="meter-track" aria-hidden="true">
+    <% segments.times do |index| %>
+      <span class="meter-segment<%= " meter-segment-filled" if index < filled_segments %>"></span>
+    <% end %>
+  </span>
+  <span class="meter-value"><%= value_text %></span>
+  <% if tone_label %>
+    <%= render StatusBadgeComponent.new(status: tone, label: tone_label) %>
+  <% end %>
+</div>

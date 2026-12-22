@@ -1,6 +1,3 @@
-<%# Placeholder for an unexpected service response until StateView (#262). No retry: repeating the request would not help. %>
+<%# No retry: repeating the request would not help. %>
 <% content_for :title, "Something went wrong" %>
-<section data-state="unexpected">
-  <h1>Something went wrong</h1>
-  <p>A service returned an unexpected response.</p>
-</section>
+<%= render StateViewComponent.new(state: :unexpected) %>

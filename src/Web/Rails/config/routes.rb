@@ -12,6 +12,9 @@ Rails.application.routes.draw do
   # Logout changes state, so it is not routed for GET (#250).
   delete "logout" => "sessions#destroy", as: :logout
 
+  # Component previews (test/components/previews) in development only; the gem is in the development group (#262).
+  mount Lookbook::Engine, at: "/lookbook" if Rails.env.development?
+
   # Render dynamic PWA files from app/views/pwa/* (remember to link manifest in application.html.erb)
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker

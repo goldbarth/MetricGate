@@ -14,8 +14,7 @@
   <section aria-labelledby="subtree-heading">
     <h2 id="subtree-heading">Your tenants</h2>
     <% if @nodes.empty? %>
-      <%# Placeholder for the empty state until StateView (#262). %>
-      <p data-state="empty">No tenants found in your subtree.</p>
+      <%= render StateViewComponent.new(state: :empty, message: "No tenants found in your subtree.", heading_level: 3) %>
     <% else %>
       <table data-subtree>
         <thead>

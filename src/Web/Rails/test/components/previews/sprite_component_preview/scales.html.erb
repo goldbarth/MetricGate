@@ -1,0 +1,3 @@
+<% SpriteComponent::SCALES.each do |scale| %>
+  <%= render SpriteComponent.new(state: :forbidden, alt: "Locked door, scale #{scale}", scale: scale) %>
+<% end %>

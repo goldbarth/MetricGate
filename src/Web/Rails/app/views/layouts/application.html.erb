@@ -40,5 +40,8 @@
     <main class="container mx-auto mt-28 px-5 flex">
       <%= yield %>
     </main>
+
+    <%# aria-live region for toasts; present on every page so Turbo Streams can append to it (#262). %>
+    <%= render ToastComponent.new %>
   </body>
 </html>

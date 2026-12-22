@@ -60,7 +60,7 @@ Clients for Plans, Usage and Enforcement subclass `ServiceClient` (`lib/service_
 Mapping uses the status code, so a body that is not ProblemDetails still maps.
 `ApplicationController` declares the catch-all for the base class before the subclass handlers,
 because Rails checks `rescue_from` handlers from the last declared to the first.
-The states are plain HTML placeholders (`app/views/errors/`) until `StateView` (#262) replaces them.
+The views in `app/views/errors/` render the states with `StateViewComponent` (see [Components](#components)).
 
 `InternalJwt` (`lib/internal_jwt.rb`) mints a new HS256 token per request for Plans and Usage: issuer `web`, audience `plans` or `usage`, lifetime 5 minutes.
 Enforcement `/check` uses the demo API key in `X-Api-Key` instead.
@@ -173,6 +173,7 @@ Every controller action calls `authorize` with a Pundit policy (`app/policies`);
 so an action without `authorize` raises `Pundit::AuthorizationNotPerformedError`.
 Only the unauthenticated endpoints in `SessionsController` (login page, OIDC callback and failure, logout) skip it;
 `test/controllers/authorization_coverage_test.rb` holds the skip list and fails for any other routed action without the check.
+In the test environment only, it also lists ViewComponent's `/_system_test_entrypoint`, which the gem routes in test and no config turns off.
 The Hotwire Native history routes of turbo-rails are turned off (`config.turbo.draw_routes = false`), since there is no native app.
 
 A denied action renders the forbidden state (HTTP 403) before anything is sent to Plans or Usage.
@@ -272,12 +273,40 @@ source of truth.
 with `sprite-scale-1` to `sprite-scale-4` (default 2). Every size is the base size times that integer factor,
 and `image-rendering: pixelated` keeps the pixels square. Animations step through the frames with `steps()`;
 one-shot animations end within 400 ms, and `prefers-reduced-motion` turns them off and shows the resting frame.
-The retry button of the unreachable state is not part of the image: it stays a real link in the page
-(`app/views/errors/unavailable.html.erb`, later `StateView`, #262).
+The retry button of the unreachable state is not part of the image: `StateViewComponent` renders it as a real link.
 
 `test/design/sprites_test.rb` checks that the committed sheets and sources match the generator, that every opaque pixel
 is a palette color, the frame sizes from the PNG headers, the integer scale factors, `image-rendering: pixelated`,
 the `steps()` counts and the animation durations.
+
+### Components
+
+The UI primitives are ViewComponents in `app/components`, styled in `app/assets/tailwind/components.css`.
+Each has previews in `test/components/previews` and a component test in `test/components`.
+
+| Component | Purpose |
+|---|---|
+| `PixelPanelComponent` | Box with the pixel border; with `title:` a region labelled by its heading |
+| `PixelButtonComponent` | `<button>` (variants `primary`, `secondary`, `danger`), or with `href:` a link that looks like a button |
+| `PixelInputComponent` | Labelled field; `errors:` takes `ServiceClient::ValidationError#errors` and shows the messages for `field:` |
+| `MeterComponent` | Segmented bar; `segments:` and `thresholds:` (`warn`, `deny` as fill ratios, default 0.8 and 1.0) |
+| `SpriteComponent` | UI state sprite; needs `alt:` (rendered as `role="img"`) or `decorative: true` (`aria-hidden`), otherwise `ArgumentError` |
+| `StatusBadgeComponent` | Status as pixel icon and text (`allow`, `deny`, `warn`, `info`), never color alone |
+| `StateViewComponent` | Sprite, heading and text of a UI state; the unreachable state takes `retry_url:` |
+| `DialogComponent` | Trigger button and native modal `<dialog>`; focus stays inside, Escape closes it and the focus returns to the trigger |
+| `ToastComponent` | Toasts in the `aria-live` region `#toasts`, rendered empty in the layout as a Turbo Stream target |
+
+`StateViewComponent` covers loading, empty, success, validation error, 401, 403, 404, 409 and backend unreachable,
+plus `unexpected` (a response outside the mapping table: cut cable sprite, no retry).
+The views in `app/views/errors` render the states through it.
+
+Every interactive element shows the pixel focus outline of `:focus-visible`.
+Under `prefers-reduced-motion: reduce` a base rule in `application.css` turns off every animation and transition;
+sprites show their resting frame and an invalid field rests red.
+
+`bin/dev` serves the previews in Lookbook at `/lookbook`; the gem is in the development group.
+In the test environment ViewComponent serves them under `/rails/view_components`. The system tests
+`test/system/component_keyboard_test.rb` and `test/system/reduced_motion_test.rb` use these pages.
 
 ## Checks
 

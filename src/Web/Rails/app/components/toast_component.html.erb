@@ -1,0 +1,8 @@
+<div class="toast-region" id="<%= region_id %>" role="status" aria-live="polite" aria-atomic="false">
+  <% toasts.each do |toast| %>
+    <div class="toast toast-<%= toast.status %>" data-toast="<%= toast.status %>">
+      <%= render StatusBadgeComponent.new(status: toast.status) %>
+      <p class="toast-text"><%= toast.text %></p>
+    </div>
+  <% end %>
+</div>

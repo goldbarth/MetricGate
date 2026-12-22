@@ -1,18 +1,17 @@
 <!DOCTYPE html>
+<%# Rendered without the application layout, which reads the session for the CSRF meta tags; this page also serves "session store unavailable". %>
 <html lang="en">
   <head>
     <title>MetricGate is temporarily unavailable</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
+    <%= stylesheet_link_tag :app %>
   </head>
-  <body>
-    <main>
-      <h1>MetricGate is temporarily unavailable</h1>
-      <p>A required service is not responding. Please try again in a moment.</p>
-      <% if request.get? %>
-        <p><a href="<%= request.path %>">Try again</a></p>
-      <% end %>
+  <body class="min-h-screen bg-surface text-text">
+    <main class="container mx-auto mt-28 px-5 flex">
+      <%# Retry only for GET: repeating another method could repeat a change. %>
+      <%= render StateViewComponent.new(state: :unavailable, retry_url: (request.path if request.get?)) %>
     </main>
   </body>
 </html>

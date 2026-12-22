@@ -1,0 +1,17 @@
+<div class="pixel-field" data-field="<%= @field %>">
+  <label class="pixel-label" for="<%= input_id %>"><%= @label %></label>
+  <%= tag.input(**input_attributes) %>
+  <% if @hint %>
+    <p class="pixel-hint" id="<%= hint_id %>"><%= @hint %></p>
+  <% end %>
+  <% if invalid? %>
+    <div class="pixel-bubble" id="<%= error_id %>" data-field-errors>
+      <%= render SpriteComponent.new(state: :validation_error, decorative: true, scale: 1) %>
+      <ul class="pixel-bubble-messages">
+        <% messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>
