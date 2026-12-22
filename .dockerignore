@@ -14,7 +14,6 @@ src/Bff/wwwroot/
 .git/
 .gitignore
 .github/
-azure-pipelines.yml
 
 # Tests, benchmarks, docs — not part of any service image
 tests/
