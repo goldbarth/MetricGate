@@ -19,7 +19,7 @@
 ![Redpanda](https://img.shields.io/badge/-Redpanda-0D6457?style=flat-square&logo=redpanda&logoColor=71E2CA&labelColor=141718)
 ![Keycloak](https://img.shields.io/badge/-Keycloak-0D6457?style=flat-square&logo=keycloak&logoColor=71E2CA&labelColor=141718)
 ![OpenTelemetry](https://img.shields.io/badge/-OpenTelemetry-0D6457?style=flat-square&logo=opentelemetry&logoColor=71E2CA&labelColor=141718)
-![Angular](https://img.shields.io/badge/-Angular-0D6457?style=flat-square&logo=angular&logoColor=71E2CA&labelColor=141718)
+![Ruby on Rails](https://img.shields.io/badge/-Rails-0D6457?style=flat-square&logo=rubyonrails&logoColor=71E2CA&labelColor=141718)
 ![Docker](https://img.shields.io/badge/-Docker-0D6457?style=flat-square&logo=docker&logoColor=71E2CA&labelColor=141718)
 
 [English](README.md) · **Deutsch**
