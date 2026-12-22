@@ -9,7 +9,6 @@
 
 [![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
-[![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
 [![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1C7F8C?style=flat-square&labelColor=141718)](LICENSE)
 
@@ -362,32 +361,34 @@ The Rails app has its own checks: [Rails README](src/Web/Rails/README.md#checks)
 
 ### CI/CD
 
-MetricGate uses a two-stage pipeline split across GitHub Actions and Azure DevOps.
-
-**GitHub Actions** runs on every push and pull request to `main`, as two parallel jobs that each build the solution once (no separate build job).
+GitHub Actions runs [`ci.yml`](.github/workflows/ci.yml) on every push and pull request to `main`.
 A `concurrency` group cancels superseded in-flight runs.
+The workflow builds and tests only; it publishes no images and deploys nothing.
 
-- Unit and architecture tests: Plans, Enforcement, Usage unit suites and architecture rules
-- Integration tests (Testcontainers): Plans, Enforcement, Usage integration suites
+A `changes` job detects which parts of the repository changed, and each test job runs only when its paths are affected.
+A change to `ci.yml` itself runs every job.
 
-**Azure DevOps** is triggered manually via `workflow_dispatch` after the GitHub Actions jobs pass, never on automatic pushes.
-
-- Docker build (Buildx, multi-stage SDK → ASP.NET runtime) for Plans and Enforcement, with a registry-backed layer cache
-- Push to GitHub Container Registry (`ghcr.io/goldbarth/metricgate`)
-- Deploy to Azure Container Apps (`rg-goldbarth-dev`), behind a manual approval gate
+| Job | Runs when | What it checks |
+|---|---|---|
+| Unit & Architecture Tests | Backend services, `tests/` or shared build files change | Plans, Enforcement, Usage unit suites and architecture rules |
+| Integration Tests | Same as above | Plans, Enforcement, Usage integration suites (Testcontainers) |
+| BFF Build & Test | `src/Bff/`, its tests or shared build files change | BFF build and test projects |
+| OpenAPI Contract Drift | Plans, Enforcement or Usage sources, `contracts/openapi/` or shared build files change | Regenerated OpenAPI specs match the committed contracts |
+| Harness & Maintainability Gates | `harness/`, any C# source or build input changes | Harness self-tests and the maintainability gates |
+| Rails Lint, Security, Tests & Docker Build | `src/Web/Rails/` or the BFF authorization tests it mirrors change | Rubocop, Brakeman, bundler-audit, Rails unit and system tests, Docker image build |
 
 ```
-Push to main
-    └─► GitHub Actions: unit & architecture tests  ┐ (parallel, each builds once)
-                        integration tests          ┘
-
-Manual dispatch (when ready to deploy)
-    └─► GitHub Actions: trigger Azure DevOps
-            └─► Azure DevOps: buildx (cache) → ghcr.io push → approval gate → container apps deploy
+Push / pull request to main
+    └─► changes ─┬─► unit & architecture tests ┐
+                 ├─► integration tests         │
+                 ├─► BFF build & test          │ (each only when its paths changed)
+                 ├─► OpenAPI contract drift    ├─► CI Gate
+                 ├─► harness & maintainability │
+                 └─► Rails checks              ┘
 ```
 
-Images are tagged with both the Git SHA (`Build.BuildId`) for traceability and `latest` for convenience.
-Container Apps scale to zero replicas when idle (`min-replicas: 0`).
+`ci-gate` (CI Gate) always runs and is the single required status check.
+It fails if any job that ran failed or was cancelled; skipped jobs count as passing.
 
 ### Effort accounting
 
