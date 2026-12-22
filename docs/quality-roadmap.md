@@ -21,7 +21,6 @@ Agents may update this file; it carries no policy.
 
 | Check | Issue |
 |---|---|
-| Rails dependency and persistence boundary checks | #290 |
 | Rails controller authorization coverage (`verify_authorized`, route enumeration) | #257 |
 
 ## Functional Behaviour (Rails)
