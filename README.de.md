@@ -9,7 +9,6 @@
 
 [![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
-[![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
 [![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1C7F8C?style=flat-square&labelColor=141718)](LICENSE)
 
@@ -362,32 +361,34 @@ Die Rails-App hat eigene Checks: [Rails-README](src/Web/Rails/README.md#checks).
 
 ### CI/CD
 
-MetricGate nutzt eine zweistufige Pipeline, aufgeteilt auf GitHub Actions und Azure DevOps.
-
-**GitHub Actions** läuft bei jedem Push und Pull Request auf `main`, als zwei parallele Jobs, die die Solution jeweils einmal bauen (kein eigener Build-Job).
+GitHub Actions führt [`ci.yml`](.github/workflows/ci.yml) bei jedem Push und Pull Request auf `main` aus.
 Eine `concurrency`-Gruppe bricht überholte laufende Runs ab.
+Der Workflow baut und testet nur; er veröffentlicht keine Images und deployt nichts.
 
-- Unit- und Architekturtests: Unit-Suites von Plans, Enforcement und Usage sowie Architekturregeln
-- Integrationstests (Testcontainers): Integrations-Suites von Plans, Enforcement und Usage
+Ein `changes`-Job erkennt, welche Teile des Repositorys sich geändert haben, und jeder Test-Job läuft nur, wenn seine Pfade betroffen sind.
+Eine Änderung an `ci.yml` selbst startet alle Jobs.
 
-**Azure DevOps** wird manuell über `workflow_dispatch` ausgelöst, nachdem die GitHub-Actions-Jobs grün sind, nie bei automatischen Pushes.
-
-- Docker-Build (Buildx, Multi-Stage SDK → ASP.NET Runtime) für Plans und Enforcement, mit Layer-Cache in der Registry
-- Push in die GitHub Container Registry (`ghcr.io/goldbarth/metricgate`)
-- Deployment nach Azure Container Apps (`rg-goldbarth-dev`), hinter einer manuellen Freigabe
+| Job | Läuft, wenn | Was er prüft |
+|---|---|---|
+| Unit & Architecture Tests | Backend-Services, `tests/` oder gemeinsame Build-Dateien sich ändern | Unit-Suites von Plans, Enforcement und Usage sowie Architekturregeln |
+| Integration Tests | wie oben | Integrations-Suites von Plans, Enforcement und Usage (Testcontainers) |
+| BFF Build & Test | `src/Bff/`, seine Tests oder gemeinsame Build-Dateien sich ändern | Build und Testprojekte des BFF |
+| OpenAPI Contract Drift | Quellen von Plans, Enforcement oder Usage, `contracts/openapi/` oder gemeinsame Build-Dateien sich ändern | Neu generierte OpenAPI-Specs stimmen mit den eingecheckten Verträgen überein |
+| Harness & Maintainability Gates | `harness/`, C#-Quellen oder Build-Eingaben sich ändern | Harness-Selbsttests und die Maintainability-Gates |
+| Rails Lint, Security, Tests & Docker Build | `src/Web/Rails/` oder die gespiegelten BFF-Autorisierungstests sich ändern | Rubocop, Brakeman, bundler-audit, Rails-Unit- und Systemtests, Docker-Image-Build |
 
 ```
-Push to main
-    └─► GitHub Actions: unit & architecture tests  ┐ (parallel, each builds once)
-                        integration tests          ┘
-
-Manual dispatch (when ready to deploy)
-    └─► GitHub Actions: trigger Azure DevOps
-            └─► Azure DevOps: buildx (cache) → ghcr.io push → approval gate → container apps deploy
+Push / pull request to main
+    └─► changes ─┬─► unit & architecture tests ┐
+                 ├─► integration tests         │
+                 ├─► BFF build & test          │ (each only when its paths changed)
+                 ├─► OpenAPI contract drift    ├─► CI Gate
+                 ├─► harness & maintainability │
+                 └─► Rails checks              ┘
 ```
 
-Images bekommen zwei Tags: den Git-SHA (`Build.BuildId`) zur Nachverfolgung und `latest` der Bequemlichkeit halber.
-Container Apps skalieren im Leerlauf auf null Replikas (`min-replicas: 0`).
+`ci-gate` (CI Gate) läuft immer und ist der einzige Pflicht-Statuscheck.
+Er schlägt fehl, wenn ein gelaufener Job fehlgeschlagen ist oder abgebrochen wurde; übersprungene Jobs gelten als bestanden.
 
 ### Aufwand
 
