@@ -30,7 +30,7 @@ admin client. Full write-up: [Release notes — v2.0.0](docs/releases/v2.0.0.md)
 ### Links
 
 - [Release notes — v2.0.0](docs/releases/v2.0.0.md)
-- [README — Admin frontend & BFF (V2)](README.md#admin-frontend--bff-v2)
+- [V2 admin frontend and BFF](docs/v2-bff-angular.md)
 - [Scope V2 (EN)](docs/scope-v2-en.md) · [V2 issues & milestones](docs/metricgate-v2-issues.md)
 
 [2.0.0]: https://github.com/goldbarth/MetricGate/releases/tag/v2.0.0
