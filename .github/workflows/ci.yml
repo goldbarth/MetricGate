@@ -92,6 +92,8 @@ jobs:
             rails:
               - 'src/Web/Rails/**'
               - '.github/workflows/ci.yml'
+              # The client fixture tests validate against the committed specs (#254, #290).
+              - 'contracts/openapi/**'
               # The authorization parity guard reads these BFF tests (#258); #274 removes them with tests/Bff.
               - 'tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs'
               - 'tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs'
