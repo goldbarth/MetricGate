@@ -10,6 +10,10 @@ class NoRawColorsTest < ActiveSupport::TestCase
     app/assets/**/*
   ].freeze
   EXCLUDED = [ DesignTokens::TOKEN_FILE.to_s, Rails.root.join("app/assets/builds").to_s ].freeze
+  # Text sources are scanned; binary assets (fonts, #260; images) cannot contain CSS colors and are skipped.
+  # Any other extension fails the coverage test, so a new text type is never skipped silently.
+  TEXT_EXTENSIONS = %w[.erb .html .css .js .rb .svg .json .txt .keep].freeze
+  BINARY_EXTENSIONS = %w[.woff2 .woff .ttf .otf .png .jpg .jpeg .gif .webp .avif .ico].freeze
 
   RAW_COLOR = /
     (?<![\w&])\#(?:\h{8}|\h{6}|\h{4}|\h{3})(?!\w)           # hex colors
@@ -37,6 +41,15 @@ class NoRawColorsTest < ActiveSupport::TestCase
     assert_includes paths, "app/assets/tailwind/application.css"
     assert_includes paths, "app/javascript/controllers/preferences_controller.js"
     refute_includes paths, "app/assets/tailwind/theme.css"
+    assert_includes paths, "app/assets/fonts/pixelify-sans/OFL.txt"
+    refute_includes paths, "app/assets/fonts/pixelify-sans/PixelifySans.woff2"
+  end
+
+  test "every file in the scanned directories is either a scanned text source or a known binary asset" do
+    unknown = candidate_files.reject { |path| text?(path) || BINARY_EXTENSIONS.include?(path.extname.downcase) }
+
+    assert_empty unknown.map { |path| path.relative_path_from(Rails.root).to_s },
+      "add the extension to TEXT_EXTENSIONS (scanned) or BINARY_EXTENSIONS"
   end
 
   test "the check finds raw colors and ignores issue references in comments" do
@@ -49,10 +62,20 @@ class NoRawColorsTest < ActiveSupport::TestCase
 
   private
 
-  def scanned_files
-    SCANNED.flat_map { |pattern| Dir.glob(Rails.root.join(pattern)) }
+  def candidate_files
+    SCANNED.flat_map { |pattern| Dir.glob(Rails.root.join(pattern), File::FNM_DOTMATCH) }
       .reject { |path| File.directory?(path) || EXCLUDED.any? { |excluded| path.start_with?(excluded) } }
       .map { |path| Pathname(path) }
+  end
+
+  def scanned_files
+    candidate_files.select { |path| text?(path) }
+  end
+
+  # A dotfile such as .keep has no extname, so its basename is matched.
+  def text?(path)
+    extension = path.extname.empty? ? path.basename.to_s : path.extname
+    TEXT_EXTENSIONS.include?(extension.downcase)
   end
 
   def raw_colors(content, path)
