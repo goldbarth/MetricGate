@@ -9,7 +9,18 @@
 
 [![Release](https://img.shields.io/github/v/release/goldbarth/MetricGate?label=release&style=flat-square&labelColor=141718&color=0D6457)](https://github.com/goldbarth/MetricGate/releases/latest)
 [![CI](https://img.shields.io/github/actions/workflow/status/goldbarth/MetricGate/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141718)](https://github.com/goldbarth/MetricGate/actions/workflows/ci.yml)
+[![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
+[![ADRs](https://img.shields.io/badge/ADRs-14-1C7F8C?style=flat-square&labelColor=141718)](docs/adrs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1C7F8C?style=flat-square&labelColor=141718)](LICENSE)
+
+![.NET 10](https://img.shields.io/badge/.NET-10-0D6457?style=flat-square&logo=dotnet&logoColor=71E2CA&labelColor=141718)
+![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-0D6457?style=flat-square&logo=postgresql&logoColor=71E2CA&labelColor=141718)
+![Redis](https://img.shields.io/badge/-Redis-0D6457?style=flat-square&logo=redis&logoColor=71E2CA&labelColor=141718)
+![Redpanda](https://img.shields.io/badge/-Redpanda-0D6457?style=flat-square&logo=redpanda&logoColor=71E2CA&labelColor=141718)
+![Keycloak](https://img.shields.io/badge/-Keycloak-0D6457?style=flat-square&logo=keycloak&logoColor=71E2CA&labelColor=141718)
+![OpenTelemetry](https://img.shields.io/badge/-OpenTelemetry-0D6457?style=flat-square&logo=opentelemetry&logoColor=71E2CA&labelColor=141718)
+![Angular](https://img.shields.io/badge/-Angular-0D6457?style=flat-square&logo=angular&logoColor=71E2CA&labelColor=141718)
+![Docker](https://img.shields.io/badge/-Docker-0D6457?style=flat-square&logo=docker&logoColor=71E2CA&labelColor=141718)
 
 [English](README.md) · **Deutsch**
 
@@ -283,15 +294,6 @@ Bei 50 gleichzeitigen Aufrufern liegt die Latenz pro Anfrage bei **4 µs**.
 
 ### Tech-Stack
 
-![.NET 10](https://img.shields.io/badge/.NET-10-0D6457?style=flat-square&logo=dotnet&logoColor=71E2CA&labelColor=141718)
-![PostgreSQL](https://img.shields.io/badge/-PostgreSQL-0D6457?style=flat-square&logo=postgresql&logoColor=71E2CA&labelColor=141718)
-![Redis](https://img.shields.io/badge/-Redis-0D6457?style=flat-square&logo=redis&logoColor=71E2CA&labelColor=141718)
-![Redpanda](https://img.shields.io/badge/-Redpanda-0D6457?style=flat-square&logo=redpanda&logoColor=71E2CA&labelColor=141718)
-![Keycloak](https://img.shields.io/badge/-Keycloak-0D6457?style=flat-square&logo=keycloak&logoColor=71E2CA&labelColor=141718)
-![OpenTelemetry](https://img.shields.io/badge/-OpenTelemetry-0D6457?style=flat-square&logo=opentelemetry&logoColor=71E2CA&labelColor=141718)
-![Ruby on Rails](https://img.shields.io/badge/-Rails-0D6457?style=flat-square&logo=rubyonrails&logoColor=71E2CA&labelColor=141718)
-![Docker](https://img.shields.io/badge/-Docker-0D6457?style=flat-square&logo=docker&logoColor=71E2CA&labelColor=141718)
-
 | Bereich | Technologie |
 |---|---|
 | Runtime | .NET 10 |
@@ -359,8 +361,6 @@ dotnet test MetricGate.slnx -c Release
 Die Rails-App hat eigene Checks: [Rails-README](src/Web/Rails/README.md#checks).
 
 ### CI/CD
-
-[![Build](https://dev.azure.com/goldbarth/MetricGate/_apis/build/status%2Fgoldbarth.MetricGate?bust=1)](https://dev.azure.com/goldbarth/MetricGate/_build/latest?definitionId=1)
 
 MetricGate nutzt eine zweistufige Pipeline, aufgeteilt auf GitHub Actions und Azure DevOps.
 
