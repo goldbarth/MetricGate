@@ -53,6 +53,19 @@
   /* 4 px grid: every spacing and size utility is a multiple of 4 px. Pixel borders are one step wide. */
   --spacing: 4px;
   --pixel: 4px;
+
+  /*
+   * Typography (#260, plan "UI concept" > "Typography"). Both fonts are self-hosted (@font-face in
+   * application.css). Tailwind's default families are removed; font-display and font-body are the only
+   * family utilities. Pixelify Sans is for headlines, labels and buttons only and never renders below
+   * --display-min-size (test/design/typography_test.rb). Everything else uses IBM Plex Mono.
+   */
+  --font-*: initial;
+  --font-display: "Pixelify Sans", "IBM Plex Mono", ui-monospace, monospace;
+  --font-body: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --default-font-family: var(--font-body);
+  --default-mono-font-family: var(--font-body);
+  --display-min-size: 16px;
 }
 
 @layer theme {

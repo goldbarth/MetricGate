@@ -217,6 +217,34 @@ foreground/background pair in both themes, also under the scanline overlay. Add 
 `test/design/no_raw_colors_test.rb` rejects hex and functional colors in views, components, helpers, JavaScript and
 stylesheets outside the token file.
 
+### Typography
+
+Two self-hosted fonts, exposed as `@theme` tokens in `theme.css` (Tailwind's default families are removed):
+
+| Token | Font | Used for |
+|---|---|---|
+| `--font-display` | Pixelify Sans | Headlines (`h1`–`h6`), labels and buttons only, never below `--display-min-size` (16 px) |
+| `--font-body` | IBM Plex Mono | Body text, tables and numbers, with `font-variant-numeric: tabular-nums` |
+
+A single base rule in `application.css` assigns the pixel font; everything else inherits Plex Mono from `body`.
+Do not use the `font-display` utility on other elements or `text-*` sizes below 16 px on headlines, labels or buttons.
+
+The WOFF2 files and their OFL license files live in `app/assets/fonts/<font>/` and are served by Propshaft from the
+app origin; the `@font-face` rules use root-relative URLs, which Propshaft rewrites to digested paths.
+No page loads anything from a CDN or font service.
+
+| File | Source |
+|---|---|
+| `pixelify-sans/PixelifySans.woff2` | Variable font (`wght` 400–700) `PixelifySans[wght].ttf` from [google/fonts](https://github.com/google/fonts/tree/main/ofl/pixelifysans), converted with `woff2_compress` |
+| `pixelify-sans/OFL.txt` | `OFL.txt` from the same directory |
+| `ibm-plex-mono/IBMPlexMono-Regular.woff2`, `IBMPlexMono-Bold.woff2` | `fonts/complete/woff2/` of the [IBM Plex Mono release](https://github.com/IBM/plex/releases) |
+| `ibm-plex-mono/OFL.txt` | `LICENSE.txt` of the same release |
+
+`test/design/typography_test.rb` checks the tokens, that only the headline, label and button rule assigns the pixel
+font, the font files and licenses, and that stylesheets reference no other host.
+`test/system/typography_test.rb` records every browser request of a page load with Ferrum and fails on any request to
+another host; it also checks the rendered font families, sizes and `tabular-nums`.
+
 ## Checks
 
 ```sh

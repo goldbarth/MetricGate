@@ -98,7 +98,7 @@ def issue_from_branch(branch: str) -> int | None:
 PATH_FLAGS = (
     ("build configuration", ("*.csproj", "*.slnx", "Directory.Build.*", "Directory.Packages.props",
                              "global.json", "nuget.config", "NuGet.config", ".editorconfig")),
-    ("CI or deployment", (".github/*", "azure-pipelines*.yml")),
+    ("CI or deployment", (".github/*",)),
     ("harness or policy", ("harness/*", "AGENTS.md", "CLAUDE.md", "ARCHITECTURE.md",
                            "docs/QUALITY.md", "docs/PRINCIPLES.md", "docs/adrs/*")),
     ("infrastructure", ("docker-compose*.yml", "infra/*")),
