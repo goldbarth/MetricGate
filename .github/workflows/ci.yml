@@ -92,6 +92,12 @@ jobs:
             rails:
               - 'src/Web/Rails/**'
               - '.github/workflows/ci.yml'
+              # The authorization parity guard reads these BFF tests (#258); #274 removes them with tests/Bff.
+              - 'tests/Bff/Tests.Bff.Unit/Auth/SubtreeContainmentTests.cs'
+              - 'tests/Bff/Tests.Bff.Unit/Auth/AdminAuthorizationServiceTests.cs'
+              - 'tests/Bff/Tests.Bff.Integration/PlanDefinitionAuthorizationTests.cs'
+              - 'tests/Bff/Tests.Bff.Integration/TenantMoveAuthorizationTests.cs'
+              - 'tests/Bff/Tests.Bff.Integration/PlanAssignmentAuthorizationTests.cs'
 
   unit-tests:
     name: Unit & Architecture Tests
