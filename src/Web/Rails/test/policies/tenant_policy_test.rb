@@ -72,6 +72,15 @@ class TenantPolicyTest < ActiveSupport::TestCase
     assert_no_hierarchy_lookup
   end
 
+  # The BFF's root-admin carries a tenant_id claim (AdminAuthorizationServiceTests.RootAdmin_Bypasses_SubtreeCheck).
+  test "root-admin with a tenant_id bypasses containment without a hierarchy lookup" do
+    root = caller_with(roles: [ Roles::ROOT_ADMIN ], tenant_id: RESELLER_TENANT)
+
+    assert TenantPolicy.new(root, Target.new(parent_id: FOREIGN_TENANT)).create?
+    assert TenantPolicy.new(root, Target.new(id: FOREIGN_TENANT, parent_id: FOREIGN_TENANT)).move?
+    assert_no_hierarchy_lookup
+  end
+
   test "a session without tenant_id and without root-admin is denied every action without a lookup" do
     [ [ Roles::RESELLER_ADMIN ], [ Roles::CUSTOMER_ADMIN ], [] ].each do |roles|
       context = caller_with(roles: roles, tenant_id: nil)
