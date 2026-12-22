@@ -1,0 +1,3 @@
+<% states.each do |state| %>
+  <%= render SpriteComponent.new(state: state, alt: state.to_s.humanize) %>
+<% end %>

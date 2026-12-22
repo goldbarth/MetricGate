@@ -1,0 +1,4 @@
+<%= render DialogComponent.new(title: "Rename tenant", trigger_label: "Rename", id: "rename-dialog") do %>
+  <%= render PixelInputComponent.new(field: :name, label: "New name", id: "rename-name") %>
+  <%= render PixelButtonComponent.new(variant: :primary).with_content("Save") %>
+<% end %>

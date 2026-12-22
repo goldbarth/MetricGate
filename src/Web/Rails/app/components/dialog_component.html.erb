@@ -1,0 +1,13 @@
+<div class="pixel-dialog-root" data-controller="dialog">
+  <%= trigger %>
+  <dialog class="pixel-dialog" id="<%= dialog_id %>" aria-labelledby="<%= title_id %>"
+          data-dialog-target="dialog" data-action="keydown->dialog#keydown close->dialog#restoreFocus">
+    <h2 class="pixel-dialog-title" id="<%= title_id %>"><%= title %></h2>
+    <div class="pixel-dialog-body">
+      <%= content %>
+    </div>
+    <div class="pixel-dialog-actions">
+      <%= close_button %>
+    </div>
+  </dialog>
+</div>

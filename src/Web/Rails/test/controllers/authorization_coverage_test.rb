@@ -11,7 +11,12 @@ class AuthorizationCoverageTest < ActiveSupport::TestCase
     "sessions#create" => "OIDC callback; the request phase runs in the OmniAuth middleware",
     "sessions#failure" => "OIDC failure, dispatched by OmniAuth.config.on_failure rather than a route",
     "sessions#destroy" => "logout"
-  }.freeze
+  }.merge(
+    # Test environment only: ViewComponent 4's engine draws GET /_system_test_entrypoint when Rails.env.test?
+    # (no config turns it off) and defines the action only in test. It renders files from tmp/view_components
+    # for ViewComponent's system test helpers; it is not routed in development or production (#262).
+    Rails.env.test? ? { "view_components_system_test#system_test_entrypoint" => "ViewComponent test-only system test entrypoint" } : {}
+  ).freeze
 
   test "every routed action runs verify_authorized or is in the skip list" do
     uncovered = routed_actions.reject do |endpoint|
@@ -19,6 +24,18 @@ class AuthorizationCoverageTest < ActiveSupport::TestCase
     end
 
     assert_empty uncovered, "actions without verify_authorized and not in the skip list"
+  end
+
+  test "the test-only skip entry is ViewComponent's own controller at its fixed path" do
+    route = Rails.application.routes.routes.find { |r| r.defaults[:controller] == "view_components_system_test" }
+
+    assert route, "ViewComponent no longer draws its system test route; remove the skip list entry"
+    assert_equal "/_system_test_entrypoint(.:format)", route.path.spec.to_s
+    assert_equal "view_components_system_test", route.defaults[:controller]
+    assert_equal "system_test_entrypoint", route.defaults[:action]
+    assert_not ViewComponentsSystemTestController < ApplicationController
+    source = Object.const_source_location("ViewComponentsSystemTestController").first
+    assert source.start_with?(Gem.loaded_specs.fetch("view_component").full_gem_path), "controller defined outside the gem: #{source}"
   end
 
   test "the routes include the authorized root page" do

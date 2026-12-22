@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./theme.css";
 @import "./sprites.css";
+@import "./components.css";
 
 /*
  * Self-hosted fonts (#260): WOFF2 files under app/assets/fonts, served by Propshaft from the app origin,
@@ -75,6 +76,20 @@
   :focus-visible {
     outline: var(--pixel) solid var(--color-focus);
     outline-offset: var(--pixel);
+  }
+
+  /*
+   * Reduced motion (#262, plan "Motion and sound"): no animation or transition runs. Elements show their
+   * resting state statically: sprites their rest frame (sprites.css), an invalid field its red border.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation: none !important;
+      transition: none !important;
+    }
   }
 }
 

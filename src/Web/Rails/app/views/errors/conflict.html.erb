@@ -1,6 +1,3 @@
-<%# Placeholder for the conflict state until StateView (#262). %>
 <% content_for :title, "Conflict" %>
-<section data-state="conflict">
-  <h1>Conflict</h1>
-  <p><%= @detail.presence || "The change conflicts with the current state." %></p>
-</section>
+<%# The ProblemDetails detail replaces the default text; ERB escapes it. %>
+<%= render StateViewComponent.new(state: :conflict, message: @detail) %>

@@ -1,0 +1,12 @@
+<%= tag.section(class: [ "state-view", "state-view-#{data_state}" ], data: { state: data_state },
+      aria: { labelledby: title_id }, **live_attributes) do %>
+  <%= render sprite %>
+  <div class="state-view-text">
+    <%= content_tag "h#{heading_level}", title, id: title_id, class: "state-view-title" %>
+    <p class="state-view-message"><%= message %></p>
+    <%= content %>
+    <% if retry_url %>
+      <%= render PixelButtonComponent.new(href: retry_url).with_content("Try again") %>
+    <% end %>
+  </div>
+<% end %>

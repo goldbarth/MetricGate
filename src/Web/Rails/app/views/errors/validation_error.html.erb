@@ -1,18 +1,15 @@
-<%# Placeholder for the validation error state until StateView (#262). Forms show these errors at the field. %>
+<%# Fallback for actions without a form; forms show these errors at the field (PixelInputComponent). %>
 <% content_for :title, "Invalid input" %>
-<section data-state="validation-error">
-  <h1>Invalid input</h1>
-  <% if @field_errors.present? %>
-    <ul>
+<% if @field_errors.present? %>
+  <%= render StateViewComponent.new(state: :validation_error) do %>
+    <ul class="state-view-errors">
       <% @field_errors.each do |field, messages| %>
         <% messages.each do |message| %>
           <li><%= field %>: <%= message %></li>
         <% end %>
       <% end %>
     </ul>
-  <% elsif @detail.present? %>
-    <p><%= @detail %></p>
-  <% else %>
-    <p>The request was rejected.</p>
   <% end %>
-</section>
+<% else %>
+  <%= render StateViewComponent.new(state: :validation_error, message: @detail) %>
+<% end %>

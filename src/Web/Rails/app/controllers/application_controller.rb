@@ -25,7 +25,7 @@ class ApplicationController < ActionController::Base
   # Central UI behaviour for service client errors (plan Phase 2 "ProblemDetails mapping").
   # Forms rescue ServiceClient::ValidationError themselves to show the errors at the field;
   # the handler here is the fallback for actions without a form.
-  # Plain HTML placeholders until StateView (#262) renders the states.
+  # The views in app/views/errors render the states with StateViewComponent (#262).
   #
   # Rails checks rescue_from handlers from the last declared to the first, so the catch-all for the
   # base class must stay first: declared below the subclasses, it would catch all of them.

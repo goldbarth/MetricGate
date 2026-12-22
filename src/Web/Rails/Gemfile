@@ -24,6 +24,8 @@ gem "omniauth_openid_connect"
 gem "omniauth-rails_csrf_protection"
 # Authorization policies with verify_authorized [https://github.com/varvet/pundit]
 gem "pundit", "~> 2.5"
+# UI primitives as components with previews and component tests [https://viewcomponent.org]
+gem "view_component", "~> 4.0"
 
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
@@ -69,6 +71,9 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Browsable ViewComponent previews at /lookbook [https://lookbook.build]
+  gem "lookbook", "~> 2.3"
 end
 
 group :test do

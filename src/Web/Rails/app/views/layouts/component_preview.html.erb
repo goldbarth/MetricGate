@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<%# Layout of the ViewComponent previews in test/components/previews (Lookbook in development, system tests in test, #262). Dark theme, no session, no header. %>
+<html lang="en">
+  <head>
+    <title>Component preview</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="min-h-screen bg-surface text-text">
+    <main class="flex flex-col items-start gap-6 p-8">
+      <%= yield %>
+    </main>
+  </body>
+</html>

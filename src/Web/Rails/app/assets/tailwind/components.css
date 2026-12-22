@@ -1,0 +1,268 @@
+/*
+ * Styles of the ViewComponent primitives in app/components (#262, plan "UI concept" > "Components").
+ *
+ * - Colors only through the semantic tokens of theme.css; every foreground/background pair used here is
+ *   one that test/design/design_tokens_test.rb checks (text tokens on surface and surface-raised).
+ * - Fonts are inherited: labels and buttons get the pixel font from the base rule in application.css.
+ * - Focus: every interactive element keeps the pixel outline of :focus-visible (application.css).
+ * - Animations use steps() and stay under 400 ms; prefers-reduced-motion turns all of them off
+ *   (application.css), and every element shows its final state statically.
+ */
+@layer components {
+  /* PixelPanel */
+  .pixel-panel {
+    @apply pixel-border;
+    padding: calc(var(--spacing) * 4);
+    color: var(--color-text);
+  }
+
+  .pixel-panel-raised {
+    background-color: var(--color-surface-raised);
+  }
+
+  .pixel-panel-sunken {
+    background-color: var(--color-surface);
+  }
+
+  .pixel-panel-title {
+    margin-bottom: calc(var(--spacing) * 3);
+  }
+
+  /* PixelButton: a <button>, or a link that looks like one. */
+  .pixel-button {
+    @apply pixel-border;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 4);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .pixel-button:hover {
+    background-color: var(--color-surface);
+  }
+
+  /* Pressed: the button sinks by one pixel. */
+  .pixel-button:active {
+    transform: translateY(var(--pixel));
+  }
+
+  .pixel-button-primary {
+    color: var(--color-link);
+  }
+
+  .pixel-button-danger {
+    color: var(--color-deny);
+  }
+
+  .pixel-button:disabled {
+    color: var(--color-text-muted);
+    cursor: not-allowed;
+  }
+
+  /* PixelInput */
+  .pixel-field {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 2);
+  }
+
+  .pixel-input {
+    @apply pixel-border;
+    padding: calc(var(--spacing) * 2);
+    background-color: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  .pixel-hint {
+    color: var(--color-text-muted);
+  }
+
+  /* Validation error: the border blinks red three times (3 × 120 ms) and rests red. */
+  .pixel-input-invalid {
+    box-shadow:
+      0 calc(var(--pixel) * -1) 0 0 var(--color-deny),
+      0 var(--pixel) 0 0 var(--color-deny),
+      calc(var(--pixel) * -1) 0 0 0 var(--color-deny),
+      var(--pixel) 0 0 0 var(--color-deny);
+    animation: pixel-input-blink 120ms step-end 3;
+  }
+
+  /* Hint speech bubble below the field, with a stepped tail pointing up at it. */
+  .pixel-bubble {
+    @apply pixel-border;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 2);
+    margin-top: calc(var(--spacing) * 2);
+    padding: calc(var(--spacing) * 2);
+    background-color: var(--color-surface-raised);
+    color: var(--color-deny);
+  }
+
+  .pixel-bubble::before {
+    content: "";
+    position: absolute;
+    top: calc(var(--pixel) * -3);
+    left: calc(var(--spacing) * 4);
+    width: calc(var(--pixel) * 2);
+    height: calc(var(--pixel) * 2);
+    background-color: var(--color-border);
+  }
+
+  /* Meter: segmented HP/XP bar */
+  .meter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+
+  .meter-track {
+    @apply pixel-border;
+    display: inline-flex;
+    gap: var(--pixel);
+    padding: var(--pixel);
+    background-color: var(--color-surface);
+  }
+
+  .meter-segment {
+    width: calc(var(--spacing) * 3);
+    height: calc(var(--spacing) * 4);
+    background-color: var(--color-surface-raised);
+  }
+
+  .meter-allow .meter-segment-filled {
+    background-color: var(--color-allow);
+  }
+
+  .meter-warn .meter-segment-filled {
+    background-color: var(--color-warn);
+  }
+
+  .meter-deny .meter-segment-filled {
+    background-color: var(--color-deny);
+  }
+
+  /* StatusBadge: icon and text, the tone color as a third cue. */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 1);
+  }
+
+  .status-badge-icon {
+    flex: none;
+    image-rendering: pixelated;
+  }
+
+  .status-badge-allow {
+    color: var(--color-allow);
+  }
+
+  .status-badge-deny {
+    color: var(--color-deny);
+  }
+
+  .status-badge-warn {
+    color: var(--color-warn);
+  }
+
+  .status-badge-info {
+    color: var(--color-link);
+  }
+
+  /* StateView */
+  .state-view {
+    display: flex;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 4);
+  }
+
+  .state-view-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  /* Dialog */
+  .pixel-dialog {
+    @apply pixel-border;
+    margin: auto;
+    padding: calc(var(--spacing) * 4);
+    min-width: min(32rem, calc(100vw - var(--spacing) * 8));
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+  }
+
+  .pixel-dialog::backdrop {
+    background-color: var(--color-surface);
+    opacity: 0.8;
+  }
+
+  .pixel-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+    margin-block: calc(var(--spacing) * 4);
+  }
+
+  .pixel-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  /* Toast: an aria-live region in the corner; each toast slides in within 200 ms. */
+  .toast-region {
+    position: fixed;
+    right: calc(var(--spacing) * 4);
+    bottom: calc(var(--spacing) * 4);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing) * 3);
+  }
+
+  .toast {
+    @apply pixel-border;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing) * 3);
+    padding: calc(var(--spacing) * 3);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text);
+    animation: toast-enter 200ms steps(4) 1;
+  }
+}
+
+/* With step-end, the first half of each blink shows the normal border, the second half the red one. */
+@keyframes pixel-input-blink {
+  0% {
+    box-shadow:
+      0 calc(var(--pixel) * -1) 0 0 var(--color-border),
+      0 var(--pixel) 0 0 var(--color-border),
+      calc(var(--pixel) * -1) 0 0 0 var(--color-border),
+      var(--pixel) 0 0 0 var(--color-border);
+  }
+
+  50%,
+  100% {
+    box-shadow:
+      0 calc(var(--pixel) * -1) 0 0 var(--color-deny),
+      0 var(--pixel) 0 0 var(--color-deny),
+      calc(var(--pixel) * -1) 0 0 0 var(--color-deny),
+      var(--pixel) 0 0 0 var(--color-deny);
+  }
+}
+
+@keyframes toast-enter {
+  from {
+    transform: translateY(calc(var(--spacing) * 4));
+  }
+}
