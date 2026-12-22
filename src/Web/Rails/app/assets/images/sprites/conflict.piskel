@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "conflict",
+    "description": "409: two figures at the same gate.",
+    "fps": 1,
+    "height": 32,
+    "width": 32,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":1,\"chunks\":[{\"layout\":[[0]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABIElEQVR42mNgGAWjYCgBHn7x/8Rgmlle3jLv/7KNx/BikBqaOALmAEK+p4sDKFFDVQf8PxP3H4QHxAEgi2HBDnPEgETBgDoA2XKqOABfXqY0ERIsJ0ASK9S04RhbUJMbAoTMZiCmVCM3BIgqMUEcXCUbTCE5DiDGXBQH/Pj6BqdLyXUAOgbZgdMBILrp2H8UmhoOQDcTqwNgFQ2tQwBnhQXTjIyplQjxmYuiWT58CQqmVghIZdmhYKy+h1kKiidkR7x+epnoqha9ygbpRbYYZDZWR2DzPXIoUBIC6L7HGwr1wQzgkg1EgzC10gDMPJjZONOAd2ghGKOzKQkBfGYOPgegp3pqlgM4a0Rim9qkNkqJbsLDgmWgMEkhQAs84L0tANKNHsd8cHK0AAAAAElFTkSuQmCC\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

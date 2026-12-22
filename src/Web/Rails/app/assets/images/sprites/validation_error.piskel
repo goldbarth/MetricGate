@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "validation_error",
+    "description": "Validation error: the field blinks red under a hint speech bubble (2 frames).",
+    "fps": 6,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":2,\"chunks\":[{\"layout\":[[0],[1]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAfklEQVR42mNgQAM8/OL/8WEGAoAi/SAFP76+wYvxGUKpfgwDVqhpgzG5DiBV/6gDRtMARjZC1kRONiRHP4ZvSNJERf1wQxgoAETpJ1Ry0RqDHfB/UjNZGGZIecs8sjCKAwhlH3SM7gBS9WN1gHdoIVZMrANI0Y/hgAGNgoHEANhgZyhEss+uAAAAAElFTkSuQmCC\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

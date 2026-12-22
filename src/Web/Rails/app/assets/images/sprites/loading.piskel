@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "loading",
+    "description": "Loading: the guardian runs (4-frame run cycle).",
+    "fps": 8,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":4,\"chunks\":[{\"layout\":[[0],[1],[2],[3]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAYAAACm53kpAAAA90lEQVR42mNgwAF4+MX/wzADGWBI6wdpWqGmDcekGjKk9SOHHDoe9vpBipZtPIYTEzJkSOuHaf7x9Q0Yk2rIUNePYgCyYmKT0lDXj5F8QPymY//BGJ09HPWDDShvmYdhCCkxMJT1oxiCCxNTCA1l/fAqRD58CQYmpioZsvpBEq+fXkbRAMov2AzBZzmt9YPciC8LUGI/3tAjxwPoDqdEPzEpgFL74YbUBzOA8f8zcXA2CBPTkhrq+sEGeIcWgjGyBuTChZh8iGwG0QUQHntwuYsYM4jVR9ASYj2Dbg4p+vCpI9Yz6OYQHQjE1LPE1KXY1BFbjw+E/QCyBEcDSwHLZwAAAABJRU5ErkJggg==\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

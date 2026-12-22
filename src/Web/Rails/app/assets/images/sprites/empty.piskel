@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "empty",
+    "description": "Empty: the guardian sleeps (2 frames).",
+    "fps": 2,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":2,\"chunks\":[{\"layout\":[[0],[1]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAQCAYAAAB3AH1ZAAAAp0lEQVR42mNgoDHg4Rf/jw0z0AuALGs69h8F090BMAyzfEAcMCCWI0cBxWmAXAOolgaQDSLVAVTJBehxyUBvQJeEhC+IiIkCioN42cZjcIxuEKE4JKSfKMt/fH2DYgiyQfgSEqX6UVyPrADGlw9fgoLrgxmwOoBc/RgGiMtogzG6AaD4hxngHVoIN4RS/WADylvmYQQfSAyXD9AdQIl+vAUGUXFIgX4AgV6fgsQZv38AAAAASUVORK5CYII=\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}

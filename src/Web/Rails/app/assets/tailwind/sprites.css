@@ -1,0 +1,122 @@
+/*
+ * UI state sprites (#261, plan "UI concept" > "UI states as sprites", "Assets", "Motion and sound").
+ *
+ * Sheets are generated from lib/sprites/catalog.rb (bin/rails sprites:generate) into
+ * app/assets/images/sprites: frames of --sprite-size side by side, --sprite-frames of them.
+ *
+ * - Integer scale factors only: every size is a multiple of --sprite-scale, set by .sprite-scale-1 to
+ *   .sprite-scale-4 (default 2). Pixels stay square with image-rendering: pixelated.
+ * - Animations step through the frames with steps(); one-shot animations (transitions) finish within
+ *   400 ms. Loops (loading, empty, unavailable) repeat a short ambient cycle.
+ * - --sprite-rest-frame is the frame shown without animation: after a one-shot animation and under
+ *   prefers-reduced-motion, so the state stays visible.
+ * - test/design/sprites_test.rb checks these rules against the PNG headers.
+ */
+@layer components {
+  .sprite {
+    --sprite-scale: 2;
+    --sprite-rest-frame: 0;
+
+    display: inline-block;
+    flex: none;
+    width: calc(var(--sprite-size) * var(--sprite-scale));
+    height: calc(var(--sprite-size) * var(--sprite-scale));
+    background-repeat: no-repeat;
+    background-size: calc(var(--sprite-size) * var(--sprite-frames) * var(--sprite-scale)) calc(var(--sprite-size) * var(--sprite-scale));
+    background-position: calc(var(--sprite-size) * var(--sprite-rest-frame) * var(--sprite-scale) * -1) 0;
+    image-rendering: pixelated;
+  }
+
+  .sprite-scale-1 {
+    --sprite-scale: 1;
+  }
+
+  .sprite-scale-2 {
+    --sprite-scale: 2;
+  }
+
+  .sprite-scale-3 {
+    --sprite-scale: 3;
+  }
+
+  .sprite-scale-4 {
+    --sprite-scale: 4;
+  }
+
+  .sprite-loading {
+    --sprite-size: 16px;
+    --sprite-frames: 4;
+    background-image: url("/sprites/loading.png");
+    animation: sprite-frames 480ms steps(4) infinite;
+  }
+
+  .sprite-empty {
+    --sprite-size: 16px;
+    --sprite-frames: 2;
+    background-image: url("/sprites/empty.png");
+    animation: sprite-frames 1600ms steps(2) infinite;
+  }
+
+  .sprite-success {
+    --sprite-size: 16px;
+    --sprite-frames: 4;
+    --sprite-rest-frame: 3;
+    background-image: url("/sprites/success.png");
+    animation: sprite-frames 320ms steps(4) 1;
+  }
+
+  .sprite-validation-error {
+    --sprite-size: 16px;
+    --sprite-frames: 2;
+    background-image: url("/sprites/validation_error.png");
+    animation: sprite-frames 120ms steps(2) 3;
+  }
+
+  .sprite-unauthenticated {
+    --sprite-size: 16px;
+    --sprite-frames: 1;
+    background-image: url("/sprites/unauthenticated.png");
+  }
+
+  .sprite-forbidden {
+    --sprite-size: 16px;
+    --sprite-frames: 1;
+    background-image: url("/sprites/forbidden.png");
+  }
+
+  .sprite-not-found {
+    --sprite-size: 16px;
+    --sprite-frames: 1;
+    background-image: url("/sprites/not_found.png");
+  }
+
+  .sprite-conflict {
+    --sprite-size: 32px;
+    --sprite-frames: 1;
+    background-image: url("/sprites/conflict.png");
+  }
+
+  .sprite-unavailable {
+    --sprite-size: 16px;
+    --sprite-frames: 2;
+    background-image: url("/sprites/unavailable.png");
+    animation: sprite-frames 500ms steps(2) infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sprite {
+      animation: none;
+    }
+  }
+}
+
+/* Moves the sheet by one frame per step, from frame 0 past the last frame; steps(n) shows frames 0 to n - 1. */
+@keyframes sprite-frames {
+  from {
+    background-position-x: 0;
+  }
+
+  to {
+    background-position-x: calc(var(--sprite-size) * var(--sprite-frames) * var(--sprite-scale) * -1);
+  }
+}

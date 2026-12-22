@@ -1,0 +1,14 @@
+{
+  "modelVersion": 2,
+  "piskel": {
+    "name": "success",
+    "description": "Success: the gate opens with a short spark (4 frames, ends open).",
+    "fps": 12,
+    "height": 16,
+    "width": 16,
+    "layers": [
+      "{\"name\":\"Layer 1\",\"opacity\":1,\"frameCount\":4,\"chunks\":[{\"layout\":[[0],[1],[2],[3]],\"base64PNG\":\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAQCAYAAACm53kpAAAA8klEQVR42mNgGGDw/0zcf1xyP76++U+OPmrYPSgCgRhxqniCh1/8Pzl4uOgHG1DeMu//so3HiMIgtegOGMr64QYQG3K4HEAt/YRSKrX1oxhQH8wAxzAN6GL4HICsDlmeWP3I4qD8jZzHyQkAYvRjeACkCT0AkMUIBQBILbo8sfph4iD1oFoAhGGeIDUAYGYQ0j+gKQDkQHIDAFZNUj0FUCsA8h8vAOOBzAJklwGwZIycfEnNAsgBQEoWgOlDx8QGAKn6B10KGPAAoFYhOJoChmoKGNEBQM2WILrFtPIAVQKAUBWCTy0u/TCLSdWPywO00A8ATPZnrCBPf7IAAAAASUVORK5CYII=\"}]}"
+    ],
+    "hiddenFrames": []
+  }
+}
