@@ -32,6 +32,16 @@ class StateViewComponentTest < ViewComponent::TestCase
     assert_equal EXPECTED.keys + [ :unexpected ], StateViewComponent::STATES.keys
   end
 
+  test "only the success state cues its sound effect" do
+    render_inline(StateViewComponent.new(state: :success))
+    assert_selector "section[data-controller='sound-cue'][data-sound-cue-name-value='success']", count: 1
+
+    (StateViewComponent::STATES.keys - [ :success ]).each do |state|
+      render_inline(StateViewComponent.new(state: state))
+      assert_no_selector "[data-controller~='sound-cue']", visible: :all
+    end
+  end
+
   test "the section is labelled by its heading" do
     render_inline(StateViewComponent.new(state: :not_found))
 

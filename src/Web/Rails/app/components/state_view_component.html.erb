@@ -1,4 +1,4 @@
-<%= tag.section(class: [ "state-view", "state-view-#{data_state}" ], data: { state: data_state },
+<%= tag.section(class: [ "state-view", "state-view-#{data_state}" ], data: data_attributes,
       aria: { labelledby: title_id }, **live_attributes) do %>
   <%= render sprite %>
   <div class="state-view-text">

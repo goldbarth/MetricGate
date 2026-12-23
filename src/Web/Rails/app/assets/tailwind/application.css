@@ -121,3 +121,23 @@ html.scanlines body::after {
   );
   opacity: var(--scanline-opacity);
 }
+
+/*
+ * Sound toggle in the header (#263): pixel speaker icon and on/off text follow data-sound on <html>, which
+ * the server renders from the preference cookie and preferences_controller.js switches. Muted unless "on".
+ */
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--pixel) * 2);
+}
+
+.sound-icon {
+  fill: currentColor;
+  shape-rendering: crispEdges;
+}
+
+html:not([data-sound="on"]) .sound-on,
+html[data-sound="on"] .sound-off {
+  display: none;
+}
