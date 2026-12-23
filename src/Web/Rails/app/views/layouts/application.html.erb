@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<%# Theme and scanline classes from the preference cookie, so the first response has the right theme (#259). %>
+<%# Theme and scanline classes from the preference cookie, so the first response has the right theme (#259). data-sound mutes the sound effects unless "on" (#263). %>
 <html lang="en" class="<%= ui_preferences.html_class %>" data-sound="<%= ui_preferences.sound %>">
   <head>
     <title><%= content_for(:title) || "Metric Gate Web" %></title>
@@ -24,7 +24,9 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="min-h-screen bg-surface text-text">
+  <%# sound_controller.js plays an effect on a bubbling "sound:play" event while sound is on (#263). %>
+  <body class="min-h-screen bg-surface text-text" data-controller="sound" data-action="sound:play->sound#play"
+        data-sound-sources-value="<%= sound_sources.to_json %>">
     <header class="flex justify-end bg-surface-raised p-4">
       <div class="flex gap-6 p-1" role="group" aria-label="Display preferences" data-controller="preferences">
         <%# Toggle buttons with constant labels; aria-pressed carries the state. %>
@@ -34,6 +36,7 @@
         <button type="button" class="pixel-border bg-surface px-3 py-1 text-text aria-pressed:bg-surface-raised aria-pressed:text-link"
                 aria-pressed="<%= ui_preferences.scanlines? %>"
                 data-preferences-target="scanlines" data-action="preferences#toggleScanlines">Scanlines</button>
+        <%= render "layouts/sound_toggle" %>
       </div>
     </header>
 

@@ -48,6 +48,13 @@ class StateViewComponent < ViewComponent::Base
   def data_state = state.to_s.dasherize
   def title_id = @title_id ||= "state-#{data_state}-#{SecureRandom.hex(4)}"
 
+  # The success state cues its sound effect (#263); sound_controller.js plays it only while sound is on.
+  def data_attributes
+    attributes = { state: data_state }
+    attributes.merge!(controller: "sound-cue", sound_cue_name_value: "success") if state == :success
+    attributes
+  end
+
   # The loading state announces itself politely, so a screen reader notices when it starts.
   def live_attributes
     state == :loading ? { role: "status", "aria-busy": "true" } : {}

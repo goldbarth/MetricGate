@@ -25,6 +25,32 @@ class UiPreferencesRequestTest < ActionDispatch::IntegrationTest
     assert_select "html.theme-light", count: 0
     assert_select "button[data-preferences-target='theme'][aria-pressed='false']", text: "Light theme"
     assert_select "button[data-preferences-target='scanlines'][aria-pressed='true']", text: "Scanlines"
+    assert_select "button[data-preferences-target='sound'][aria-pressed='false']", text: /\A\s*Sound\s+on\s*off\s*\z/
+  end
+
+  # #263: the mute toggle shows the stored state on the first response; the sources are digested assets.
+  test "with sound on in the cookie the first response renders the unmuted toggle" do
+    cookies[UiPreferences::COOKIE_NAME] = "theme=dark&scanlines=on&sound=on"
+
+    get login_path
+
+    assert_response :ok
+    assert_select "html[data-sound='on']", count: 1
+    assert_select "button[data-preferences-target='sound'][aria-pressed='true']", count: 1
+    assert_select "button[data-preferences-target='sound'] svg[aria-hidden='true']", count: 1
+    assert_select "button[data-preferences-target='sound'] span[aria-hidden='true']", count: 2
+  end
+
+  test "the body wires the sound controller with the digested sound sources" do
+    get login_path
+
+    body = css_select("body[data-controller='sound'][data-action='sound:play->sound#play']").first
+    assert body, "body does not carry the sound controller"
+    sources = JSON.parse(body["data-sound-sources-value"])
+    assert_equal ApplicationHelper::SOUND_EFFECTS, sources.keys
+    sources.each do |name, path|
+      assert_match %r{\A/assets/#{name}-\h+\.wav\z}, path
+    end
   end
 
   test "with the light theme in the cookie the first response has the light theme class" do

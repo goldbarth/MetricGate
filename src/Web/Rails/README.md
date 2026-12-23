@@ -207,8 +207,8 @@ The pixel-art design tokens live in `app/assets/tailwind/theme.css`, the only fi
   `pixel-border` draws a stepped pixel border with box-shadows.
 - `html.scanlines` lays a subtle stripe overlay over the page.
 
-The header toggles (`preferences_controller.js`) switch the theme and scanlines and store them, with the sound
-preference, in the plain cookie `metricgate_prefs` (for example `theme=light&scanlines=off&sound=off`; `SameSite=Lax`,
+The header toggles (`preferences_controller.js`) switch the theme, scanlines and sound (see
+[Sound effects](#sound-effects)) and store them in the plain cookie `metricgate_prefs` (for example `theme=light&scanlines=off&sound=off`; `SameSite=Lax`,
 `Secure`, one year, not the session cookie).
 The layout reads it through `UiPreferences` and renders the classes on `<html>` in the first response, so the page
 never shows the wrong theme. Without the cookie, or with unknown values: dark theme, scanlines on, sound off.
@@ -307,6 +307,32 @@ sprites show their resting frame and an invalid field rests red.
 `bin/dev` serves the previews in Lookbook at `/lookbook`; the gem is in the development group.
 In the test environment ViewComponent serves them under `/rails/view_components`. The system tests
 `test/system/component_keyboard_test.rb` and `test/system/reduced_motion_test.rb` use these pages.
+
+### Sound effects
+
+Three short chiptune effects live in `app/assets/sounds` and are served by Propshaft: `allow.wav` (check allowed),
+`deny.wav` (check denied) and `success.wav` (success state). They are original: `lib/sounds/generator.rb` synthesizes
+them as quiet 8-bit square-wave notes with Ruby's standard library. After changing the notes, run
+`bin/rails sounds:generate` and commit the WAV files. `app/assets/sounds/LICENSE.txt` records their license (MIT, as
+the repository).
+
+Sound is off by default. The **Sound** toggle in the header (`preferences_controller.js`) sets `data-sound` on `<html>`
+and stores `sound=on|off` in the preference cookie; the server renders the toggle state from the cookie on the first
+response. The toggle's accessible name stays "Sound" and `aria-pressed` announces the state; a pixel speaker icon and
+the text "on" or "off" show it visually.
+
+`sound_controller.js` on `<body>` plays an effect on a bubbling `sound:play` event with `detail: { name }` (`allow`,
+`deny` or `success`) and does nothing while muted, so no audio is loaded or played before the user unmutes.
+`StateViewComponent` cues `success` through `sound_cue_controller.js` when a success state appears, also when it is
+appended by a Turbo Stream. The check demo (#271) dispatches `allow` and `deny`, for example:
+
+```js
+element.dispatchEvent(new CustomEvent("sound:play", { bubbles: true, detail: { name: "allow" } }))
+```
+
+`test/design/sounds_test.rb` checks that the files match the generator, their format and duration (at most 400 ms), and
+the license. `test/system/sound_effects_test.rb` stubs `HTMLMediaElement.prototype.play` and checks muted and unmuted
+playback, persistence across reload and keyboard operation of the toggle.
 
 ## Checks
 

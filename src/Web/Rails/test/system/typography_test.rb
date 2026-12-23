@@ -5,6 +5,9 @@ require "application_system_test_case"
 # backend.
 class TypographySystemTest < ApplicationSystemTestCase
   DISPLAY_ELEMENTS = "h1, h2, h3, h4, h5, h6, label, button, input[type=button], input[type=submit], input[type=reset]".freeze
+  # Content inside a display element is part of its text (for example the icon and on/off state of the
+  # sound toggle, #263) and inherits the pixel font. Form controls nested in a label are not display text.
+  FORM_CONTROLS = "input:not([type=button]):not([type=submit]):not([type=reset]), select, textarea".freeze
 
   setup do
     @original_redis = RedisSessionStore.redis
@@ -57,7 +60,9 @@ class TypographySystemTest < ApplicationSystemTestCase
     rendered = evaluate_script(<<~JS)
       Array.from(document.body.querySelectorAll("*")).map((element) => ({
         element: element.tagName.toLowerCase() + (element.type ? `[type=${element.type}]` : ""),
-        display: element.matches(#{DISPLAY_ELEMENTS.to_json}),
+        display: element.matches(#{DISPLAY_ELEMENTS.to_json}) ||
+          (element.closest(#{DISPLAY_ELEMENTS.to_json}) !== null && !element.matches(#{FORM_CONTROLS.to_json})),
+        inside_display: !element.matches(#{DISPLAY_ELEMENTS.to_json}) && element.closest(#{DISPLAY_ELEMENTS.to_json}) !== null,
         family: getComputedStyle(element).fontFamily,
         size: parseFloat(getComputedStyle(element).fontSize)
       }))
@@ -66,6 +71,8 @@ class TypographySystemTest < ApplicationSystemTestCase
 
     assert_operator pixel.count { |style| style["element"] == "h1" }, :>=, 1
     assert_operator pixel.count { |style| style["element"].start_with?("button") }, :>=, 3
+    # The sound toggle's icon and state text are content of their button (#263).
+    assert_operator pixel.count { |style| style["inside_display"] && style["element"] == "span" }, :>=, 1
     assert_empty pixel.reject { |style| style["display"] }, "pixel font outside headlines, labels and buttons"
     assert_empty pixel.select { |style| style["size"] < 16 }, "pixel font below 16 px"
     assert_empty rendered.select { |style| style["display"] && !style["family"].start_with?('"Pixelify Sans"') }
